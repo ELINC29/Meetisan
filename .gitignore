@@ -30,7 +30,10 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
+# local env files — NE PAS committer les fichiers .env réels
+.env
+.env.*
+!.env.example
 .env*.local
 
 # typescript

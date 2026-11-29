@@ -12,14 +12,18 @@ Notifications.setNotificationHandler({
   }),
 });
 
-export async function registerForPushNotificationsAsync() {
+export type PushRegistrationResult =
+  | { success: true; token: string }
+  | { success: false; reason: "not_a_device" | "permission_denied" | "no_eas_project_id" | "unknown" };
+
+// Enregistre le token push. Retourne un résultat typé plutôt que de lever une exception,
+// pour permettre à l'app de démarrer normalement sans notifications configurées.
+export async function registerForPushNotificationsAsync(): Promise<PushRegistrationResult> {
   if (!Device.isDevice) {
-    throw new Error("Les notifications push nécessitent un vrai appareil.");
+    return { success: false, reason: "not_a_device" };
   }
 
-  const { status: existingStatus } =
-    await Notifications.getPermissionsAsync();
-
+  const { status: existingStatus } = await Notifications.getPermissionsAsync();
   let finalStatus = existingStatus;
 
   if (existingStatus !== "granted") {
@@ -28,7 +32,7 @@ export async function registerForPushNotificationsAsync() {
   }
 
   if (finalStatus !== "granted") {
-    throw new Error("Permission de notification refusée.");
+    return { success: false, reason: "permission_denied" };
   }
 
   if (Platform.OS === "android") {
@@ -44,13 +48,18 @@ export async function registerForPushNotificationsAsync() {
     Constants.expoConfig?.extra?.eas?.projectId ??
     Constants.easConfig?.projectId;
 
+  // Si le projectId EAS est absent, on désactive silencieusement les notifications push.
+  // L'app continue de fonctionner normalement. Pour activer les notifications :
+  //   1. Créez un projet EAS : eas init
+  //   2. Ajoutez le projectId dans app.json > extra > eas > projectId
   if (!projectId) {
-    throw new Error("projectId EAS introuvable.");
+    return { success: false, reason: "no_eas_project_id" };
   }
 
-  const token = await Notifications.getExpoPushTokenAsync({
-    projectId,
-  });
-
-  return token.data;
+  try {
+    const token = await Notifications.getExpoPushTokenAsync({ projectId });
+    return { success: true, token: token.data };
+  } catch {
+    return { success: false, reason: "unknown" };
+  }
 }

@@ -1,12 +1,18 @@
 import { Stack } from "expo-router";
+import { AuthProvider } from "../src/providers/AuthProvider";
+import NavigationGuard from "../src/components/NavigationGuard";
 import { useNotificationNavigation } from "../src/hooks/useNotificationNavigation";
 
-export default function RootLayout() {
-
-  // 🔥 TU AJOUTES JUSTE ÇA
+function AppContent() {
   useNotificationNavigation();
+  return <Stack screenOptions={{ headerShown: false }} />;
+}
 
+export default function RootLayout() {
   return (
-    <Stack screenOptions={{ headerShown: false }} />
+    <AuthProvider>
+      <NavigationGuard />
+      <AppContent />
+    </AuthProvider>
   );
 }

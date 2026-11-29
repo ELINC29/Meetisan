@@ -25,29 +25,33 @@ export default function TabsLayout() {
   };
 
   const savePushToken = async () => {
-    try {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
-      if (!user) return;
+    if (!user) return;
 
-      const expoPushToken = await registerForPushNotificationsAsync();
+    const result = await registerForPushNotificationsAsync();
 
-      await supabase.from("push_tokens").upsert(
-        [
-          {
-            user_id: user.id,
-            expo_push_token: expoPushToken,
-            device_name: Device.deviceName ?? null,
-            platform: Platform.OS,
-          },
-        ],
-        { onConflict: "expo_push_token" }
-      );
-    } catch (error) {
-      console.log("Push token non enregistré:", error);
+    if (!result.success) {
+      // Pas une erreur fatale — l'app fonctionne sans notifications push
+      if (result.reason !== "no_eas_project_id") {
+        console.log("Push token non enregistré :", result.reason);
+      }
+      return;
     }
+
+    await supabase.from("push_tokens").upsert(
+      [
+        {
+          user_id: user.id,
+          expo_push_token: result.token,
+          device_name: Device.deviceName ?? null,
+          platform: Platform.OS,
+        },
+      ],
+      { onConflict: "expo_push_token" }
+    );
   };
 
   useEffect(() => {
