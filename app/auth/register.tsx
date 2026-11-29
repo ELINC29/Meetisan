@@ -71,10 +71,6 @@ const categories = [
   "🥘 Traiteur",
 ];
 
-function sleep(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 export default function Register() {
   const router = useRouter();
   const { type } = useLocalSearchParams();
@@ -168,8 +164,8 @@ export default function Register() {
           throw new Error("Métier non trouvé en base !");
         }
 
-        await sleep(1200);
-
+        // Le trigger handle_new_user crée la ligne artisans immédiatement après auth.signUp
+        // — sleep(1200) supprimé (race condition corrigée côté DB)
         const { error: artisanUpdateError } = await supabase
           .from("artisans")
           .update({
