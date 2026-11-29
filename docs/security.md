@@ -87,3 +87,33 @@ Elle est visible dans le commit initial (`master`).
 | SEC-004 | Rôle déterminé côté client par requête DB | **Acceptable** (DB est source d'autorité) |
 | SEC-005 | Subscription Realtime sans filtre (messages.tsx) | **En attente** (correctif prévu mission 003) |
 | SEC-006 | .gitignore ne couvrait pas `.env` simple | **CORRIGÉ** |
+
+---
+
+## Vulnérabilités identifiées — Mission 003
+
+| ID | Description | Sévérité | Statut |
+|----|-------------|----------|--------|
+| M3-R1 | RLS absente ou incomplète sur artisans (is_verified, plan modifiables) | 🔴 CRITIQUE | Script prêt — en attente d'autorisation |
+| M3-R2 | RLS absente sur bookings (client_id forgery possible) | 🔴 CRITIQUE | Script prêt — en attente d'autorisation |
+| M3-R3 | RLS storage absente sur meetisan-docs (documents cross-artisan) | 🔴 CRITIQUE | Script prêt — en attente d'autorisation |
+| M3-R4 | Race condition sleep(1200) register.tsx | 🟠 ÉLEVÉ | Trigger prêt — en attente d'autorisation |
+| M3-R5 | contentType MIME non validé côté client (verify.tsx) | 🟡 MOYEN | Manuel — config bucket à faire |
+| M3-R6 | Race condition TOCTOU ensureConversation() | 🟡 MOYEN | UNIQUE INDEX prêt — en attente |
+| M3-R7 | Subscription Realtime sans filtre (messages.tsx) | 🟡 MOYEN | SEC-003 — correctif code prévu |
+
+Voir `docs/missions/003-supabase-security.md` pour le détail complet.
+
+## Politiques RLS — Action requise
+
+Les scripts de migration suivants sont prêts :
+- `supabase/migrations/20261129000001_rls_policies.sql` — Politiques RLS complètes
+- `supabase/migrations/20261129000002_business_integrity.sql` — Triggers et contraintes
+
+**⚠️ Prérequis** : Exécuter `supabase/audit/lot1_inspect.sql` et valider le schéma
+réel avant d'appliquer ces migrations.
+
+**Action manuelle requise** :
+1. Ouvrir Supabase Dashboard → SQL Editor
+2. Exécuter `supabase/audit/lot1_inspect.sql` et transmettre les résultats
+3. Après validation : exécuter les migrations avec autorisation explicite
