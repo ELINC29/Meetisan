@@ -89,20 +89,21 @@ CREATE POLICY "artisans_update_own" ON public.artisans
     )
 
     -- verification_status : seule la transition → 'pending' est autorisée côté client
-    -- (soumettre son dossier de vérification depuis none ou rejected)
+    -- (soumettre son dossier de vérification depuis not_submitted/none ou rejected)
     -- Les transitions → 'verified' ou → 'rejected' sont réservées au backend
+    -- Note : valeur réelle en DB = 'not_submitted' (équivalent sémantique de 'none')
     AND (
       -- Pas de changement → toujours OK
       verification_status IS NOT DISTINCT FROM (
         SELECT a.verification_status FROM public.artisans a WHERE a.id = artisans.id
       )
       OR
-      -- Passage à 'pending' depuis 'none' ou 'rejected' → autorisé (soumission dossier)
+      -- Passage à 'pending' depuis 'not_submitted', 'none' ou 'rejected' → autorisé
       (
         verification_status = 'pending'
         AND (
           SELECT a.verification_status FROM public.artisans a WHERE a.id = artisans.id
-        ) IN ('none', 'rejected')
+        ) IN ('not_submitted', 'none', 'rejected')
       )
     )
   );
@@ -343,7 +344,7 @@ BEGIN
   ) THEN
     ALTER TABLE public.artisans
       ADD CONSTRAINT artisans_verification_status_check
-      CHECK (verification_status IN ('none', 'pending', 'verified', 'rejected'));
+      CHECK (verification_status IN ('not_submitted', 'none', 'pending', 'verified', 'rejected'));
   END IF;
 END $$;
 
