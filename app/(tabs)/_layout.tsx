@@ -1,0 +1,169 @@
+import * as Device from "expo-device";
+import { Tabs } from "expo-router";
+import { useEffect, useState } from "react";
+import { Platform, Text, View } from "react-native";
+import { registerForPushNotificationsAsync } from "../../src/lib/notifications";
+import { supabase } from "../../src/lib/supabase";
+
+export default function TabsLayout() {
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  const loadUnread = async () => {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) return;
+
+    const { count } = await supabase
+      .from("messages")
+      .select("*", { count: "exact", head: true })
+      .eq("receiver_id", user.id)
+      .eq("is_read", false);
+
+    setUnreadCount(count || 0);
+  };
+
+  const savePushToken = async () => {
+    try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!user) return;
+
+      const expoPushToken = await registerForPushNotificationsAsync();
+
+      await supabase.from("push_tokens").upsert(
+        [
+          {
+            user_id: user.id,
+            expo_push_token: expoPushToken,
+            device_name: Device.deviceName ?? null,
+            platform: Platform.OS,
+          },
+        ],
+        { onConflict: "expo_push_token" }
+      );
+    } catch (error) {
+      console.log("Push token non enregistré:", error);
+    }
+  };
+
+  useEffect(() => {
+    let channel: any;
+
+    const setup = async () => {
+      await loadUnread();
+      await savePushToken();
+
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!user) return;
+
+      channel = supabase
+        .channel("realtime-messages-badge")
+        .on(
+          "postgres_changes",
+          {
+            event: "*",
+            schema: "public",
+            table: "messages",
+            filter: `receiver_id=eq.${user.id}`,
+          },
+          async () => {
+            await loadUnread();
+          }
+        )
+        .subscribe();
+    };
+
+    setup();
+
+    return () => {
+      if (channel) supabase.removeChannel(channel);
+    };
+  }, []);
+
+  return (
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: "#E8500A",
+        tabBarInactiveTintColor: "#9B8E88",
+        tabBarStyle: {
+          backgroundColor: "#FFFFFF",
+          borderTopColor: "#EBD9CF",
+          borderTopWidth: 1,
+          paddingBottom: 6,
+          paddingTop: 6,
+          height: 65,
+        },
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: "700",
+        },
+      }}
+    >
+      <Tabs.Screen
+        name="home"
+        options={{
+          tabBarLabel: "Accueil",
+          tabBarIcon: ({ color }) => (
+            <Text style={{ fontSize: 22, color }}>🏠</Text>
+          ),
+        }}
+      />
+
+      <Tabs.Screen
+        name="requests"
+        options={{
+          tabBarLabel: "Demandes",
+          tabBarIcon: ({ color }) => (
+            <Text style={{ fontSize: 22, color }}>📩</Text>
+          ),
+        }}
+      />
+
+      <Tabs.Screen
+        name="messages"
+        options={{
+          tabBarLabel: "Messages",
+          tabBarIcon: ({ color }) => (
+            <View>
+              <Text style={{ fontSize: 22, color }}>💬</Text>
+              {unreadCount > 0 && (
+                <View
+                  style={{
+                    position: "absolute",
+                    right: -6,
+                    top: -4,
+                    backgroundColor: "#E8500A",
+                    borderRadius: 10,
+                    minWidth: 18,
+                    height: 18,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    paddingHorizontal: 4,
+                  }}
+                >
+                  <Text
+                    style={{
+                      color: "white",
+                      fontSize: 10,
+                      fontWeight: "900",
+                    }}
+                  >
+                    {unreadCount > 9 ? "9+" : unreadCount}
+                  </Text>
+                </View>
+              )}
+            </View>
+          ),
+        }}
+      />
+    </Tabs>
+  );
+}
