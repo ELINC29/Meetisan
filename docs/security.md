@@ -98,7 +98,7 @@ Elle est visible dans le commit initial (`master`).
 | M3-R2 | Client peut forger client_id sur bookings (ALL sans WITH CHECK) | 🔴 CRITIQUE | ✅ **CORRIGÉ + VALIDÉ** (T11 PASS) |
 | M3-R3 | 0 politique storage → documents d'identité cross-accessibles | 🔴 CRITIQUE | ✅ **CORRIGÉ** (4 politiques storage actives) |
 | M3-R4 | sender_id messages usurpable (INSERT sans WITH CHECK) | 🔴 CRITIQUE | ✅ **CORRIGÉ** (messages_insert_participants WITH CHECK) |
-| M3-R5 | Race condition sleep(1200) register.tsx | 🟠 ÉLEVÉ | Trigger LOT 5 — après validation RLS |
+| M3-R5 | Race condition sleep(1200) register.tsx | 🟠 ÉLEVÉ | ✅ **CORRIGÉ** (trigger handle_new_user + sleep supprimé) |
 | M3-R6 | contentType MIME non validé côté client (verify.tsx) | 🟡 MOYEN | Manuel — config bucket |
 | M3-R7 | Race condition TOCTOU ensureConversation() | 🟡 MOYEN | UNIQUE INDEX inclus dans patch |
 | M3-R8 | Subscription Realtime sans filtre (messages.tsx) | 🟡 MOYEN | SEC-003 — Mission 004 |

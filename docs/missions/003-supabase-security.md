@@ -42,7 +42,7 @@ Audit de sécurité complet de la couche Supabase de MEETISAN :
 | LOT 2 | `docs/database/rls-matrix.md` | ✅ Produit |
 | LOT 3 | `supabase/migrations/20261129000003_rls_targeted_patch.sql` | ✅ Appliqué le 29/11/2026 |
 | LOT 4 | `docs/database/storage-security.md` | ✅ Produit |
-| LOT 5 | `supabase/migrations/20261129000002_business_integrity.sql` | ✅ Produit — ⏳ Après validation P0 |
+| LOT 5 | `supabase/migrations/20261129000002_business_integrity.sql` | ✅ Appliqué le 29/11/2026 |
 | LOT 6 | `supabase/tests/lot6_security_tests.sql` | ✅ Exécuté — 7/7 tests PASS |
 | LOT 7 | `docs/missions/003-supabase-security.md` | ✅ Ce fichier |
 | LOT 7 | `docs/database/schema-expected.md` | ✅ Produit |
@@ -198,10 +198,9 @@ par le patch `20261129000003_rls_targeted_patch.sql`, et validées par 7 tests L
 
 ### Prochaines étapes
 
-1. **LOT 5** : Appliquer `supabase/migrations/20261129000002_business_integrity.sql`
-   — triggers métier (handle_new_user, protect_artisan_readonly_fields, etc.)
-   — corrige M3-R5 : race condition `sleep(1200)` dans `register.tsx`
-2. **Mission 004** : Subscription Realtime sans filtre (M3-R8)
+1. ✅ **LOT 5 appliqué** le 29/11/2026 — triggers métier actifs
+2. **Code** : Supprimer `sleep(1200)` dans `app/auth/register.tsx` (trigger `handle_new_user` s'en charge)
+3. **Mission 004** : Subscription Realtime sans filtre (M3-R8)
 
 ---
 
