@@ -11,6 +11,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import ErrorState from "../../src/components/ErrorState";
 import { supabase } from "../../src/lib/supabase";
 
 type ArtisanProfile = {
@@ -66,6 +67,7 @@ export default function ArtisanDashboard() {
   const [artisan, setArtisan] = useState<ArtisanProfile | null>(null);
   const [missions, setMissions] = useState<Mission[]>([]);
   const [newMissionAlert, setNewMissionAlert] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const lastInsertedMissionIdRef = useRef<string | null>(null);
 
   const channelRef = useRef<any>(null);
@@ -102,6 +104,7 @@ export default function ArtisanDashboard() {
       }
     } catch (error) {
       console.error("Erreur dashboard artisan:", error);
+      setError("Impossible de charger le tableau de bord. Réessaie.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -171,6 +174,13 @@ export default function ArtisanDashboard() {
 
   const onRefresh = async () => {
     setRefreshing(true);
+    setError(null);
+    await loadData();
+  };
+
+  const reload = async () => {
+    setLoading(true);
+    setError(null);
     await loadData();
   };
 
@@ -214,6 +224,14 @@ export default function ArtisanDashboard() {
           <ActivityIndicator size="large" color="#E85D1F" />
           <Text style={styles.loaderText}>Chargement du dashboard...</Text>
         </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (error) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <ErrorState message={error} onRetry={reload} />
       </SafeAreaView>
     );
   }

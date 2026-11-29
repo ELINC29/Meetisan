@@ -12,6 +12,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import ErrorState from "../../src/components/ErrorState";
 import { supabase } from "../../src/lib/supabase";
 
 type ArtisanProfile = {
@@ -34,6 +35,7 @@ export default function ArtisanProfilePage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [artisan, setArtisan] = useState<ArtisanProfile | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const loadProfile = async () => {
     try {
@@ -53,6 +55,7 @@ export default function ArtisanProfilePage() {
       setArtisan(data);
     } catch (error) {
       console.error("Erreur profil artisan:", error);
+      setError("Impossible de charger ton profil. Réessaie.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -65,6 +68,13 @@ export default function ArtisanProfilePage() {
 
   const onRefresh = async () => {
     setRefreshing(true);
+    setError(null);
+    await loadProfile();
+  };
+
+  const reload = async () => {
+    setLoading(true);
+    setError(null);
     await loadProfile();
   };
 
@@ -83,6 +93,14 @@ export default function ArtisanProfilePage() {
         <View style={styles.center}>
           <ActivityIndicator size="large" color="#E85D1F" />
         </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (error) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <ErrorState message={error} onRetry={reload} />
       </SafeAreaView>
     );
   }

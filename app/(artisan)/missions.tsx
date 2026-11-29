@@ -10,6 +10,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import ErrorState from "../../src/components/ErrorState";
 import { supabase } from "../../src/lib/supabase";
 
 type Booking = {
@@ -63,6 +64,7 @@ export default function ArtisanMissionsPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [missions, setMissions] = useState<BookingWithClient[]>([]);
+  const [error, setError] = useState<string | null>(null);
   const channelRef = useRef<any>(null);
 
   const loadMissions = async () => {
@@ -127,7 +129,7 @@ export default function ArtisanMissionsPage() {
       setMissions(merged);
     } catch (error) {
       console.error("Erreur missions artisan:", error);
-      Alert.alert("Erreur", "Impossible de charger les missions.");
+      setError("Impossible de charger tes missions. Réessaie.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -185,6 +187,13 @@ export default function ArtisanMissionsPage() {
 
   const onRefresh = async () => {
     setRefreshing(true);
+    setError(null);
+    await loadMissions();
+  };
+
+  const reload = async () => {
+    setLoading(true);
+    setError(null);
     await loadMissions();
   };
 
@@ -333,6 +342,14 @@ export default function ArtisanMissionsPage() {
           <ActivityIndicator size="large" color="#E85D1F" />
           <Text style={styles.loadingText}>Chargement des missions...</Text>
         </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (error) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <ErrorState message={error} onRetry={reload} />
       </SafeAreaView>
     );
   }

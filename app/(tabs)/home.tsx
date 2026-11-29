@@ -14,6 +14,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import ErrorState from "../../src/components/ErrorState";
 import { supabase } from "../../src/lib/supabase";
 
 type CategoryRelation = {
@@ -144,6 +145,7 @@ export default function ClientHomePage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [ville, setVille] = useState("Toutes");
   const [quartier, setQuartier] = useState("Tous");
@@ -206,6 +208,7 @@ export default function ClientHomePage() {
       await Promise.all([loadClientProfile(), loadArtisans()]);
     } catch (error) {
       console.error("Erreur chargement home client:", error);
+      setError("Impossible de charger les artisans. Réessaie.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -218,6 +221,13 @@ export default function ClientHomePage() {
 
   const onRefresh = async () => {
     setRefreshing(true);
+    setError(null);
+    await loadAll();
+  };
+
+  const reload = async () => {
+    setLoading(true);
+    setError(null);
     await loadAll();
   };
 
@@ -386,6 +396,14 @@ export default function ClientHomePage() {
     client?.full_name && client.full_name.trim() !== ""
       ? client.full_name
       : "Bienvenue";
+
+  if (error) {
+    return (
+      <SafeAreaView edges={["top"]} style={styles.safe}>
+        <ErrorState message={error} onRetry={reload} />
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView edges={["top"]} style={styles.safe}>
