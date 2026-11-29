@@ -36,16 +36,10 @@ Elle est visible dans le code compilé. C'est son comportement normal pour une a
 Le bucket `meetisan-docs` stocke les pièces d'identité (CNI, selfie) des artisans.  
 L'application génère maintenant des **URL signées** (7 jours) au lieu d'URL publiques permanentes.
 
-### ⚠️ Action manuelle requise dans Supabase Dashboard
+### ✅ Action manuelle effectuée — 29 novembre 2026
 
-Pour que les URL signées aient un effet protecteur, le bucket DOIT être configuré en **Private** :
-
-1. Ouvrir **Supabase Dashboard → Storage**
-2. Cliquer sur le bucket **`meetisan-docs`**
-3. Paramètres → désactiver **"Public bucket"**
-4. Ajouter une politique de lecture RLS pour les admins uniquement
-
-**Sans cette étape, les documents restent accessibles sans authentification.**
+Le bucket `meetisan-docs` a été configuré en **Private** dans Supabase Dashboard.  
+Les URL signées (7 jours) sont désormais la seule voie d'accès aux documents d'identité.
 
 ### Bucket `artisan-avatars`
 Photos de profil — peut rester public (pas de données sensibles).
@@ -88,7 +82,7 @@ Elle est visible dans le commit initial (`master`).
 | ID | Description | Statut |
 |----|-------------|--------|
 | SEC-001 | Credentials Supabase hardcodés | **CORRIGÉ** (externalisés en .env) |
-| SEC-002 | URL publiques pour documents d'identité | **ATTÉNUÉ** (URL signées, bucket manuel) |
+| SEC-002 | URL publiques pour documents d'identité | **CORRIGÉ** (URL signées + bucket Private) |
 | SEC-003 | Pas de garde d'authentification racine | **CORRIGÉ** (NavigationGuard) |
 | SEC-004 | Rôle déterminé côté client par requête DB | **Acceptable** (DB est source d'autorité) |
 | SEC-005 | Subscription Realtime sans filtre (messages.tsx) | **En attente** (correctif prévu mission 003) |
