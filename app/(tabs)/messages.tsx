@@ -167,6 +167,7 @@ export default function ClientMessagesPage() {
             event: "*",
             schema: "public",
             table: "messages",
+            filter: `receiver_id=eq.${user.id}`,
           },
           async () => {
             await loadConversations();

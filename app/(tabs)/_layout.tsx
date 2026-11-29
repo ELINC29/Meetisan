@@ -68,7 +68,7 @@ export default function TabsLayout() {
       if (!user) return;
 
       channel = supabase
-        .channel("realtime-messages-badge")
+        .channel(`realtime-messages-badge-${user.id}`)
         .on(
           "postgres_changes",
           {

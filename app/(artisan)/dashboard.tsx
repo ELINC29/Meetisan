@@ -66,7 +66,7 @@ export default function ArtisanDashboard() {
   const [artisan, setArtisan] = useState<ArtisanProfile | null>(null);
   const [missions, setMissions] = useState<Mission[]>([]);
   const [newMissionAlert, setNewMissionAlert] = useState(false);
-  const [lastInsertedMissionId, setLastInsertedMissionId] = useState<string | null>(null);
+  const lastInsertedMissionIdRef = useRef<string | null>(null);
 
   const channelRef = useRef<any>(null);
 
@@ -143,9 +143,9 @@ export default function ArtisanDashboard() {
               if (
                 newRow?.id &&
                 newRow?.status === "pending" &&
-                newRow.id !== lastInsertedMissionId
+                newRow.id !== lastInsertedMissionIdRef.current
               ) {
-                setLastInsertedMissionId(newRow.id);
+                lastInsertedMissionIdRef.current = newRow.id;
                 setNewMissionAlert(true);
               }
             }
@@ -166,7 +166,7 @@ export default function ArtisanDashboard() {
         supabase.removeChannel(channelRef.current);
       }
     };
-  }, [lastInsertedMissionId]);
+  }, []);
 
   const onRefresh = async () => {
     setRefreshing(true);

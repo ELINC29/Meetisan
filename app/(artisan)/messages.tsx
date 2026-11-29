@@ -166,6 +166,7 @@ export default function ArtisanMessagesPage() {
             event: "*",
             schema: "public",
             table: "messages",
+            filter: `receiver_id=eq.${user.id}`,
           },
           async () => {
             await loadConversations();
