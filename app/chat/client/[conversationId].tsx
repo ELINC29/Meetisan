@@ -55,9 +55,10 @@ export default function ArtisanChatClientPage() {
   const loadMessages = async (convId: string) => {
     const { data, error } = await supabase
       .from("messages")
-      .select("*")
+      .select("id, conversation_id, sender_id, receiver_id, content, created_at, is_read")
       .eq("conversation_id", convId)
-      .order("created_at", { ascending: true });
+      .order("created_at", { ascending: true })
+      .limit(100);
 
     if (error) throw error;
     setMessages((data as Message[]) || []);

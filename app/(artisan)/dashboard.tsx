@@ -80,7 +80,7 @@ export default function ArtisanDashboard() {
 
       const { data: artisanData, error: artisanError } = await supabase
         .from("artisans")
-        .select("*")
+        .select("id, user_id, full_name, phone, city, quartier, address_precision, bio, rating_avg, jobs_count, plan, badge, verification_status, is_verified, avatar_url, is_available, base_price")
         .eq("user_id", user.id)
         .maybeSingle();
 
@@ -90,9 +90,10 @@ export default function ArtisanDashboard() {
       if (artisanData?.id) {
         const { data: missionsData, error: missionsError } = await supabase
           .from("bookings")
-          .select("*")
+          .select("id, artisan_id, client_id, status, description, address, scheduled_at, is_express, created_at")
           .eq("artisan_id", artisanData.id)
-          .order("created_at", { ascending: false });
+          .order("created_at", { ascending: false })
+          .limit(50);
 
         if (missionsError) throw missionsError;
         setMissions((missionsData as Mission[]) || []);

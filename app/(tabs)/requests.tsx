@@ -75,9 +75,10 @@ export default function ClientRequestsPage() {
 
       const { data: bookings, error: bookingsError } = await supabase
         .from("bookings")
-        .select("*")
+        .select("id, client_id, artisan_id, description, address, scheduled_at, is_express, status, created_at")
         .eq("client_id", user.id)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(50);
 
       if (bookingsError) throw bookingsError;
 

@@ -45,7 +45,7 @@ export default function ArtisanProfilePage() {
 
       const { data, error } = await supabase
         .from("artisans")
-        .select("*")
+        .select("id, user_id, full_name, phone, city, quartier, address_precision, bio, plan, badge, verification_status")
         .eq("user_id", user.id)
         .maybeSingle();
 

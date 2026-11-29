@@ -76,9 +76,10 @@ export default function ClientMessagesPage() {
 
       const { data: conversations, error: convError } = await supabase
         .from("conversations")
-        .select("*")
+        .select("id, client_id, artisan_id, booking_id, created_at")
         .eq("client_id", user.id)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(30);
 
       if (convError) throw convError;
 
@@ -108,7 +109,7 @@ export default function ClientMessagesPage() {
 
       const { data: messages, error: msgError } = await supabase
         .from("messages")
-        .select("*")
+        .select("id, conversation_id, sender_id, receiver_id, content, created_at, is_read")
         .in("conversation_id", convIds)
         .order("created_at", { ascending: false });
 

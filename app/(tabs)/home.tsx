@@ -194,7 +194,8 @@ export default function ClientHomePage() {
           )
         )
       `)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .limit(100);
 
     if (error) throw error;
     setArtisans((data as Artisan[]) || []);
