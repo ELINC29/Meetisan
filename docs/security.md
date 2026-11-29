@@ -94,10 +94,10 @@ Elle est visible dans le commit initial (`master`).
 
 | ID | Description | Sévérité | Statut |
 |----|-------------|----------|--------|
-| M3-R1 | Artisan peut SET is_verified=true, plan='premium' (UPDATE sans WITH CHECK) | 🔴 CRITIQUE | ✅ CONFIRMÉ — patch `20261129000003` prêt |
-| M3-R2 | Client peut forger client_id sur bookings (ALL sans WITH CHECK) | 🔴 CRITIQUE | ✅ CONFIRMÉ — patch `20261129000003` prêt |
-| M3-R3 | 0 politique storage → documents d'identité cross-accessibles | 🔴 CRITIQUE | ✅ CONFIRMÉ — patch `20261129000003` prêt |
-| M3-R4 | sender_id messages usurpable (INSERT sans WITH CHECK) | 🔴 CRITIQUE | ✅ CONFIRMÉ — patch `20261129000003` prêt |
+| M3-R1 | Artisan peut SET is_verified=true, plan='premium' (UPDATE sans WITH CHECK) | 🔴 CRITIQUE | ✅ **CORRIGÉ + VALIDÉ** (T02/T03/T04 PASS) |
+| M3-R2 | Client peut forger client_id sur bookings (ALL sans WITH CHECK) | 🔴 CRITIQUE | ✅ **CORRIGÉ + VALIDÉ** (T11 PASS) |
+| M3-R3 | 0 politique storage → documents d'identité cross-accessibles | 🔴 CRITIQUE | ✅ **CORRIGÉ** (4 politiques storage actives) |
+| M3-R4 | sender_id messages usurpable (INSERT sans WITH CHECK) | 🔴 CRITIQUE | ✅ **CORRIGÉ** (messages_insert_participants WITH CHECK) |
 | M3-R5 | Race condition sleep(1200) register.tsx | 🟠 ÉLEVÉ | Trigger LOT 5 — après validation RLS |
 | M3-R6 | contentType MIME non validé côté client (verify.tsx) | 🟡 MOYEN | Manuel — config bucket |
 | M3-R7 | Race condition TOCTOU ensureConversation() | 🟡 MOYEN | UNIQUE INDEX inclus dans patch |
@@ -110,8 +110,7 @@ Voir `docs/missions/003-supabase-security.md` pour le détail complet.
 Script de correction ciblé basé sur l'audit réel (29/11/2026) :
 - `supabase/migrations/20261129000003_rls_targeted_patch.sql` — Patch RLS + storage + contraintes
 
-**Action manuelle requise** :
-1. Ouvrir Supabase Dashboard → SQL Editor
-2. Coller et exécuter `supabase/migrations/20261129000003_rls_targeted_patch.sql`
-3. Configurer `allowed_mime_types` sur le bucket `meetisan-docs`
-4. Exécuter `supabase/tests/lot6_security_tests.sql` pour valider
+**État** : patch appliqué le 29/11/2026, validé par 7 tests LOT 6 — **P0 VALIDÉ**.
+
+**Prochaine action manuelle** :
+1. Appliquer `supabase/migrations/20261129000002_business_integrity.sql` (triggers métier — LOT 5)
