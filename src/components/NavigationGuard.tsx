@@ -18,7 +18,8 @@ export default function NavigationGuard() {
     const inPublicRoute =
       firstSegment === undefined ||
       firstSegment === "index" ||
-      firstSegment === "onboarding";
+      firstSegment === "onboarding" ||
+      firstSegment === "artisan"; // profil public artisan — accessible sans auth
     const inClientRoute = firstSegment === "(tabs)";
     const inArtisanRoute = firstSegment === "(artisan)";
 
@@ -36,6 +37,16 @@ export default function NavigationGuard() {
 
     // Artisan tentant d'accéder à l'espace client
     if (isAuthenticated && role === "artisan" && inClientRoute) {
+      router.replace("/(artisan)/dashboard");
+      return;
+    }
+
+    // Artisan tentant d'accéder à une route réservée aux clients
+    if (
+      isAuthenticated &&
+      role === "artisan" &&
+      (firstSegment === "booking" || firstSegment === "chat")
+    ) {
       router.replace("/(artisan)/dashboard");
       return;
     }
