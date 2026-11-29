@@ -1,5 +1,6 @@
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
+import { useAuth } from "../../src/hooks/useAuth";
 import {
   ActivityIndicator,
   Alert,
@@ -29,6 +30,7 @@ type ArtisanProfile = {
 
 export default function ArtisanProfilePage() {
   const router = useRouter();
+  const { signOut } = useAuth();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [artisan, setArtisan] = useState<ArtisanProfile | null>(null);
@@ -68,8 +70,8 @@ export default function ArtisanProfilePage() {
 
   const handleLogout = async () => {
     try {
-      await supabase.auth.signOut();
-      router.replace("/auth/login?type=artisan");
+      await signOut();
+      // La NavigationGuard redirige automatiquement vers /onboarding
     } catch (err: any) {
       Alert.alert("Erreur", err?.message || "Déconnexion impossible.");
     }
@@ -138,7 +140,10 @@ export default function ArtisanProfilePage() {
           </Text>
         </View>
 
-        <TouchableOpacity style={styles.primaryBtn}>
+        <TouchableOpacity
+          style={styles.primaryBtn}
+          onPress={() => router.push("/(artisan)/edit-profile")}
+        >
           <Text style={styles.primaryBtnText}>Modifier le profil</Text>
         </TouchableOpacity>
 

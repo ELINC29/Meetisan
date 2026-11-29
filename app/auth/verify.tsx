@@ -71,6 +71,10 @@ export default function Verify() {
     ]);
   };
 
+  // Génère une URL signée (7 jours) au lieu d'une URL publique permanente.
+  // PRÉREQUIS : le bucket "meetisan-docs" DOIT être configuré en "Private" dans
+  // Supabase Dashboard > Storage > meetisan-docs > Policies.
+  // Sans cette configuration, les documents restent accessibles sans authentification.
   const uploadImage = async (uri: string, path: string) => {
     const response = await fetch(uri);
     const blob = await response.blob();
@@ -85,11 +89,15 @@ export default function Verify() {
 
     if (error) throw error;
 
-    const { data: urlData } = supabase.storage
+    const { data: signedData, error: signError } = await supabase.storage
       .from("meetisan-docs")
-      .getPublicUrl(path);
+      .createSignedUrl(path, 60 * 60 * 24 * 7); // 7 jours
 
-    return urlData.publicUrl;
+    if (signError || !signedData?.signedUrl) {
+      throw new Error("Impossible de générer l'URL sécurisée du document.");
+    }
+
+    return signedData.signedUrl;
   };
 
   const handleSubmit = async () => {
@@ -267,7 +275,7 @@ export default function Verify() {
 
       <TouchableOpacity
         style={styles.skipBtn}
-        onPress={() => router.replace("/(tabs)/home")}
+        onPress={() => router.replace("/(artisan)/dashboard")}
       >
         <Text style={styles.skipText}>Faire plus tard →</Text>
       </TouchableOpacity>

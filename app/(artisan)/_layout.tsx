@@ -1,4 +1,5 @@
 import { Tabs } from "expo-router";
+import { Text } from "react-native";
 
 export default function ArtisanLayout() {
   return (
@@ -36,6 +37,13 @@ export default function ArtisanLayout() {
         }}
       />
       <Tabs.Screen
+        name="messages"
+        options={{
+          title: "Messages",
+          tabBarIcon: ({ color }) => <ArtisanTabIcon emoji="💬" color={color} />,
+        }}
+      />
+      <Tabs.Screen
         name="profile"
         options={{
           title: "Profil",
@@ -60,12 +68,11 @@ function ArtisanTabIcon({
 
 function TabsEmoji({
   emoji,
-  color,
 }: {
   emoji: string;
   color: string;
 }) {
   return (
-    <></>
+    <Text style={{ fontSize: 22 }}>{emoji}</Text>
   );
 }

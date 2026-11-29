@@ -1,0 +1,79 @@
+# MEETISAN — Conventions et règles de développement
+
+Projet : Plateforme de mise en relation clients / artisans — Côte d'Ivoire  
+Entreprise : MEEKY'S TECH  
+Stack : React Native 0.81.5 · Expo SDK 54 · Expo Router 6 · TypeScript strict · Supabase
+
+---
+
+## Architecture
+
+### Structure des routes (Expo Router 6)
+- `app/(tabs)/` — Espace client (Accueil, Demandes, Messages)
+- `app/(artisan)/` — Espace artisan (Dashboard, Missions, Messages, Profil)
+- `app/auth/` — Authentification (login, register, verify)
+- `app/artisan/[id].tsx` — Profil public d'un artisan
+
+### Gestion de l'authentification
+- **AuthProvider** (`src/providers/AuthProvider.tsx`) — fournit le contexte global de session
+- **useAuth** (`src/hooks/useAuth.ts`) — hook à utiliser dans tous les composants nécessitant l'état d'auth
+- **NavigationGuard** (`src/components/NavigationGuard.tsx`) — protège les routes selon le rôle
+- Le rôle est résolu depuis la DB (tables `artisans` / `profiles`), jamais depuis des paramètres URL
+
+### Rôles utilisateurs
+- `client` → table `profiles`, espace `(tabs)`
+- `artisan` → table `artisans`, espace `(artisan)`
+- Le rôle ne doit JAMAIS être déterminé depuis `user_metadata` (modifiable par l'utilisateur)
+
+---
+
+## Règles de développement
+
+### Variables d'environnement
+- Toute valeur de configuration externe va dans `.env` (non versionné)
+- `.env.example` documente les variables requises sans leurs valeurs
+- Ne JAMAIS hardcoder d'URL ou de clé dans le code source
+- Ne JAMAIS mettre une clé `service_role` dans une variable `EXPO_PUBLIC_*`
+
+### Supabase
+- Clé anon uniquement côté client — toute logique sensible va dans des Edge Functions
+- La sécurité effective repose sur les politiques RLS — les gardes de navigation sont une couche UX
+- Storage `meetisan-docs` DOIT être configuré en "Private" (documents d'identité)
+- Storage `artisan-avatars` peut rester public (photos de profil)
+- Utiliser `createSignedUrl()` pour les documents sensibles, jamais `getPublicUrl()`
+
+### Notifications push
+- EAS projectId requis pour les notifications — son absence ne doit PAS planter l'app
+- `registerForPushNotificationsAsync()` retourne un objet `{success, reason|token}`, jamais une exception
+
+### Qualité du code
+- TypeScript strict — pas de `as any` sans commentaire justificatif
+- Pas de `eslint-disable` globaux
+- Chaque nouveau écran doit être protégé par `useAuth()` si il nécessite une session
+
+---
+
+## Tests
+
+Exécuter les tests : `npm test`  
+Exécuter en mode CI : `npm run test:ci`
+
+Les tests couvrent :
+- Validation de configuration (`__tests__/config.test.ts`)
+- Comportement des notifications (`__tests__/notifications.test.ts`)
+- Types d'authentification et logique de rôle (`__tests__/auth-types.test.ts`)
+
+---
+
+## Missions
+
+| Mission | Branche | Statut |
+|---------|---------|--------|
+| 001 — Audit technique | `master` | Terminée |
+| 002 — Sécurisation des fondations | `feat/mission-002-foundations` | En cours |
+
+---
+
+## Actions manuelles requises
+
+Voir `docs/security.md` section "Actions manuelles" pour la configuration du bucket Supabase.
