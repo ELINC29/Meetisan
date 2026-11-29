@@ -116,13 +116,15 @@ ORDER BY tablename, indexname;
 
 -- D1. Statut RLS par table (activé / forcé ?)
 SELECT
-  schemaname,
-  tablename,
-  rowsecurity      AS rls_enabled,
-  forcerowsecurity AS rls_forced
-FROM pg_tables
-WHERE schemaname = 'public'
-ORDER BY tablename;
+  n.nspname          AS schemaname,
+  c.relname          AS tablename,
+  c.relrowsecurity   AS rls_enabled,
+  c.relforcerowsecurity AS rls_forced
+FROM pg_class c
+JOIN pg_namespace n ON n.oid = c.relnamespace
+WHERE n.nspname = 'public'
+  AND c.relkind = 'r'
+ORDER BY c.relname;
 
 -- ⚑ CRITIQUE : toutes les tables métier DOIVENT avoir rls_enabled = true
 -- ⚑ CRITIQUE : si rls_enabled = false → n'importe quel utilisateur peut tout lire/écrire
@@ -338,15 +340,17 @@ LIMIT 20;
 -- ════════════════════════════════════════════════════════════
 
 -- J1. Historique des migrations Supabase
-SELECT
-  version,
-  name,
-  executed_at
-FROM supabase_migrations.schema_migrations
-ORDER BY executed_at;
+-- Vérifier si la table existe avant de la lire
+SELECT EXISTS (
+  SELECT 1 FROM information_schema.schemata
+  WHERE schema_name = 'supabase_migrations'
+) AS cli_migrations_enabled;
 
--- Si cette table n'existe pas → aucune migration versionnée,
--- le schéma a été créé manuellement via le dashboard.
+-- Si false → schéma créé manuellement via le Dashboard (aucune migration versionnée)
+-- Si true → décommenter la requête ci-dessous :
+-- SELECT version, name, executed_at
+-- FROM supabase_migrations.schema_migrations
+-- ORDER BY executed_at;
 
 
 -- ════════════════════════════════════════════════════════════

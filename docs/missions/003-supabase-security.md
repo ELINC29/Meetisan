@@ -3,7 +3,7 @@
 **Date de début** : 29 novembre 2026  
 **Branche** : `feat/mission-003-supabase-security`  
 **Priorité** : P0 — Critique  
-**Statut** : 🔄 En cours — En attente d'exécution du script LOT 1
+**Statut** : 🔄 En cours — LOT 1 exécuté, vulnérabilités confirmées, patch prêt à appliquer
 
 ---
 
@@ -37,34 +37,41 @@ Audit de sécurité complet de la couche Supabase de MEETISAN :
 
 | Lot | Fichier | Statut |
 |-----|---------|--------|
-| LOT 1 | `supabase/audit/lot1_inspect.sql` | ✅ Produit — ⏳ En attente d'exécution |
+| LOT 1 | `supabase/audit/lot1_inspect.sql` | ✅ Exécuté — résultats analysés |
 | LOT 1 | `docs/database/schema-expected.md` | ✅ Produit |
 | LOT 2 | `docs/database/rls-matrix.md` | ✅ Produit |
-| LOT 3 | `supabase/migrations/20261129000001_rls_policies.sql` | ✅ Produit — ⏳ En attente d'autorisation |
+| LOT 3 | `supabase/migrations/20261129000003_rls_targeted_patch.sql` | ✅ Prêt — ⏳ En attente d'autorisation |
 | LOT 4 | `docs/database/storage-security.md` | ✅ Produit |
-| LOT 5 | `supabase/migrations/20261129000002_business_integrity.sql` | ✅ Produit — ⏳ En attente d'autorisation |
+| LOT 5 | `supabase/migrations/20261129000002_business_integrity.sql` | ✅ Produit — ⏳ Après validation RLS |
 | LOT 6 | `supabase/tests/lot6_security_tests.sql` | ✅ Produit — ⏳ En attente d'exécution |
 | LOT 7 | `docs/missions/003-supabase-security.md` | ✅ Ce fichier |
 | LOT 7 | `docs/database/schema-expected.md` | ✅ Produit |
 | LOT 7 | `docs/database/rls-matrix.md` | ✅ Produit |
 | LOT 7 | `docs/database/storage-security.md` | ✅ Produit |
-| LOT 8 | Validation finale | ⏳ Bloqué — attend exécution des scripts |
+| LOT 8 | Validation finale | ⏳ Bloqué — attend application du patch + tests LOT 6 |
 
 ---
 
-## LOT 1 — Audit SQL (état : en attente d'exécution)
+## LOT 1 — Audit SQL (état : exécuté le 29/11/2026)
 
-### Action requise
+### Résultats réels de la DB
 
-**Exécuter `supabase/audit/lot1_inspect.sql`** dans le SQL Editor de Supabase Dashboard
-et transmettre les résultats.
+**Tables découvertes (10)** : `artisans`, `bookings`, `categories`, `conversations`,
+`favorites`, `messages`, `profiles`, `push_tokens`, `reviews`, `subcategories`
 
-### Schéma attendu (d'après analyse du code)
+> Nouvelles par rapport à l'analyse statique : `favorites`, `reviews`
 
-Tables identifiées : `artisans`, `profiles`, `categories`, `subcategories`,
-`bookings`, `conversations`, `messages`, (`push_tokens` ?)
+**RLS** : activé sur toutes les tables ✅
 
-Voir `docs/database/schema-expected.md` pour le détail.
+**Politiques** : 21 politiques existantes créées manuellement via le Dashboard.
+Toutes critiquement défectueuses (aucun `WITH CHECK` sur INSERT/UPDATE).
+
+**Storage** : `meetisan-docs` privé ✅, `file_size_limit` = 5 Mo ✅,
+`allowed_mime_types` = NULL ⚠️ (à configurer manuellement)
+
+**Storage policies** : 0 politique sur `storage.objects` 🔴 CRITIQUE
+
+Voir `docs/database/schema-expected.md` pour le détail des tables.
 
 ### Findings critiques identifiés par analyse statique
 
@@ -93,13 +100,13 @@ Voir `docs/database/rls-matrix.md`.
 
 ## LOT 3 — Politiques RLS
 
-**Fichier** : `supabase/migrations/20261129000001_rls_policies.sql`
+**Fichier** : `supabase/migrations/20261129000003_rls_targeted_patch.sql`
 
-Politiques définies pour : `profiles`, `artisans`, `categories`, `subcategories`,
-`bookings`, `conversations`, `messages`, `push_tokens`, Storage `meetisan-docs`,
-Storage `artisan-avatars`.
+Script ciblé basé sur les résultats réels de l'audit LOT 1.
+Supprime les politiques incorrectes par leurs noms exacts du Dashboard,
+les remplace par des politiques correctes avec `WITH CHECK`.
 
-**⚠️ NE PAS APPLIQUER sans autorisation et validation des résultats LOT 1.**
+**⚠️ NE PAS APPLIQUER sans autorisation explicite.**
 
 **Points clés des politiques** :
 - `artisans_update_own` : WITH CHECK protège `is_verified`, `plan`, `badge`,
@@ -165,21 +172,18 @@ Voir `docs/database/storage-security.md`.
 
 ## LOT 8 — Validation finale
 
-### État actuel : BLOQUÉ
+### État actuel : EN ATTENTE D'AUTORISATION
 
-La validation finale est bloquée en attente de :
-1. Exécution de `supabase/audit/lot1_inspect.sql` → résultats transmis
-2. Validation du schéma réel vs attendu
-3. Autorisation d'appliquer les migrations
-4. Exécution des tests LOT 6 avec comptes test réels
+L'audit LOT 1 a été exécuté le 29/11/2026. 4 vulnérabilités critiques confirmées.
+Le script de correction est prêt. En attente d'autorisation pour l'appliquer.
 
 ### Prochaines étapes
 
-1. **Utilisateur** : Exécuter `supabase/audit/lot1_inspect.sql` et transmettre les résultats
-2. **Claude** : Analyser les écarts schéma réel vs attendu, ajuster les migrations si nécessaire
-3. **Utilisateur** : Autoriser l'application des migrations en production
-4. **Claude** : Fournir la commande d'application et accompagner la validation
-5. **Utilisateur** : Exécuter les tests LOT 6 et transmettre les résultats
+1. **Utilisateur** : Autoriser l'application de `20261129000003_rls_targeted_patch.sql`
+2. **Utilisateur** : Coller le script dans Supabase Dashboard → SQL Editor → Exécuter
+3. **Utilisateur** : Configurer `allowed_mime_types` sur le bucket `meetisan-docs`
+4. **Utilisateur** : Créer 3 comptes test (1 client, 2 artisans), remplir les UUIDs dans `lot6_security_tests.sql`
+5. **Utilisateur** : Exécuter `supabase/tests/lot6_security_tests.sql` et transmettre les résultats
 6. **Claude** : Émettre le verdict final P0 VALIDÉ / P0 PARTIEL / P0 BLOQUÉ
 
 ---
@@ -188,20 +192,16 @@ La validation finale est bloquée en attente de :
 
 | Réf | Sévérité | Description | Statut |
 |-----|----------|-------------|--------|
-| R1 | 🔴 CRITIQUE | Artisan peut SET is_verified = true (si RLS absente) | Script LOT 3 prêt |
-| R2 | 🔴 CRITIQUE | Artisan peut SET plan = 'premium' (si RLS absente) | Script LOT 3 prêt |
-| R3 | 🔴 CRITIQUE | Client peut forger client_id sur bookings/messages | Script LOT 3+5 prêt |
-| R4 | 🔴 CRITIQUE | Documents d'identité accessibles sans isolation owner (storage) | Script LOT 3 prêt |
-| R5 | 🟠 ÉLEVÉ | verification_status = 'verified' settable par client (si RLS absente) | Script LOT 3 prêt |
-| R6 | 🟠 ÉLEVÉ | Race condition sleep(1200) register.tsx | Script LOT 5 prêt |
-| R7 | 🟠 ÉLEVÉ | Pas de CHECK sur bookings.status | Script LOT 5 prêt |
-| R8 | 🟡 MOYEN | Race condition TOCTOU ensureConversation() | Script LOT 5 prêt |
-| R9 | 🟡 MOYEN | contentType MIME non validé côté client | SEC-004 — doc LOT 4 |
-| R10 | 🟡 MOYEN | URLs signées expirables stockées en DB | Recommandation LOT 4 |
-| R11 | 🟡 MOYEN | Subscription Realtime sans filtre utilisateur | SEC-003 — LOT 3 |
-
-**Note** : Toutes ces vulnérabilités sont potentielles — leur existence réelle dépend
-des politiques RLS actuellement en place, à confirmer via LOT 1.
+| R1 | 🔴 CRITIQUE | Artisan peut SET is_verified=true, plan='premium' via UPDATE sans WITH CHECK | ✅ CONFIRMÉ — patch prêt |
+| R2 | 🔴 CRITIQUE | Client peut forger client_id sur bookings (politique ALL sans WITH CHECK) | ✅ CONFIRMÉ — patch prêt |
+| R3 | 🔴 CRITIQUE | 0 politique sur storage.objects → documents d'identité cross-accessibles | ✅ CONFIRMÉ — patch prêt |
+| R4 | 🔴 CRITIQUE | sender_id messages usurpable (INSERT sans WITH CHECK) | ✅ CONFIRMÉ — patch prêt |
+| R5 | 🟠 ÉLEVÉ | Race condition sleep(1200) register.tsx | Script LOT 5 prêt |
+| R6 | 🟠 ÉLEVÉ | Pas de CHECK sur bookings.status (inclus dans le patch LOT 3) | ✅ Inclus dans patch |
+| R7 | 🟡 MOYEN | Race condition TOCTOU ensureConversation() (UNIQUE INDEX inclus) | ✅ Inclus dans patch |
+| R8 | 🟡 MOYEN | contentType MIME non validé côté client | Manuel — config bucket |
+| R9 | 🟡 MOYEN | URLs signées expirables stockées en DB | Recommandation LOT 4 |
+| R10 | 🟡 MOYEN | Subscription Realtime sans filtre utilisateur | SEC-003 — Mission 004 |
 
 ---
 
