@@ -319,7 +319,11 @@ export default function ClientHomePage() {
     );
 
     return (
-      <TouchableOpacity style={styles.artisanCard} activeOpacity={0.95}>
+      <TouchableOpacity
+        style={styles.artisanCard}
+        activeOpacity={0.95}
+        onPress={() => router.push({ pathname: "/artisan/[id]", params: { id: item.id } })}
+      >
         <View style={styles.artisanLeft}>
           {item.avatar_url ? (
             <Image source={{ uri: item.avatar_url }} style={styles.avatarImage} />
