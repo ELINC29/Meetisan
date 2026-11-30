@@ -166,6 +166,7 @@ export default function Login() {
         <View style={styles.form}>
           <View style={styles.inputGroup}>
             <Text style={styles.label}>Adresse email</Text>
+
             <View style={styles.inputBox}>
               <Text style={styles.inputIcon}>✉️</Text>
               <TextInput
@@ -200,6 +201,15 @@ export default function Login() {
             </View>
           </View>
         </View>
+
+        <TouchableOpacity
+          style={styles.forgotBtn}
+          onPress={() => router.push("/auth/forgot-password")}
+        >
+          <Text style={[styles.forgotText, isArtisan && { color: "#1C0A00" }]}>
+            Mot de passe oublié ?
+          </Text>
+        </TouchableOpacity>
 
         <Animated.View style={{ transform: [{ scale: btnScale }] }}>
           <TouchableOpacity
@@ -407,4 +417,6 @@ const styles = StyleSheet.create({
   },
   switchText: { color: "#7B6F6A", fontSize: 14, fontWeight: "500" },
   switchLink: { color: "#E8500A", fontSize: 14, fontWeight: "800" },
+  forgotBtn: { alignItems: "flex-end", marginTop: -8, marginBottom: 16 },
+  forgotText: { color: "#E8500A", fontSize: 13, fontWeight: "700" },
 });

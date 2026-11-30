@@ -182,6 +182,16 @@ export default function TabsLayout() {
           ),
         }}
       />
+
+      <Tabs.Screen
+        name="profile"
+        options={{
+          tabBarLabel: "Profil",
+          tabBarIcon: ({ color }) => (
+            <Text style={{ fontSize: 22, color }}>👤</Text>
+          ),
+        }}
+      />
     </Tabs>
   );
 }
