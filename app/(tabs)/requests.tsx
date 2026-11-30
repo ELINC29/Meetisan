@@ -8,6 +8,7 @@ import {
     View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import ErrorState from "../../src/components/ErrorState";
 import { supabase } from "../../src/lib/supabase";
 
 type Booking = {
@@ -60,6 +61,7 @@ export default function ClientRequestsPage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [requests, setRequests] = useState<BookingWithArtisan[]>([]);
+  const [error, setError] = useState<string | null>(null);
   const channelRef = useRef<any>(null);
 
   const loadRequests = async () => {
@@ -75,9 +77,10 @@ export default function ClientRequestsPage() {
 
       const { data: bookings, error: bookingsError } = await supabase
         .from("bookings")
-        .select("*")
+        .select("id, client_id, artisan_id, description, address, scheduled_at, is_express, status, created_at")
         .eq("client_id", user.id)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(50);
 
       if (bookingsError) throw bookingsError;
 
@@ -112,6 +115,7 @@ export default function ClientRequestsPage() {
       setRequests(merged);
     } catch (error) {
       console.error("Erreur chargement demandes client:", error);
+      setError("Impossible de charger tes demandes. Réessaie.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -161,6 +165,13 @@ export default function ClientRequestsPage() {
 
   const onRefresh = async () => {
     setRefreshing(true);
+    setError(null);
+    await loadRequests();
+  };
+
+  const reload = async () => {
+    setLoading(true);
+    setError(null);
     await loadRequests();
   };
 
@@ -180,6 +191,14 @@ export default function ClientRequestsPage() {
           <ActivityIndicator size="large" color="#F35B04" />
           <Text style={styles.loadingText}>Chargement des demandes...</Text>
         </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (error) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <ErrorState message={error} onRetry={reload} />
       </SafeAreaView>
     );
   }

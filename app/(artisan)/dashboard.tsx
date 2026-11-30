@@ -11,6 +11,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import ErrorState from "../../src/components/ErrorState";
 import { supabase } from "../../src/lib/supabase";
 
 type ArtisanProfile = {
@@ -66,7 +67,8 @@ export default function ArtisanDashboard() {
   const [artisan, setArtisan] = useState<ArtisanProfile | null>(null);
   const [missions, setMissions] = useState<Mission[]>([]);
   const [newMissionAlert, setNewMissionAlert] = useState(false);
-  const [lastInsertedMissionId, setLastInsertedMissionId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const lastInsertedMissionIdRef = useRef<string | null>(null);
 
   const channelRef = useRef<any>(null);
 
@@ -80,7 +82,7 @@ export default function ArtisanDashboard() {
 
       const { data: artisanData, error: artisanError } = await supabase
         .from("artisans")
-        .select("*")
+        .select("id, user_id, full_name, phone, city, quartier, address_precision, bio, rating_avg, jobs_count, plan, badge, verification_status, is_verified, avatar_url, is_available, base_price")
         .eq("user_id", user.id)
         .maybeSingle();
 
@@ -90,9 +92,10 @@ export default function ArtisanDashboard() {
       if (artisanData?.id) {
         const { data: missionsData, error: missionsError } = await supabase
           .from("bookings")
-          .select("*")
+          .select("id, artisan_id, client_id, status, description, address, scheduled_at, is_express, created_at")
           .eq("artisan_id", artisanData.id)
-          .order("created_at", { ascending: false });
+          .order("created_at", { ascending: false })
+          .limit(50);
 
         if (missionsError) throw missionsError;
         setMissions((missionsData as Mission[]) || []);
@@ -101,6 +104,7 @@ export default function ArtisanDashboard() {
       }
     } catch (error) {
       console.error("Erreur dashboard artisan:", error);
+      setError("Impossible de charger le tableau de bord. Réessaie.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -143,9 +147,9 @@ export default function ArtisanDashboard() {
               if (
                 newRow?.id &&
                 newRow?.status === "pending" &&
-                newRow.id !== lastInsertedMissionId
+                newRow.id !== lastInsertedMissionIdRef.current
               ) {
-                setLastInsertedMissionId(newRow.id);
+                lastInsertedMissionIdRef.current = newRow.id;
                 setNewMissionAlert(true);
               }
             }
@@ -166,10 +170,17 @@ export default function ArtisanDashboard() {
         supabase.removeChannel(channelRef.current);
       }
     };
-  }, [lastInsertedMissionId]);
+  }, []);
 
   const onRefresh = async () => {
     setRefreshing(true);
+    setError(null);
+    await loadData();
+  };
+
+  const reload = async () => {
+    setLoading(true);
+    setError(null);
     await loadData();
   };
 
@@ -213,6 +224,14 @@ export default function ArtisanDashboard() {
           <ActivityIndicator size="large" color="#E85D1F" />
           <Text style={styles.loaderText}>Chargement du dashboard...</Text>
         </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (error) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <ErrorState message={error} onRetry={reload} />
       </SafeAreaView>
     );
   }

@@ -10,6 +10,7 @@ import {
     View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import ErrorState from "../../src/components/ErrorState";
 import { supabase } from "../../src/lib/supabase";
 
 type Conversation = {
@@ -58,6 +59,7 @@ export default function ClientMessagesPage() {
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [currentUserId, setCurrentUserId] = useState("");
   const [items, setItems] = useState<ConversationItem[]>([]);
 
@@ -76,9 +78,10 @@ export default function ClientMessagesPage() {
 
       const { data: conversations, error: convError } = await supabase
         .from("conversations")
-        .select("*")
+        .select("id, client_id, artisan_id, booking_id, created_at")
         .eq("client_id", user.id)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(30);
 
       if (convError) throw convError;
 
@@ -108,7 +111,7 @@ export default function ClientMessagesPage() {
 
       const { data: messages, error: msgError } = await supabase
         .from("messages")
-        .select("*")
+        .select("id, conversation_id, sender_id, receiver_id, content, created_at, is_read")
         .in("conversation_id", convIds)
         .order("created_at", { ascending: false });
 
@@ -141,6 +144,7 @@ export default function ClientMessagesPage() {
       setItems(merged);
     } catch (error) {
       console.error("Erreur conversations client:", error);
+      setError("Impossible de charger tes conversations. Réessaie.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -167,6 +171,7 @@ export default function ClientMessagesPage() {
             event: "*",
             schema: "public",
             table: "messages",
+            filter: `receiver_id=eq.${user.id}`,
           },
           async () => {
             await loadConversations();
@@ -189,6 +194,13 @@ export default function ClientMessagesPage() {
 
   const onRefresh = async () => {
     setRefreshing(true);
+    setError(null);
+    await loadConversations();
+  };
+
+  const reload = async () => {
+    setLoading(true);
+    setError(null);
     await loadConversations();
   };
 
@@ -204,6 +216,14 @@ export default function ClientMessagesPage() {
           <ActivityIndicator size="large" color="#F35B04" />
           <Text style={styles.loadingText}>Chargement des conversations...</Text>
         </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (error) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <ErrorState message={error} onRetry={reload} />
       </SafeAreaView>
     );
   }

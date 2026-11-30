@@ -71,7 +71,8 @@ Les tests couvrent :
 |---------|---------|--------|
 | 001 — Audit technique | `master` | Terminée |
 | 002 — Sécurisation des fondations | `feat/mission-002-foundations` | Terminée |
-| 003 — Sécurité Supabase | `feat/mission-003-supabase-security` | En cours |
+| 003 — Sécurité Supabase | `master` | Terminée |
+| 004 — Stabilité fonctionnelle | `feat/mission-004-functional-stability` | En cours |
 
 ---
 
