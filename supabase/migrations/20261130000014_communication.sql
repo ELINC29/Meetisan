@@ -4,6 +4,19 @@
 -- Idempotente : peut être relancée sans erreur (IF NOT EXISTS, DROP IF EXISTS).
 
 -- ===================================================================
+-- 0. FONCTION UTILITAIRE set_updated_at() — créée si absente
+-- ===================================================================
+
+CREATE OR REPLACE FUNCTION public.set_updated_at()
+RETURNS TRIGGER LANGUAGE plpgsql SECURITY INVOKER
+SET search_path = public AS $$
+BEGIN
+  NEW.updated_at := now();
+  RETURN NEW;
+END;
+$$;
+
+-- ===================================================================
 -- 1. CONVERSATIONS
 -- ===================================================================
 
