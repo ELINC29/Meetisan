@@ -1,12 +1,15 @@
 import * as Device from "expo-device";
 import { Tabs } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Platform, Text, View } from "react-native";
+import { useNetworkStatus } from "../../src/hooks/useNetworkStatus";
 import { registerForPushNotificationsAsync } from "../../src/lib/notifications";
 import { supabase } from "../../src/lib/supabase";
 
 export default function TabsLayout() {
   const [unreadCount, setUnreadCount] = useState(0);
+  const wasOfflineRef = useRef(false);
+  const { isConnected } = useNetworkStatus();
 
   const loadUnread = async () => {
     const {
@@ -53,6 +56,17 @@ export default function TabsLayout() {
       { onConflict: "expo_push_token" }
     );
   };
+
+  // Resynchronisation du badge non-lus au retour de connexion
+  useEffect(() => {
+    if (!isConnected) {
+      wasOfflineRef.current = true;
+      return;
+    }
+    if (!wasOfflineRef.current) return;
+    wasOfflineRef.current = false;
+    loadUnread().catch(() => {});
+  }, [isConnected]);
 
   useEffect(() => {
     let channel: any;

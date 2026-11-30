@@ -1,4 +1,3 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -13,6 +12,14 @@ import {
     View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import {
+    cleanLegacyKey,
+    clearDraft,
+    convDraftKey,
+    loadDraft,
+    saveDraft,
+} from "../../../src/lib/draftStorage";
+import { useNetworkStatus } from "../../../src/hooks/useNetworkStatus";
 import { supabase } from "../../../src/lib/supabase";
 
 type Message = {
@@ -52,19 +59,30 @@ export default function ArtisanChatClientPage() {
 
   const channelRef = useRef<any>(null);
   const listRef = useRef<FlatList<Message>>(null);
-  const draftKey = `draft_conv_${conversationId}`;
+  const sendingRef = useRef(false);
+  const wasOfflineRef = useRef(false);
 
+  const { isConnected } = useNetworkStatus();
+
+  // Resynchronisation au retour de connexion
+  useEffect(() => {
+    if (!isConnected) {
+      wasOfflineRef.current = true;
+      return;
+    }
+    if (!wasOfflineRef.current) return;
+    wasOfflineRef.current = false;
+    if (conversationId && currentUserId) {
+      loadMessages(conversationId).catch(() => {});
+      markMessagesAsRead(conversationId, currentUserId).catch(() => {});
+    }
+  }, [isConnected, conversationId, currentUserId]);
+
+  // Nettoyage de l'ancienne clé non isolée
   useEffect(() => {
     if (!conversationId) return;
-    AsyncStorage.getItem(draftKey).then((saved) => {
-      if (saved) setContent(saved);
-    }).catch(() => {});
+    cleanLegacyKey(`draft_conv_${conversationId}`);
   }, [conversationId]);
-
-  const handleContentChange = (text: string) => {
-    setContent(text);
-    AsyncStorage.setItem(draftKey, text).catch(() => {});
-  };
 
   const loadMessages = async (convId: string) => {
     const { data, error } = await supabase
@@ -125,6 +143,11 @@ export default function ArtisanChatClientPage() {
 
       await loadMessages(conv.id);
       await markMessagesAsRead(conv.id, user.id);
+
+      // Chargement du brouillon isolé par utilisateur
+      const key = convDraftKey(user.id, conversationId);
+      const saved = await loadDraft(key, user.id);
+      if (saved) setContent(saved);
     } catch (err) {
       console.error("Erreur chat artisan:", err);
     } finally {
@@ -174,9 +197,17 @@ export default function ArtisanChatClientPage() {
     }
   }, [messages]);
 
-  const handleSend = async () => {
-    if (!content.trim() || !conversation || !currentUserId) return;
+  const handleContentChange = (text: string) => {
+    setContent(text);
+    if (currentUserId && conversationId) {
+      saveDraft(convDraftKey(currentUserId, conversationId), text, currentUserId);
+    }
+  };
 
+  const handleSend = async () => {
+    if (sendingRef.current || !content.trim() || !conversation || !currentUserId) return;
+
+    sendingRef.current = true;
     setSending(true);
     try {
       const { error } = await supabase.from("messages").insert([
@@ -190,10 +221,12 @@ export default function ArtisanChatClientPage() {
 
       if (error) throw error;
       setContent("");
-      AsyncStorage.removeItem(draftKey).catch(() => {});
+      clearDraft(convDraftKey(currentUserId, conversationId));
     } catch (err) {
       console.error("Erreur envoi message artisan:", err);
+      // Brouillon préservé en cas d'échec
     } finally {
+      sendingRef.current = false;
       setSending(false);
     }
   };
@@ -308,27 +341,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  backArrow: {
-    fontSize: 18,
-    fontWeight: "900",
-    color: "#1C1412",
-  },
+  backArrow: { fontSize: 18, fontWeight: "900", color: "#1C1412" },
   headerCenter: { alignItems: "center" },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: "900",
-    color: "#1C1412",
-  },
-  headerSub: {
-    fontSize: 12,
-    color: "#8F837D",
-    fontWeight: "600",
-    marginTop: 2,
-  },
-  messagesList: {
-    padding: 16,
-    paddingBottom: 24,
-  },
+  headerTitle: { fontSize: 18, fontWeight: "900", color: "#1C1412" },
+  headerSub: { fontSize: 12, color: "#8F837D", fontWeight: "600", marginTop: 2 },
+  messagesList: { padding: 16, paddingBottom: 24 },
   messageBubble: {
     maxWidth: "78%",
     paddingHorizontal: 14,
@@ -336,45 +353,19 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     marginBottom: 10,
   },
-  myBubble: {
-    alignSelf: "flex-end",
-    backgroundColor: "#1C0A00",
-  },
+  myBubble: { alignSelf: "flex-end", backgroundColor: "#1C0A00" },
   theirBubble: {
     alignSelf: "flex-start",
     backgroundColor: "white",
     borderWidth: 1.5,
     borderColor: "#E7D8CF",
   },
-  messageText: {
-    color: "#1C1412",
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: "600",
-  },
-  myMessageText: {
-    color: "white",
-  },
-  emptyWrap: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingTop: 60,
-  },
-  emptyEmoji: {
-    fontSize: 40,
-    marginBottom: 8,
-  },
-  emptyTitle: {
-    fontSize: 18,
-    fontWeight: "900",
-    color: "#1C1412",
-    marginBottom: 6,
-  },
-  emptyText: {
-    fontSize: 14,
-    color: "#8F837D",
-    textAlign: "center",
-  },
+  messageText: { color: "#1C1412", fontSize: 14, lineHeight: 20, fontWeight: "600" },
+  myMessageText: { color: "white" },
+  emptyWrap: { alignItems: "center", justifyContent: "center", paddingTop: 60 },
+  emptyEmoji: { fontSize: 40, marginBottom: 8 },
+  emptyTitle: { fontSize: 18, fontWeight: "900", color: "#1C1412", marginBottom: 6 },
+  emptyText: { fontSize: 14, color: "#8F837D", textAlign: "center" },
   inputBar: {
     flexDirection: "row",
     alignItems: "flex-end",
@@ -402,8 +393,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
-  sendBtnText: {
-    color: "white",
-    fontWeight: "900",
-  },
+  sendBtnText: { color: "white", fontWeight: "900" },
 });

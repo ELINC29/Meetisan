@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
     Alert,
     KeyboardAvoidingView,
@@ -38,6 +38,7 @@ export default function CreateBookingPage() {
 
   const [loading, setLoading] = useState(false);
   const [pageLoading, setPageLoading] = useState(true);
+  const submittingRef = useRef(false);
 
   const [artisan, setArtisan] = useState<ArtisanMini | null>(null);
   const [client, setClient] = useState<ClientMini | null>(null);
@@ -117,6 +118,9 @@ export default function CreateBookingPage() {
       return;
     }
 
+    // Prévention de la double soumission (ref + état UI)
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setLoading(true);
 
     try {
@@ -148,6 +152,7 @@ export default function CreateBookingPage() {
     } catch (err: any) {
       Alert.alert("Erreur", err?.message || "Impossible d’envoyer la demande.");
     } finally {
+      submittingRef.current = false;
       setLoading(false);
     }
   };
