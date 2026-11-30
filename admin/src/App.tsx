@@ -20,6 +20,7 @@ import { StatisticsPage } from "@/pages/statistics/StatisticsPage";
 import { GeographyPage } from "@/pages/geography/GeographyPage";
 import { BookingsPage } from "@/pages/bookings/BookingsPage";
 import { InterventionDetailPage } from "@/pages/bookings/InterventionDetailPage";
+import { CommunicationsPage } from "@/pages/communications/CommunicationsPage";
 
 export function App() {
   return (
@@ -91,6 +92,10 @@ export function App() {
           } />
           <Route path="/bookings/:id" element={
             <ProtectedRoute permission="bookings.read"><InterventionDetailPage /></ProtectedRoute>
+          } />
+
+          <Route path="/communications" element={
+            <ProtectedRoute permission="reports.manage"><CommunicationsPage /></ProtectedRoute>
           } />
 
           <Route path="/" element={<Navigate to="/dashboard" replace />} />

@@ -1,150 +1,51 @@
 import { useRouter } from "expo-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-    ActivityIndicator,
-    RefreshControl,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  FlatList,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import ErrorState from "../../src/components/ErrorState";
-import { supabase } from "../../src/lib/supabase";
-
-type Conversation = {
-  id: string;
-  client_id: string;
-  artisan_id: string;
-  booking_id: string | null;
-  created_at: string;
-};
-
-type ArtisanMini = {
-  id: string;
-  user_id: string;
-  full_name: string | null;
-  city: string | null;
-  quartier: string | null;
-};
-
-type MessageMini = {
-  id: string;
-  conversation_id: string;
-  sender_id: string;
-  receiver_id: string;
-  content: string;
-  created_at: string;
-  is_read: boolean;
-};
-
-type ConversationItem = {
-  conversation: Conversation;
-  artisan: ArtisanMini | null;
-  lastMessage: MessageMini | null;
-  unreadCount: number;
-};
+import { useAuth } from "../../src/hooks/useAuth";
+import { getConversations } from "../../src/lib/messaging";
+import { subscribeToConversations } from "../../src/lib/realtime";
+import type { ConversationWithParticipants } from "../../src/types/messaging";
+import type { RealtimeChannel } from "@supabase/supabase-js";
 
 function formatDate(value?: string | null) {
   if (!value) return "";
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleString("fr-FR");
+  const now = new Date();
+  const diff = now.getTime() - d.getTime();
+  if (diff < 60000) return "À l'instant";
+  if (diff < 3600000) return `${Math.floor(diff / 60000)} min`;
+  if (diff < 86400000) return d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
 }
 
 export default function ClientMessagesPage() {
   const router = useRouter();
-  const channelRef = useRef<any>(null);
+  const { user } = useAuth();
+  const unsubRef = useRef<(() => void) | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [currentUserId, setCurrentUserId] = useState("");
-  const [items, setItems] = useState<ConversationItem[]>([]);
+  const [conversations, setConversations] = useState<ConversationWithParticipants[]>([]);
 
-  const loadConversations = async () => {
+  const load = async () => {
     try {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (!user) {
-        setItems([]);
-        return;
-      }
-
-      setCurrentUserId(user.id);
-
-      const { data: conversations, error: convError } = await supabase
-        .from("conversations")
-        .select("id, client_id, artisan_id, booking_id, created_at")
-        .eq("client_id", user.id)
-        .order("created_at", { ascending: false })
-        .limit(30);
-
-      if (convError) throw convError;
-
-      const convList = (conversations as Conversation[]) || [];
-
-      if (convList.length === 0) {
-        setItems([]);
-        return;
-      }
-
-      const artisanAuthIds = Array.from(
-        new Set(convList.map((c) => c.artisan_id).filter(Boolean))
-      );
-
-      const { data: artisans, error: artisansError } = await supabase
-        .from("artisans")
-        .select("id, user_id, full_name, city, quartier")
-        .in("user_id", artisanAuthIds);
-
-      if (artisansError) throw artisansError;
-
-      const artisanMap = new Map(
-        ((artisans as ArtisanMini[]) || []).map((a) => [a.user_id, a])
-      );
-
-      const convIds = convList.map((c) => c.id);
-
-      const { data: messages, error: msgError } = await supabase
-        .from("messages")
-        .select("id, conversation_id, sender_id, receiver_id, content, created_at, is_read")
-        .in("conversation_id", convIds)
-        .order("created_at", { ascending: false });
-
-      if (msgError) throw msgError;
-
-      const msgList = (messages as MessageMini[]) || [];
-
-      const grouped = new Map<string, MessageMini[]>();
-      msgList.forEach((m) => {
-        const arr = grouped.get(m.conversation_id) || [];
-        arr.push(m);
-        grouped.set(m.conversation_id, arr);
-      });
-
-      const merged: ConversationItem[] = convList.map((conv) => {
-        const convMessages = grouped.get(conv.id) || [];
-        const lastMessage = convMessages[0] || null;
-        const unreadCount = convMessages.filter(
-          (m) => m.receiver_id === user.id && !m.is_read
-        ).length;
-
-        return {
-          conversation: conv,
-          artisan: artisanMap.get(conv.artisan_id) || null,
-          lastMessage,
-          unreadCount,
-        };
-      });
-
-      setItems(merged);
-    } catch (error) {
-      console.error("Erreur conversations client:", error);
-      setError("Impossible de charger tes conversations. Réessaie.");
+      const data = await getConversations("client");
+      setConversations(data);
+      setError(null);
+    } catch (e) {
+      setError("Impossible de charger les conversations.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -152,62 +53,20 @@ export default function ClientMessagesPage() {
   };
 
   useEffect(() => {
-    let mounted = true;
+    load();
 
-    const setupRealtime = async () => {
-      await loadConversations();
-
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (!user || !mounted) return;
-
-      const channel = supabase
-        .channel(`client-conversations-${user.id}`)
-        .on(
-          "postgres_changes",
-          {
-            event: "*",
-            schema: "public",
-            table: "messages",
-            filter: `receiver_id=eq.${user.id}`,
-          },
-          async () => {
-            await loadConversations();
-          }
-        )
-        .subscribe();
-
-      channelRef.current = channel;
-    };
-
-    setupRealtime();
+    if (user?.id) {
+      unsubRef.current = subscribeToConversations(user.id, "client", () => {
+        load();
+      });
+    }
 
     return () => {
-      mounted = false;
-      if (channelRef.current) {
-        supabase.removeChannel(channelRef.current);
-      }
+      unsubRef.current?.();
     };
-  }, []);
+  }, [user?.id]);
 
-  const onRefresh = async () => {
-    setRefreshing(true);
-    setError(null);
-    await loadConversations();
-  };
-
-  const reload = async () => {
-    setLoading(true);
-    setError(null);
-    await loadConversations();
-  };
-
-  const totalUnread = useMemo(
-    () => items.reduce((sum, item) => sum + item.unreadCount, 0),
-    [items]
-  );
+  const totalUnread = conversations.reduce((s, c) => s + c.unread_count_client, 0);
 
   if (loading) {
     return (
@@ -223,28 +82,33 @@ export default function ClientMessagesPage() {
   if (error) {
     return (
       <SafeAreaView style={styles.safe}>
-        <ErrorState message={error} onRetry={reload} />
+        <ErrorState message={error} onRetry={() => { setLoading(true); load(); }} />
       </SafeAreaView>
     );
   }
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView
+      <FlatList
+        data={conversations}
+        keyExtractor={(c) => c.id}
         contentContainerStyle={styles.container}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          <RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} />
         }
-      >
-        <Text style={styles.pageTitle}>Messages</Text>
-
-        <View style={styles.topCard}>
-          <Text style={styles.topTitle}>Discussions actives</Text>
-          <Text style={styles.topValue}>{items.length}</Text>
-          <Text style={styles.topSub}>Non lus : {totalUnread}</Text>
-        </View>
-
-        {items.length === 0 ? (
+        ListHeaderComponent={
+          <View>
+            <Text style={styles.pageTitle}>Messages</Text>
+            <View style={styles.topCard}>
+              <Text style={styles.topTitle}>Discussions actives</Text>
+              <Text style={styles.topValue}>{conversations.length}</Text>
+              {totalUnread > 0 && (
+                <Text style={styles.topSub}>{totalUnread} non lu{totalUnread > 1 ? "s" : ""}</Text>
+              )}
+            </View>
+          </View>
+        }
+        ListEmptyComponent={
           <View style={styles.emptyCard}>
             <Text style={styles.emptyEmoji}>💬</Text>
             <Text style={styles.emptyTitle}>Aucune conversation</Text>
@@ -252,48 +116,36 @@ export default function ClientMessagesPage() {
               Tes discussions avec les artisans apparaîtront ici.
             </Text>
           </View>
-        ) : (
-          items.map((item) => (
+        }
+        renderItem={({ item: conv }) => {
+          const artisanName = conv.artisan?.business_name ?? "Artisan";
+          const unread = conv.unread_count_client;
+          return (
             <TouchableOpacity
-              key={item.conversation.id}
               style={styles.card}
-              onPress={() =>
-                item.artisan?.id
-                  ? router.push({
-                      pathname: "/chat/[artisanId]",
-                      params: { artisanId: item.artisan.id },
-                    })
-                  : null
-              }
+              onPress={() => router.push({ pathname: "/messages/[id]", params: { id: conv.id } })}
             >
               <View style={styles.cardTop}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.cardTitle}>
-                    {item.artisan?.full_name || "Artisan"}
-                  </Text>
-                  <Text style={styles.cardMeta}>
-                    📍 {item.artisan?.quartier || "-"}, {item.artisan?.city || "-"}
-                  </Text>
+                  <Text style={styles.cardTitle}>{artisanName}</Text>
+                  {conv.booking && (
+                    <Text style={styles.cardMeta}>Réservation · {conv.booking.status}</Text>
+                  )}
                 </View>
-
-                {item.unreadCount > 0 && (
+                {unread > 0 && (
                   <View style={styles.badge}>
-                    <Text style={styles.badgeText}>{item.unreadCount}</Text>
+                    <Text style={styles.badgeText}>{unread}</Text>
                   </View>
                 )}
               </View>
-
-              <Text style={styles.previewText}>
-                {item.lastMessage?.content || "Aucun message"}
+              <Text style={styles.previewText} numberOfLines={1}>
+                {conv.last_message_preview ?? "Aucun message"}
               </Text>
-
-              <Text style={styles.dateText}>
-                {formatDate(item.lastMessage?.created_at || item.conversation.created_at)}
-              </Text>
+              <Text style={styles.dateText}>{formatDate(conv.last_message_at)}</Text>
             </TouchableOpacity>
-          ))
-        )}
-      </ScrollView>
+          );
+        }}
+      />
     </SafeAreaView>
   );
 }
@@ -302,109 +154,31 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#F6F1EA" },
   container: { padding: 18, paddingBottom: 40 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
-  loadingText: {
-    marginTop: 12,
-    color: "#7B6F6A",
-    fontWeight: "600",
-  },
-  pageTitle: {
-    fontSize: 28,
-    fontWeight: "900",
-    color: "#1C1412",
-    marginBottom: 18,
-  },
-  topCard: {
-    backgroundColor: "#F35B04",
-    borderRadius: 22,
-    padding: 18,
-    marginBottom: 16,
-  },
-  topTitle: {
-    color: "#FFE3D4",
-    fontSize: 13,
-    fontWeight: "700",
-    marginBottom: 6,
-  },
-  topValue: {
-    color: "white",
-    fontSize: 30,
-    fontWeight: "900",
-  },
-  topSub: {
-    color: "#FFF3EC",
-    fontSize: 13,
-    fontWeight: "700",
-    marginTop: 4,
-  },
+  loadingText: { marginTop: 12, color: "#7B6F6A", fontWeight: "600" },
+  pageTitle: { fontSize: 28, fontWeight: "900", color: "#1C1412", marginBottom: 18 },
+  topCard: { backgroundColor: "#F35B04", borderRadius: 22, padding: 18, marginBottom: 16 },
+  topTitle: { color: "#FFE3D4", fontSize: 13, fontWeight: "700", marginBottom: 6 },
+  topValue: { color: "white", fontSize: 30, fontWeight: "900" },
+  topSub: { color: "#FFF3EC", fontSize: 13, fontWeight: "700", marginTop: 4 },
   emptyCard: {
-    backgroundColor: "white",
-    borderRadius: 22,
-    borderWidth: 1.5,
-    borderColor: "#E7D8CF",
-    padding: 24,
-    alignItems: "center",
+    backgroundColor: "white", borderRadius: 22, borderWidth: 1.5,
+    borderColor: "#E7D8CF", padding: 24, alignItems: "center",
   },
   emptyEmoji: { fontSize: 40, marginBottom: 8 },
-  emptyTitle: {
-    fontSize: 20,
-    fontWeight: "900",
-    color: "#1C1412",
-    marginBottom: 6,
-  },
-  emptyText: {
-    textAlign: "center",
-    color: "#8F837D",
-    fontSize: 14,
-    lineHeight: 20,
-  },
+  emptyTitle: { fontSize: 20, fontWeight: "900", color: "#1C1412", marginBottom: 6 },
+  emptyText: { textAlign: "center", color: "#8F837D", fontSize: 14, lineHeight: 20 },
   card: {
-    backgroundColor: "white",
-    borderRadius: 22,
-    borderWidth: 1.5,
-    borderColor: "#E7D8CF",
-    padding: 18,
-    marginBottom: 12,
+    backgroundColor: "white", borderRadius: 22, borderWidth: 1.5,
+    borderColor: "#E7D8CF", padding: 18, marginBottom: 12,
   },
-  cardTop: {
-    flexDirection: "row",
-    gap: 10,
-    alignItems: "flex-start",
-    marginBottom: 8,
-  },
-  cardTitle: {
-    fontSize: 17,
-    fontWeight: "900",
-    color: "#1C1412",
-  },
-  cardMeta: {
-    color: "#8F837D",
-    fontSize: 13,
-    fontWeight: "700",
-    marginTop: 4,
-  },
-  previewText: {
-    color: "#3A2E2A",
-    fontSize: 14,
-    lineHeight: 20,
-    marginBottom: 8,
-  },
-  dateText: {
-    color: "#9B8E88",
-    fontSize: 12,
-    fontWeight: "700",
-  },
+  cardTop: { flexDirection: "row", gap: 10, alignItems: "flex-start", marginBottom: 8 },
+  cardTitle: { fontSize: 17, fontWeight: "900", color: "#1C1412" },
+  cardMeta: { color: "#8F837D", fontSize: 13, fontWeight: "700", marginTop: 4 },
+  previewText: { color: "#3A2E2A", fontSize: 14, lineHeight: 20, marginBottom: 8 },
+  dateText: { color: "#9B8E88", fontSize: 12, fontWeight: "700" },
   badge: {
-    minWidth: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: "#E85D1F",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 6,
+    minWidth: 26, height: 26, borderRadius: 13, backgroundColor: "#E85D1F",
+    alignItems: "center", justifyContent: "center", paddingHorizontal: 6,
   },
-  badgeText: {
-    color: "white",
-    fontWeight: "900",
-    fontSize: 12,
-  },
+  badgeText: { color: "white", fontWeight: "900", fontSize: 12 },
 });
