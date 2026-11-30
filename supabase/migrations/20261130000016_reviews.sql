@@ -123,6 +123,15 @@ CREATE TABLE IF NOT EXISTS public.reviews (
   CONSTRAINT uq_review_per_booking UNIQUE (booking_id, client_id)
 );
 
+-- Idempotence : ajouter les colonnes si la table existait sans elles (exécution partielle précédente)
+ALTER TABLE public.reviews
+  ADD COLUMN IF NOT EXISTS status           TEXT        NOT NULL DEFAULT 'pending_publish'
+                                            CHECK (status IN ('pending_publish','published','rejected','hidden')),
+  ADD COLUMN IF NOT EXISTS published_at     TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS rejection_reason TEXT,
+  ADD COLUMN IF NOT EXISTS submitted_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+  ADD COLUMN IF NOT EXISTS updated_at       TIMESTAMPTZ NOT NULL DEFAULT now();
+
 CREATE INDEX IF NOT EXISTS idx_reviews_artisan_id    ON public.reviews (artisan_id, status, published_at DESC);
 CREATE INDEX IF NOT EXISTS idx_reviews_client_id     ON public.reviews (client_id);
 CREATE INDEX IF NOT EXISTS idx_reviews_booking_id    ON public.reviews (booking_id);
