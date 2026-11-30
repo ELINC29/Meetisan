@@ -17,6 +17,7 @@ import { NotificationsPage } from "@/pages/notifications/NotificationsPage";
 import { AdminsPage } from "@/pages/admins/AdminsPage";
 import { AuditPage } from "@/pages/audit/AuditPage";
 import { StatisticsPage } from "@/pages/statistics/StatisticsPage";
+import { GeographyPage } from "@/pages/geography/GeographyPage";
 
 export function App() {
   return (
@@ -77,6 +78,10 @@ export function App() {
 
           <Route path="/statistics" element={
             <ProtectedRoute permission="analytics.read"><StatisticsPage /></ProtectedRoute>
+          } />
+
+          <Route path="/geography" element={
+            <ProtectedRoute permission="categories.manage"><GeographyPage /></ProtectedRoute>
           } />
 
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
