@@ -62,6 +62,7 @@ Les tests couvrent :
 - Validation de configuration (`__tests__/config.test.ts`)
 - Comportement des notifications (`__tests__/notifications.test.ts`)
 - Types d'authentification et logique de rôle (`__tests__/auth-types.test.ts`)
+- RBAC admin, permissions et workflow de certification (`__tests__/admin-rbac.test.ts`)
 
 ---
 
@@ -72,7 +73,9 @@ Les tests couvrent :
 | 001 — Audit technique | `master` | Terminée |
 | 002 — Sécurisation des fondations | `feat/mission-002-foundations` | Terminée |
 | 003 — Sécurité Supabase | `master` | Terminée |
-| 004 — Stabilité fonctionnelle | `feat/mission-004-functional-stability` | En cours |
+| 004 — Stabilité fonctionnelle | `feat/mission-004-functional-stability` | Terminée |
+| 005 — Authentification avancée | `master` | Terminée |
+| 006 — Administration, certification, modération | `feat/mission-006-admin-certification` | En cours |
 
 ---
 
