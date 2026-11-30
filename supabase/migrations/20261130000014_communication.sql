@@ -23,6 +23,24 @@ CREATE TABLE IF NOT EXISTS public.conversations (
   CONSTRAINT uq_conversation_client_artisan UNIQUE (client_id, artisan_id, booking_id)
 );
 
+-- Ajout des colonnes manquantes si la table existait déjà avec un schéma partiel
+ALTER TABLE public.conversations ADD COLUMN IF NOT EXISTS last_message_at      TIMESTAMPTZ;
+ALTER TABLE public.conversations ADD COLUMN IF NOT EXISTS last_message_preview  TEXT;
+ALTER TABLE public.conversations ADD COLUMN IF NOT EXISTS unread_count_client   INT NOT NULL DEFAULT 0;
+ALTER TABLE public.conversations ADD COLUMN IF NOT EXISTS unread_count_artisan  INT NOT NULL DEFAULT 0;
+ALTER TABLE public.conversations ADD COLUMN IF NOT EXISTS is_archived_client    BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE public.conversations ADD COLUMN IF NOT EXISTS is_archived_artisan   BOOLEAN NOT NULL DEFAULT FALSE;
+
+-- Contrainte UNIQUE conditionnelle (ignorée si elle existe déjà)
+DO $$ BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'uq_conversation_client_artisan'
+  ) THEN
+    ALTER TABLE public.conversations
+      ADD CONSTRAINT uq_conversation_client_artisan UNIQUE (client_id, artisan_id, booking_id);
+  END IF;
+END $$;
+
 CREATE INDEX IF NOT EXISTS idx_conversations_client  ON public.conversations (client_id,  last_message_at DESC NULLS LAST);
 CREATE INDEX IF NOT EXISTS idx_conversations_artisan ON public.conversations (artisan_id, last_message_at DESC NULLS LAST);
 CREATE INDEX IF NOT EXISTS idx_conversations_booking ON public.conversations (booking_id);
@@ -51,6 +69,12 @@ CREATE TABLE IF NOT EXISTS public.messages (
     content IS NOT NULL OR message_type IN ('voice', 'image', 'file')
   )
 );
+
+ALTER TABLE public.messages ADD COLUMN IF NOT EXISTS is_moderated  BOOLEAN     NOT NULL DEFAULT FALSE;
+ALTER TABLE public.messages ADD COLUMN IF NOT EXISTS moderated_at  TIMESTAMPTZ;
+ALTER TABLE public.messages ADD COLUMN IF NOT EXISTS moderated_by  UUID        REFERENCES auth.users(id);
+ALTER TABLE public.messages ADD COLUMN IF NOT EXISTS reply_to_id   UUID        REFERENCES public.messages(id) ON DELETE SET NULL;
+ALTER TABLE public.messages ADD COLUMN IF NOT EXISTS metadata      JSONB       NOT NULL DEFAULT '{}';
 
 CREATE INDEX IF NOT EXISTS idx_messages_conversation ON public.messages (conversation_id, created_at ASC);
 CREATE INDEX IF NOT EXISTS idx_messages_sender       ON public.messages (sender_id);
@@ -110,6 +134,9 @@ CREATE TABLE IF NOT EXISTS public.push_tokens (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+ALTER TABLE public.push_tokens ADD COLUMN IF NOT EXISTS platform   TEXT        CHECK (platform IN ('ios', 'android', 'web'));
+ALTER TABLE public.push_tokens ADD COLUMN IF NOT EXISTS is_active  BOOLEAN     NOT NULL DEFAULT TRUE;
+
 CREATE INDEX IF NOT EXISTS idx_push_tokens_user  ON public.push_tokens (user_id) WHERE is_active = TRUE;
 CREATE INDEX IF NOT EXISTS idx_push_tokens_token ON public.push_tokens (token);
 
@@ -134,6 +161,18 @@ CREATE TABLE IF NOT EXISTS public.notification_preferences (
   created_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at           TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+ALTER TABLE public.notification_preferences ADD COLUMN IF NOT EXISTS push_enabled         BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE public.notification_preferences ADD COLUMN IF NOT EXISTS email_enabled        BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE public.notification_preferences ADD COLUMN IF NOT EXISTS sms_enabled          BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE public.notification_preferences ADD COLUMN IF NOT EXISTS whatsapp_enabled     BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE public.notification_preferences ADD COLUMN IF NOT EXISTS booking_updates      BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE public.notification_preferences ADD COLUMN IF NOT EXISTS new_messages         BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE public.notification_preferences ADD COLUMN IF NOT EXISTS reminders            BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE public.notification_preferences ADD COLUMN IF NOT EXISTS marketing            BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE public.notification_preferences ADD COLUMN IF NOT EXISTS quiet_hours_enabled  BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE public.notification_preferences ADD COLUMN IF NOT EXISTS quiet_hours_start    TIME    NOT NULL DEFAULT '22:00';
+ALTER TABLE public.notification_preferences ADD COLUMN IF NOT EXISTS quiet_hours_end      TIME    NOT NULL DEFAULT '08:00';
 
 -- ===================================================================
 -- 7. TRIGGERS updated_at
