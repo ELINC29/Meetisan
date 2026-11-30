@@ -1,7 +1,7 @@
 # Mission 008 — Réservations, devis, interventions et suivi des prestations
 
 **Branche :** `feat/mission-008-booking-interventions`  
-**Statut :** Terminée — En attente de validation  
+**Statut :** Consolidée (008-A) — En attente de validation finale  
 **Date :** 30/11/2026  
 
 ---
@@ -37,6 +37,7 @@ création → devis → intervention → paiement déclaré → clôture.
 | 17 | Migration SQL de sécurité (indexes, anti-spam, audit) | ✅ |
 | 18 | 42 tests automatisés (objectif : 36+) | ✅ |
 | 19 | Documentation | ✅ |
+| **008-A** | **Consolidation : TypeScript 0 erreur, Expo Doctor, audit migrations, correctifs sécurité, 190 tests** | ✅ |
 
 ---
 
@@ -125,23 +126,25 @@ La machine est dupliquée côté serveur (trigger PostgreSQL `validate_booking_t
 
 ## Tests
 
-42 tests couvrant :
+190 tests couvrant l'ensemble de la suite (9 suites de tests) :
 - **Types et constantes** (10 tests) — labels, FCFA, mapping statuts
 - **Machine à états** (12 tests) — transitions valides/invalides par acteur
 - **Calcul devis** (8 tests) — `calculateQuoteTotals` avec remises, types, anti-négatif
 - **RBAC bookings** (12 tests) — permission `bookings.read`/`bookings.manage` par rôle
+- **Intégration sécurité** (17 tests) — 10 scénarios : accès inter-client, immutabilité devis, idempotence, single-use codes, autorisation génération, brute-force protection, injection SQL, fraude montants
 
 ---
 
 ## Actions manuelles requises avant déploiement
 
-1. Appliquer les 4 migrations en ordre sur Supabase :
+1. Appliquer les 5 migrations en ordre sur Supabase :
    - `20261130000008_booking_extended.sql`
    - `20261130000009_quotes.sql`
    - `20261130000010_interventions.sql`
    - `20261130000011_security.sql`
+   - `20261130000012_security_fixes.sql` ← **NOUVEAU** (correctifs audit 008-A)
 2. Créer le bucket `meetisan-docs` en mode **Private** si pas déjà fait (Mission 003)
-3. Accorder les permissions `authenticated` sur les RPC `generate_intervention_code` et `verify_intervention_code`
+3. Les permissions `authenticated` sur les RPC sont gérées par la migration 010 et 012 (REVOKE PUBLIC + GRANT authenticated)
 
 ---
 
