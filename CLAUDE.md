@@ -13,6 +13,9 @@ Stack : React Native 0.81.5 · Expo SDK 54 · Expo Router 6 · TypeScript strict
 - `app/(artisan)/` — Espace artisan (Dashboard, Missions, Messages, Profil)
 - `app/auth/` — Authentification (login, register, verify)
 - `app/artisan/[id].tsx` — Profil public d'un artisan
+- `app/messages/[id].tsx` — Conversation détaillée (texte, vocal, image)
+- `app/notifications/index.tsx` — Centre de notifications
+- `app/notifications/preferences.tsx` — Préférences de notification
 
 ### Gestion de l'authentification
 - **AuthProvider** (`src/providers/AuthProvider.tsx`) — fournit le contexte global de session
@@ -58,15 +61,16 @@ Stack : React Native 0.81.5 · Expo SDK 54 · Expo Router 6 · TypeScript strict
 Exécuter les tests : `npm test`  
 Exécuter en mode CI : `npm run test:ci`
 
-**Baseline : 191 tests minimum · TypeScript : 0 erreur (mobile + admin)**
+**Baseline : 234 tests minimum · TypeScript : 0 erreur (mobile + admin)**
 
 Les tests couvrent :
 - Validation de configuration (`__tests__/config.test.ts`)
-- Comportement des notifications (`__tests__/notifications.test.ts`)
+- Comportement des notifications push (`__tests__/notifications.test.ts`)
 - Types d'authentification et logique de rôle (`__tests__/auth-types.test.ts`)
 - RBAC admin, permissions et workflow de certification (`__tests__/admin-rbac.test.ts`)
 - Machine à états, calcul devis, RBAC réservations (`__tests__/mission008.test.ts`)
 - Sécurité intégration : accès inter-client, immutabilité, anti-auto-validation codes (`__tests__/mission008-integration.test.ts`)
+- Communication & notifications : types, préférences, logique push (`__tests__/mission009.test.ts`)
 
 ---
 
@@ -82,6 +86,7 @@ Les tests couvrent :
 | 006 — Administration, certification, modération | `master` | Terminée |
 | 007 — Recherche & Géolocalisation | `master` | Terminée |
 | 008 — Réservations, devis, interventions | `master` | Terminée |
+| 009 — Communication & Notifications | `feat/mission-009-communication-notifications` | En cours |
 
 ---
 

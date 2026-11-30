@@ -34,6 +34,14 @@ jest.mock("expo-constants", () => ({
   default: mockConstantsState,
 }));
 
+jest.mock("react-native", () => ({ Platform: { OS: "ios" } }));
+jest.mock("../src/lib/supabase", () => ({
+  supabase: {
+    from: () => ({ upsert: jest.fn().mockResolvedValue({ error: null }) }),
+    auth: { getSession: jest.fn().mockResolvedValue({ data: { session: null } }) },
+  },
+}));
+
 // Chargé une seule fois — les mutations des états mock sont reflétées dynamiquement.
 const { registerForPushNotificationsAsync } = require("../src/lib/notifications");
 
