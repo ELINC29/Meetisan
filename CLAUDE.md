@@ -75,7 +75,9 @@ Les tests couvrent :
 | 003 — Sécurité Supabase | `master` | Terminée |
 | 004 — Stabilité fonctionnelle | `feat/mission-004-functional-stability` | Terminée |
 | 005 — Authentification avancée | `master` | Terminée |
-| 006 — Administration, certification, modération | `feat/mission-006-admin-certification` | En cours |
+| 006 — Administration, certification, modération | `master` | Terminée |
+| 007 — Recherche & Géolocalisation | `master` | Terminée |
+| 008 — Réservations, devis, interventions | `feat/mission-008-booking-interventions` | En cours |
 
 ---
 

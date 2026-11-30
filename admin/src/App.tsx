@@ -18,6 +18,8 @@ import { AdminsPage } from "@/pages/admins/AdminsPage";
 import { AuditPage } from "@/pages/audit/AuditPage";
 import { StatisticsPage } from "@/pages/statistics/StatisticsPage";
 import { GeographyPage } from "@/pages/geography/GeographyPage";
+import { BookingsPage } from "@/pages/bookings/BookingsPage";
+import { InterventionDetailPage } from "@/pages/bookings/InterventionDetailPage";
 
 export function App() {
   return (
@@ -82,6 +84,13 @@ export function App() {
 
           <Route path="/geography" element={
             <ProtectedRoute permission="categories.manage"><GeographyPage /></ProtectedRoute>
+          } />
+
+          <Route path="/bookings" element={
+            <ProtectedRoute permission="bookings.read"><BookingsPage /></ProtectedRoute>
+          } />
+          <Route path="/bookings/:id" element={
+            <ProtectedRoute permission="bookings.read"><InterventionDetailPage /></ProtectedRoute>
           } />
 
           <Route path="/" element={<Navigate to="/dashboard" replace />} />

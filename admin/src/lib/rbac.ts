@@ -8,12 +8,14 @@ export const ROLE_PERMISSIONS: Record<AdminRole, Permission[]> = {
     "documents.read", "reports.manage", "disputes.manage",
     "categories.manage", "analytics.read", "finance.read",
     "settings.manage", "admins.manage", "audit.read",
+    "bookings.read", "bookings.manage",
   ],
   admin_ops: [
     "users.read", "users.suspend", "users.reactivate",
     "artisans.read", "artisans.verify", "artisans.reject", "artisans.request_correction",
     "documents.read", "reports.manage", "disputes.manage",
     "categories.manage", "analytics.read", "settings.manage",
+    "bookings.read", "bookings.manage",
   ],
   cert_agent: [
     "artisans.read", "artisans.verify", "artisans.reject", "artisans.request_correction",
@@ -22,15 +24,19 @@ export const ROLE_PERMISSIONS: Record<AdminRole, Permission[]> = {
   mod_agent: [
     "users.read", "users.suspend",
     "artisans.read", "documents.read", "reports.manage", "analytics.read",
+    "bookings.read",
   ],
   support_agent: [
     "users.read", "artisans.read", "disputes.manage", "analytics.read",
+    "bookings.read",
   ],
   finance_manager: [
     "users.read", "artisans.read", "finance.read", "analytics.read",
+    "bookings.read",
   ],
   analyst: [
     "users.read", "artisans.read", "analytics.read", "audit.read",
+    "bookings.read",
   ],
 };
 
