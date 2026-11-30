@@ -1,3 +1,4 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -51,6 +52,19 @@ export default function ArtisanChatClientPage() {
 
   const channelRef = useRef<any>(null);
   const listRef = useRef<FlatList<Message>>(null);
+  const draftKey = `draft_conv_${conversationId}`;
+
+  useEffect(() => {
+    if (!conversationId) return;
+    AsyncStorage.getItem(draftKey).then((saved) => {
+      if (saved) setContent(saved);
+    }).catch(() => {});
+  }, [conversationId]);
+
+  const handleContentChange = (text: string) => {
+    setContent(text);
+    AsyncStorage.setItem(draftKey, text).catch(() => {});
+  };
 
   const loadMessages = async (convId: string) => {
     const { data, error } = await supabase
@@ -176,6 +190,7 @@ export default function ArtisanChatClientPage() {
 
       if (error) throw error;
       setContent("");
+      AsyncStorage.removeItem(draftKey).catch(() => {});
     } catch (err) {
       console.error("Erreur envoi message artisan:", err);
     } finally {
@@ -250,7 +265,7 @@ export default function ArtisanChatClientPage() {
             placeholder="Écris ton message..."
             placeholderTextColor="#9B8E88"
             value={content}
-            onChangeText={setContent}
+            onChangeText={handleContentChange}
             multiline
           />
 
