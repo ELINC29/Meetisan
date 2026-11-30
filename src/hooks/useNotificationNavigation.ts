@@ -1,17 +1,24 @@
 import * as Notifications from "expo-notifications";
 import { useRouter } from "expo-router";
 import { useEffect } from "react";
+import { useAuth } from "./useAuth";
 
 export function useNotificationNavigation() {
   const router = useRouter();
+  const { role } = useAuth();
 
   useEffect(() => {
     const goToScreenFromNotification = (data: any) => {
-      if (data?.type === "new_message" && data?.artisanId) {
-        router.push({
-          pathname: "/chat/[artisanId]",
-          params: { artisanId: String(data.artisanId) },
-        });
+      if (data?.type === "new_message") {
+        // Les artisans ont leur propre liste de messages
+        if (role === "artisan") {
+          router.push("/(artisan)/messages");
+        } else if (data?.artisanId) {
+          router.push({
+            pathname: "/chat/[artisanId]",
+            params: { artisanId: String(data.artisanId) },
+          });
+        }
         return;
       }
 
@@ -46,5 +53,5 @@ export function useNotificationNavigation() {
     return () => {
       subscription.remove();
     };
-  }, [router]);
+  }, [router, role]);
 }

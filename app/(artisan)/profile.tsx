@@ -12,6 +12,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import ErrorState from "../../src/components/ErrorState";
 import { supabase } from "../../src/lib/supabase";
 
 type ArtisanProfile = {
@@ -34,6 +35,7 @@ export default function ArtisanProfilePage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [artisan, setArtisan] = useState<ArtisanProfile | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const loadProfile = async () => {
     try {
@@ -45,7 +47,7 @@ export default function ArtisanProfilePage() {
 
       const { data, error } = await supabase
         .from("artisans")
-        .select("*")
+        .select("id, user_id, full_name, phone, city, quartier, address_precision, bio, plan, badge, verification_status")
         .eq("user_id", user.id)
         .maybeSingle();
 
@@ -53,6 +55,7 @@ export default function ArtisanProfilePage() {
       setArtisan(data);
     } catch (error) {
       console.error("Erreur profil artisan:", error);
+      setError("Impossible de charger ton profil. Réessaie.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -65,6 +68,13 @@ export default function ArtisanProfilePage() {
 
   const onRefresh = async () => {
     setRefreshing(true);
+    setError(null);
+    await loadProfile();
+  };
+
+  const reload = async () => {
+    setLoading(true);
+    setError(null);
     await loadProfile();
   };
 
@@ -83,6 +93,14 @@ export default function ArtisanProfilePage() {
         <View style={styles.center}>
           <ActivityIndicator size="large" color="#E85D1F" />
         </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (error) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <ErrorState message={error} onRetry={reload} />
       </SafeAreaView>
     );
   }
@@ -146,6 +164,21 @@ export default function ArtisanProfilePage() {
         >
           <Text style={styles.primaryBtnText}>Modifier le profil</Text>
         </TouchableOpacity>
+
+        {/* Section sécurité */}
+        <View style={styles.securityCard}>
+          <Text style={styles.securityTitle}>Sécurité</Text>
+          <TouchableOpacity style={styles.securityRow} onPress={() => router.push("/auth/change-password")}>
+            <Text style={styles.securityIcon}>🔒</Text>
+            <Text style={styles.securityLabel}>Changer le mot de passe</Text>
+            <Text style={styles.securityChevron}>›</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.securityRow} onPress={() => router.push("/auth/verify")}>
+            <Text style={styles.securityIcon}>🪪</Text>
+            <Text style={styles.securityLabel}>Vérification d'identité</Text>
+            <Text style={styles.securityChevron}>›</Text>
+          </TouchableOpacity>
+        </View>
 
         <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
           <Text style={styles.logoutBtnText}>Se déconnecter</Text>
@@ -239,10 +272,24 @@ const styles = StyleSheet.create({
     paddingVertical: 15,
     alignItems: "center",
     backgroundColor: "white",
+    marginTop: 12,
   },
   logoutBtnText: {
     color: "#C0392B",
     fontWeight: "900",
     fontSize: 15,
   },
+  securityCard: {
+    backgroundColor: "white",
+    borderRadius: 20,
+    borderWidth: 1.5,
+    borderColor: "#E7D8CF",
+    padding: 18,
+    marginTop: 8,
+  },
+  securityTitle: { fontSize: 14, fontWeight: "800", color: "#1C1412", marginBottom: 12 },
+  securityRow: { flexDirection: "row", alignItems: "center", paddingVertical: 10, gap: 12 },
+  securityIcon: { fontSize: 20 },
+  securityLabel: { flex: 1, fontSize: 14, fontWeight: "700", color: "#1C1412" },
+  securityChevron: { fontSize: 20, color: "#C4B5AF" },
 });

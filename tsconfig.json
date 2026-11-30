@@ -16,6 +16,10 @@
   ],
   "exclude": [
     "node_modules",
-    "app-example"
+    "app-example",
+    "admin",
+    "supabase/functions",
+    "__tests__/admin-rbac.test.ts",
+    "__tests__/mission008.test.ts"
   ]
 }

@@ -1,6 +1,10 @@
 import { useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import {
+  VILLES_LEGACY as villes_import,
+  QUARTIERS_PAR_VILLE_LEGACY as quartiers_import,
+} from "../../src/data/geography";
+import {
   ActivityIndicator,
   FlatList,
   Image,
@@ -14,6 +18,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import ErrorState from "../../src/components/ErrorState";
 import { supabase } from "../../src/lib/supabase";
 
 type CategoryRelation = {
@@ -51,45 +56,11 @@ type ClientProfile = {
   quartier: string | null;
 };
 
-const villes = [
-  "Toutes",
-  "Abidjan",
-  "Bouaké",
-  "Yamoussoukro",
-  "Daloa",
-  "San-Pédro",
-  "Korhogo",
-  "Man",
-  "Gagnoa",
-];
+const villes = ["Toutes", ...villes_import];
 
-const quartiersParVille: Record<string, string[]> = {
-  Abidjan: [
-    "Tous",
-    "Cocody",
-    "Plateau",
-    "Marcory",
-    "Yopougon",
-    "Abobo",
-    "Adjamé",
-    "Koumassi",
-    "Port-Bouët",
-    "Treichville",
-    "Attécoubé",
-    "Angré",
-    "2 Plateaux",
-    "Riviera",
-    "Bingerville",
-    "Songon",
-  ],
-  Bouaké: ["Tous", "Belleville", "Air France", "N'Gattakro", "Sokoura"],
-  Yamoussoukro: ["Tous", "Centre", "Dioulakro", "Morofé", "Habitat"],
-  Daloa: ["Tous", "Centre", "Lobia", "Orly", "Tazibouo"],
-  "San-Pédro": ["Tous", "Centre", "Bardo", "Cité", "Palmeraie"],
-  Korhogo: ["Tous", "Centre", "Koko", "Sorokarta"],
-  Man: ["Tous", "Centre", "Libreville", "Domoraud"],
-  Gagnoa: ["Tous", "Centre", "Dioulabougou", "Gnagbodougnoa"],
-};
+const quartiersParVille: Record<string, string[]> = Object.fromEntries(
+  Object.entries(quartiers_import).map(([k, v]) => [k, ["Tous", ...v]])
+);
 
 function firstOrNull<T>(value: T | T[] | null | undefined): T | null {
   if (!value) return null;
@@ -144,6 +115,7 @@ export default function ClientHomePage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [ville, setVille] = useState("Toutes");
   const [quartier, setQuartier] = useState("Tous");
@@ -194,7 +166,8 @@ export default function ClientHomePage() {
           )
         )
       `)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .limit(100);
 
     if (error) throw error;
     setArtisans((data as Artisan[]) || []);
@@ -205,6 +178,7 @@ export default function ClientHomePage() {
       await Promise.all([loadClientProfile(), loadArtisans()]);
     } catch (error) {
       console.error("Erreur chargement home client:", error);
+      setError("Impossible de charger les artisans. Réessaie.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -217,6 +191,13 @@ export default function ClientHomePage() {
 
   const onRefresh = async () => {
     setRefreshing(true);
+    setError(null);
+    await loadAll();
+  };
+
+  const reload = async () => {
+    setLoading(true);
+    setError(null);
     await loadAll();
   };
 
@@ -308,7 +289,11 @@ export default function ClientHomePage() {
     );
 
     return (
-      <TouchableOpacity style={styles.artisanCard} activeOpacity={0.95}>
+      <TouchableOpacity
+        style={styles.artisanCard}
+        activeOpacity={0.95}
+        onPress={() => router.push({ pathname: "/artisan/[id]", params: { id: item.id } })}
+      >
         <View style={styles.artisanLeft}>
           {item.avatar_url ? (
             <Image source={{ uri: item.avatar_url }} style={styles.avatarImage} />
@@ -385,6 +370,14 @@ export default function ClientHomePage() {
     client?.full_name && client.full_name.trim() !== ""
       ? client.full_name
       : "Bienvenue";
+
+  if (error) {
+    return (
+      <SafeAreaView edges={["top"]} style={styles.safe}>
+        <ErrorState message={error} onRetry={reload} />
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView edges={["top"]} style={styles.safe}>

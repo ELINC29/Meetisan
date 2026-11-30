@@ -13,6 +13,12 @@ import {
   View,
 } from "react-native";
 import { supabase } from "../../src/lib/supabase";
+import {
+  analyzePassword,
+  isValidEmail,
+  isIvorianPhone,
+  normalizeIvorianPhone,
+} from "../../src/lib/validation";
 
 const villes = [
   "Abidjan",
@@ -71,10 +77,6 @@ const categories = [
   "🥘 Traiteur",
 ];
 
-function sleep(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 export default function Register() {
   const router = useRouter();
   const { type } = useLocalSearchParams();
@@ -91,6 +93,15 @@ export default function Register() {
   const [quartier, setQuartier] = useState("");
   const [precision, setPrecision] = useState("");
   const [loading, setLoading] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+
+  // Validation temps réel
+  const emailError = email.length > 0 && !isValidEmail(email) ? "Email invalide" : null;
+  const phoneError = phone.length > 3 && !isIvorianPhone(phone) ? "Format ivoirien requis (ex: 07 12 34 56 78)" : null;
+  const confirmError = confirm.length > 0 && confirm !== password ? "Les mots de passe ne correspondent pas" : null;
+  const pwAnalysis = analyzePassword(password);
+  const pwColors = { weak: "#DC2626", medium: "#F59E0B", strong: "#16A34A", very_strong: "#059669" };
+  const pwLabels = { weak: "Faible", medium: "Moyen", strong: "Fort", very_strong: "Très fort" };
 
   const btnScale = useRef(new Animated.Value(1)).current;
 
@@ -112,8 +123,23 @@ export default function Register() {
       return;
     }
 
+    if (!isValidEmail(email)) {
+      Alert.alert("Erreur", "Adresse email invalide !");
+      return;
+    }
+
+    if (!isIvorianPhone(phone)) {
+      Alert.alert("Erreur", "Numéro ivoirien invalide (ex: 07 12 34 56 78) !");
+      return;
+    }
+
     if (password !== confirm) {
       Alert.alert("Erreur", "Les mots de passe ne correspondent pas !");
+      return;
+    }
+
+    if (password.length < 6) {
+      Alert.alert("Erreur", "Le mot de passe doit comporter au moins 6 caractères !");
       return;
     }
 
@@ -127,11 +153,16 @@ export default function Register() {
       return;
     }
 
+    if (!acceptedTerms) {
+      Alert.alert("Erreur", "Tu dois accepter les conditions d'utilisation !");
+      return;
+    }
+
     setLoading(true);
 
     try {
       const cleanedEmail = email.trim().toLowerCase();
-      const cleanedPhone = phone.replace(/\s/g, "").trim();
+      const cleanedPhone = normalizeIvorianPhone(phone) ?? phone.replace(/\s/g, "").trim();
       const cleanedName = name.trim();
       const cleanedPrecision = precision.trim();
 
@@ -168,8 +199,8 @@ export default function Register() {
           throw new Error("Métier non trouvé en base !");
         }
 
-        await sleep(1200);
-
+        // Le trigger handle_new_user crée la ligne artisans immédiatement après auth.signUp
+        // — sleep(1200) supprimé (race condition corrigée côté DB)
         const { error: artisanUpdateError } = await supabase
           .from("artisans")
           .update({
@@ -194,21 +225,13 @@ export default function Register() {
         if (data.session) {
           router.replace("/auth/verify");
         } else {
-          Alert.alert(
-            "Compte créé",
-            "Vérifie ton email puis connecte-toi pour continuer."
-          );
-          router.replace("/auth/login?type=artisan");
+          router.replace(`/auth/email-verify?email=${encodeURIComponent(cleanedEmail)}&type=artisan`);
         }
       } else {
         if (data.session) {
           router.replace("/(tabs)/home");
         } else {
-          Alert.alert(
-            "Compte créé",
-            "Vérifie ton email puis connecte-toi pour accéder à ton compte."
-          );
-          router.replace("/auth/login?type=client");
+          router.replace(`/auth/email-verify?email=${encodeURIComponent(cleanedEmail)}&type=client`);
         }
       }
     } catch (err: any) {
@@ -298,7 +321,7 @@ export default function Register() {
 
           <View style={styles.inputGroup}>
             <Text style={styles.label}>Adresse email</Text>
-            <View style={styles.inputBox}>
+            <View style={[styles.inputBox, emailError ? { borderColor: "#DC2626" } : email.length > 3 && !emailError ? { borderColor: "#16A34A" } : {}]}>
               <Text style={styles.inputIcon}>✉️</Text>
               <TextInput
                 style={styles.input}
@@ -310,11 +333,12 @@ export default function Register() {
                 autoCapitalize="none"
               />
             </View>
+            {emailError && <Text style={styles.fieldError}>{emailError}</Text>}
           </View>
 
           <View style={styles.inputGroup}>
             <Text style={styles.label}>Numéro de téléphone</Text>
-            <View style={styles.inputBox}>
+            <View style={[styles.inputBox, phoneError ? { borderColor: "#DC2626" } : phone.length > 3 && !phoneError ? { borderColor: "#16A34A" } : {}]}>
               <Text style={styles.inputIcon}>📱</Text>
               <TextInput
                 style={styles.input}
@@ -323,9 +347,10 @@ export default function Register() {
                 value={phone}
                 onChangeText={setPhone}
                 keyboardType="phone-pad"
-                maxLength={14}
+                maxLength={16}
               />
             </View>
+            {phoneError && <Text style={styles.fieldError}>{phoneError}</Text>}
           </View>
 
           <View style={styles.inputGroup}>
@@ -460,6 +485,14 @@ export default function Register() {
                 <Text style={styles.eyeIcon}>{showPassword ? "🙈" : "👁️"}</Text>
               </TouchableOpacity>
             </View>
+            {password.length > 0 && (
+              <View style={styles.pwStrengthRow}>
+                {[0, 1, 2, 3].map((i) => (
+                  <View key={i} style={[styles.pwBar, { backgroundColor: i < pwAnalysis.score ? pwColors[pwAnalysis.strength] : "#EBD9CF" }]} />
+                ))}
+                <Text style={[styles.pwLabel, { color: pwColors[pwAnalysis.strength] }]}>{pwLabels[pwAnalysis.strength]}</Text>
+              </View>
+            )}
           </View>
 
           <View style={styles.inputGroup}>
@@ -520,10 +553,15 @@ export default function Register() {
           </TouchableOpacity>
         </View>
 
-        <Text style={styles.terms}>
-          En créant un compte, tu acceptes nos{" "}
-          <Text style={styles.link}>Conditions d'utilisation</Text>
-        </Text>
+        <TouchableOpacity style={styles.termsRow} onPress={() => setAcceptedTerms((v) => !v)} activeOpacity={0.7}>
+          <View style={[styles.checkbox, acceptedTerms && styles.checkboxActive]}>
+            {acceptedTerms && <Text style={styles.checkmark}>✓</Text>}
+          </View>
+          <Text style={styles.termsText}>
+            J'accepte les{" "}
+            <Text style={styles.link}>Conditions d'utilisation</Text>
+          </Text>
+        </TouchableOpacity>
 
         <View style={{ height: 40 }} />
       </ScrollView>
@@ -671,4 +709,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   link: { color: "#E8500A", fontWeight: "700" },
+  fieldError: { fontSize: 11, color: "#DC2626", fontWeight: "600", marginTop: 2 },
+  pwStrengthRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 6 },
+  pwBar: { flex: 1, height: 4, borderRadius: 2 },
+  pwLabel: { fontSize: 11, fontWeight: "700", marginLeft: 4 },
+  termsRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 14, paddingHorizontal: 4 },
+  termsText: { flex: 1, color: "#7B6F6A", fontSize: 13, lineHeight: 18 },
+  checkbox: {
+    width: 22, height: 22, borderRadius: 6, borderWidth: 2,
+    borderColor: "#EBD9CF", alignItems: "center", justifyContent: "center",
+    backgroundColor: "white",
+  },
+  checkboxActive: { backgroundColor: "#E8500A", borderColor: "#E8500A" },
+  checkmark: { color: "white", fontSize: 13, fontWeight: "800" },
 });

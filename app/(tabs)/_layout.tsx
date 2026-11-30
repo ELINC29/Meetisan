@@ -1,12 +1,15 @@
 import * as Device from "expo-device";
 import { Tabs } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Platform, Text, View } from "react-native";
+import { useNetworkStatus } from "../../src/hooks/useNetworkStatus";
 import { registerForPushNotificationsAsync } from "../../src/lib/notifications";
 import { supabase } from "../../src/lib/supabase";
 
 export default function TabsLayout() {
   const [unreadCount, setUnreadCount] = useState(0);
+  const wasOfflineRef = useRef(false);
+  const { isConnected } = useNetworkStatus();
 
   const loadUnread = async () => {
     const {
@@ -54,6 +57,17 @@ export default function TabsLayout() {
     );
   };
 
+  // Resynchronisation du badge non-lus au retour de connexion
+  useEffect(() => {
+    if (!isConnected) {
+      wasOfflineRef.current = true;
+      return;
+    }
+    if (!wasOfflineRef.current) return;
+    wasOfflineRef.current = false;
+    loadUnread().catch(() => {});
+  }, [isConnected]);
+
   useEffect(() => {
     let channel: any;
 
@@ -68,7 +82,7 @@ export default function TabsLayout() {
       if (!user) return;
 
       channel = supabase
-        .channel("realtime-messages-badge")
+        .channel(`realtime-messages-badge-${user.id}`)
         .on(
           "postgres_changes",
           {
@@ -165,6 +179,16 @@ export default function TabsLayout() {
                 </View>
               )}
             </View>
+          ),
+        }}
+      />
+
+      <Tabs.Screen
+        name="profile"
+        options={{
+          tabBarLabel: "Profil",
+          tabBarIcon: ({ color }) => (
+            <Text style={{ fontSize: 22, color }}>👤</Text>
           ),
         }}
       />

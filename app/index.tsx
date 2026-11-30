@@ -1,6 +1,10 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { useEffect, useRef } from "react";
 import { Animated, StyleSheet, Text, View } from "react-native";
+import { supabase } from "../src/lib/supabase";
+
+const ONBOARDING_SEEN_KEY = "meetisan_onboarding_seen_v1";
 
 export default function Index() {
   const scale = useRef(new Animated.Value(0.7)).current;
@@ -23,10 +27,25 @@ export default function Index() {
       }),
     ]).start();
 
-    // Navigation séparée après 2 secondes
-    const timer = setTimeout(() => {
-      router.replace("/onboarding");
-    }, 2000);
+    const navigate = async () => {
+      try {
+        // Si l'utilisateur est déjà connecté, ne pas montrer l'onboarding
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session) return; // NavigationGuard redirigera vers le bon espace
+
+        // Première utilisation : montrer onboarding
+        const seen = await AsyncStorage.getItem(ONBOARDING_SEEN_KEY).catch(() => null);
+        if (!seen) {
+          await AsyncStorage.setItem(ONBOARDING_SEEN_KEY, "1").catch(() => {});
+        }
+        router.replace("/onboarding");
+      } catch {
+        router.replace("/onboarding");
+      }
+    };
+
+    // Navigation séparée après 2 secondes (splash screen)
+    const timer = setTimeout(navigate, 2000);
 
     return () => clearTimeout(timer);
   }, []);

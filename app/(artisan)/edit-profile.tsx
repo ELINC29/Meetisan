@@ -1,6 +1,7 @@
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
+import ErrorState from "../../src/components/ErrorState";
 import {
     ActivityIndicator,
     Alert,
@@ -81,6 +82,7 @@ export default function EditArtisanProfilePage() {
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
 
@@ -167,10 +169,16 @@ export default function EditArtisanProfilePage() {
       setSelectedSubcategoryId(profile.subcategory_id || null);
       setSubcategories((subData as Subcategory[]) || []);
     } catch (err: any) {
-      Alert.alert("Erreur", err?.message || "Impossible de charger le profil.");
+      setError("Impossible de charger le profil. Réessaie.");
     } finally {
       setLoading(false);
     }
+  };
+
+  const reload = async () => {
+    setLoading(true);
+    setError(null);
+    await loadProfile();
   };
 
   useEffect(() => {
@@ -300,6 +308,14 @@ export default function EditArtisanProfilePage() {
           <ActivityIndicator size="large" color="#E85D1F" />
           <Text style={styles.loaderText}>Chargement du profil...</Text>
         </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (error) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <ErrorState message={error} onRetry={reload} />
       </SafeAreaView>
     );
   }

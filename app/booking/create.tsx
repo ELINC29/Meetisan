@@ -1,249 +1,321 @@
+// LOT 3-4 — Création de demande client (Standard, Express, Devis)
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-    Alert,
-    KeyboardAvoidingView,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Switch,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Alert, KeyboardAvoidingView, Platform, ScrollView,
+  StyleSheet, Switch, Text, TextInput, TouchableOpacity, View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { supabase } from "../../src/lib/supabase";
+import { useAuth } from "../../src/hooks/useAuth";
+import { createBooking } from "../../src/lib/bookings";
+import type { BookingType, UrgencyLevel } from "../../src/types/booking";
 
-type ArtisanMini = {
-  id: string;
-  full_name: string | null;
-  city: string | null;
-  quartier: string | null;
-  base_price?: number | null;
-  avatar_url?: string | null;
-};
+const URGENCY_OPTS: { value: UrgencyLevel; label: string }[] = [
+  { value: "normal",     label: "Normal" },
+  { value: "urgent",     label: "Urgent" },
+  { value: "very_urgent",label: "Très urgent" },
+];
 
-type ClientMini = {
-  id: string;
-  full_name: string | null;
-  city: string | null;
-  quartier: string | null;
-};
+const TIMESLOT_OPTS = [
+  "Matin (8h-12h)", "Après-midi (12h-17h)", "Soirée (17h-20h)", "Flexible",
+];
 
 export default function CreateBookingPage() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ artisanId?: string }>();
+  const auth = useAuth();
+  const params = useLocalSearchParams<{ artisanId?: string; mode?: string; clientId?: string }>();
   const artisanId = typeof params.artisanId === "string" ? params.artisanId : "";
+  const mode = (params.mode as BookingType) ?? "standard";
 
-  const [loading, setLoading] = useState(false);
   const [pageLoading, setPageLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const submittingRef = useRef(false);
 
-  const [artisan, setArtisan] = useState<ArtisanMini | null>(null);
-  const [client, setClient] = useState<ClientMini | null>(null);
+  // Artisan info
+  const [artisanName, setArtisanName] = useState("");
+  const [artisanCity, setArtisanCity] = useState("");
 
+  // Formulaire
   const [description, setDescription] = useState("");
   const [address, setAddress] = useState("");
-  const [scheduledAt, setScheduledAt] = useState("");
-  const [isExpress, setIsExpress] = useState(false);
-
-  const loadData = async () => {
-    try {
-      if (!artisanId) {
-        Alert.alert("Erreur", "Artisan introuvable.");
-        router.back();
-        return;
-      }
-
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (!user) {
-        Alert.alert("Erreur", "Tu dois être connecté.");
-        router.replace("/auth/login?type=client");
-        return;
-      }
-
-      const { data: artisanData, error: artisanError } = await supabase
-        .from("artisans")
-        .select("id, full_name, city, quartier, base_price, avatar_url")
-        .eq("id", artisanId)
-        .maybeSingle();
-
-      if (artisanError) throw artisanError;
-
-      const { data: clientData, error: clientError } = await supabase
-        .from("profiles")
-        .select("id, full_name, city, quartier")
-        .eq("id", user.id)
-        .maybeSingle();
-
-      if (clientError) throw clientError;
-
-      setArtisan(artisanData || null);
-      setClient(clientData || null);
-
-      if (clientData) {
-        const autoAddress = [clientData.quartier, clientData.city]
-          .filter(Boolean)
-          .join(", ");
-        setAddress(autoAddress);
-      }
-    } catch (err: any) {
-      Alert.alert("Erreur", err?.message || "Impossible de charger la page.");
-    } finally {
-      setPageLoading(false);
-    }
-  };
+  const [commune, setCommune] = useState("");
+  const [quartier, setQuartier] = useState("");
+  const [preferredDate, setPreferredDate] = useState("");
+  const [preferredSlot, setPreferredSlot] = useState(TIMESLOT_OPTS[3]);
+  const [urgency, setUrgency] = useState<UrgencyLevel>("normal");
+  const [budgetFcfa, setBudgetFcfa] = useState("");
+  const [additionalNotes, setAdditionalNotes] = useState("");
+  const [isExpress, setIsExpress] = useState(mode === "express");
 
   useEffect(() => {
-    loadData();
+    loadArtisan();
   }, [artisanId]);
 
-  const handleSubmit = async () => {
+  const loadArtisan = async () => {
     if (!artisanId) {
       Alert.alert("Erreur", "Artisan introuvable.");
+      router.back();
       return;
     }
+    const { supabase } = await import("../../src/lib/supabase");
+    const { data } = await supabase
+      .from("artisans")
+      .select("full_name, city, quartier")
+      .eq("id", artisanId)
+      .maybeSingle();
 
-    if (!description.trim()) {
-      Alert.alert("Erreur", "Décris ton besoin.");
-      return;
+    setArtisanName(data?.full_name ?? "Artisan");
+    setArtisanCity([data?.quartier, data?.city].filter(Boolean).join(", "));
+
+    // Préremplir adresse depuis le profil client
+    if (auth.user) {
+      const { supabase: sb } = await import("../../src/lib/supabase");
+      const { data: profile } = await sb
+        .from("profiles")
+        .select("city, quartier")
+        .eq("id", auth.user.id)
+        .maybeSingle();
+      if (profile) {
+        setCommune(profile.city ?? "");
+        setQuartier(profile.quartier ?? "");
+        setAddress([profile.quartier, profile.city].filter(Boolean).join(", "));
+      }
     }
+    setPageLoading(false);
+  };
 
-    if (!address.trim()) {
-      Alert.alert("Erreur", "Ajoute l’adresse de l’intervention.");
-      return;
-    }
+  const validate = (): string | null => {
+    if (!description.trim()) return "Décris ton besoin.";
+    if (description.trim().length < 10) return "Décris ton besoin plus précisément (10 caractères min.).";
+    if (!address.trim()) return "Ajoute l'adresse de l'intervention.";
+    if (budgetFcfa && (isNaN(Number(budgetFcfa)) || Number(budgetFcfa) < 0)) return "Budget invalide.";
+    return null;
+  };
 
+  const handleSubmit = async () => {
+    const validationError = validate();
+    if (validationError) { Alert.alert("Formulaire incomplet", validationError); return; }
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setLoading(true);
 
     try {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (!user) throw new Error("Utilisateur non connecté.");
-
-      const payload: Record<string, any> = {
-        client_id: user.id,
+      const { booking, error } = await createBooking({
         artisan_id: artisanId,
+        booking_type: mode,
         description: description.trim(),
         address: address.trim(),
-        is_express: isExpress,
-        status: "pending",
-      };
+        commune: commune.trim() || undefined,
+        quartier_intervention: quartier.trim() || undefined,
+        preferred_date: preferredDate.trim() || undefined,
+        preferred_time_slot: preferredSlot,
+        urgency_level: urgency,
+        budget_fcfa: budgetFcfa ? parseInt(budgetFcfa, 10) : undefined,
+        additional_notes: additionalNotes.trim() || undefined,
+        is_express: isExpress || mode === "express",
+      });
 
-      if (scheduledAt.trim()) {
-        payload.scheduled_at = scheduledAt.trim();
-      }
+      if (error) throw new Error(error);
+      if (!booking) throw new Error("Réservation introuvable.");
 
-      const { error } = await supabase.from("bookings").insert([payload]);
-
-      if (error) throw error;
-
-      Alert.alert("Succès", "Ta demande a bien été envoyée à l’artisan.");
-      router.back();
-    } catch (err: any) {
-      Alert.alert("Erreur", err?.message || "Impossible d’envoyer la demande.");
+      const modeLabel = mode === "devis" ? "Demande de devis" : "Demande";
+      Alert.alert("Envoyée !", `${modeLabel} transmise à ${artisanName}.`, [
+        { text: "OK", onPress: () => router.replace("/(tabs)/requests") },
+      ]);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Impossible d'envoyer la demande.";
+      Alert.alert("Erreur", msg);
     } finally {
+      submittingRef.current = false;
       setLoading(false);
     }
   };
 
-  if (pageLoading) {
+  if (!auth.user || pageLoading) {
     return (
-      <SafeAreaView style={styles.safe}>
-        <View style={styles.center}>
-          <Text style={styles.loadingText}>Chargement...</Text>
+      <SafeAreaView style={s.safe}>
+        <View style={s.center}>
+          <Text style={s.loadingText}>Chargement...</Text>
         </View>
       </SafeAreaView>
     );
   }
 
+  const modeTitle = mode === "devis" ? "Demande de devis" : mode === "express" ? "Intervention express" : "Demande de mission";
+
   return (
-    <SafeAreaView style={styles.safe}>
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-      >
-        <ScrollView contentContainerStyle={styles.container}>
-          <View style={styles.header}>
-            <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-              <Text style={styles.backArrow}>←</Text>
+    <SafeAreaView style={s.safe}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+        <ScrollView contentContainerStyle={s.container}>
+          <View style={s.header}>
+            <TouchableOpacity style={s.backBtn} onPress={() => router.back()}>
+              <Text style={s.backArrow}>←</Text>
             </TouchableOpacity>
-            <Text style={styles.headerTitle}>Demande de mission</Text>
+            <Text style={s.headerTitle}>{modeTitle}</Text>
           </View>
 
-          <View style={styles.heroCard}>
-            <Text style={styles.heroLabel}>Artisan sélectionné</Text>
-            <Text style={styles.heroName}>{artisan?.full_name || "Artisan"}</Text>
-            <Text style={styles.heroMeta}>
-              📍 {artisan?.quartier || "-"}, {artisan?.city || "-"}
-            </Text>
-            <Text style={styles.heroPrice}>
-              💰 Tarif de base :{" "}
-              {artisan?.base_price ? `${artisan.base_price} FCFA` : "Non défini"}
-            </Text>
+          {/* Artisan sélectionné */}
+          <View style={s.heroCard}>
+            <Text style={s.heroLabel}>Artisan sélectionné</Text>
+            <Text style={s.heroName}>{artisanName}</Text>
+            {artisanCity ? <Text style={s.heroMeta}>📍 {artisanCity}</Text> : null}
+            {mode === "express" && (
+              <View style={s.expressChip}><Text style={s.expressChipText}>⚡ Express</Text></View>
+            )}
+            {mode === "devis" && (
+              <View style={[s.expressChip, { backgroundColor: "#1e3a5f" }]}>
+                <Text style={s.expressChipText}>📋 Devis</Text>
+              </View>
+            )}
           </View>
 
-          <View style={styles.card}>
-            <Text style={styles.label}>Ton besoin</Text>
+          {/* Description du besoin */}
+          <View style={s.card}>
+            <Text style={s.sectionTitle}>Ton besoin</Text>
+
+            <Text style={s.label}>Description *</Text>
             <TextInput
-              style={[styles.input, styles.textarea]}
+              style={[s.input, s.textarea]}
               value={description}
               onChangeText={setDescription}
-              placeholder="Ex: fuite d’eau dans la cuisine, installation prise, réparation climatiseur..."
+              placeholder={mode === "devis"
+                ? "Décris le projet en détail : surface, matériaux souhaités, contraintes..."
+                : "Ex: fuite d'eau sous l'évier, court-circuit dans la chambre..."}
               placeholderTextColor="#B2A39A"
               multiline
               textAlignVertical="top"
+              maxLength={1000}
             />
+            <Text style={s.charCount}>{description.length}/1000</Text>
 
-            <Text style={styles.label}>Adresse de l’intervention</Text>
+            <Text style={s.label}>Urgence</Text>
+            <View style={s.pillRow}>
+              {URGENCY_OPTS.map(opt => (
+                <TouchableOpacity
+                  key={opt.value}
+                  style={[s.pill, urgency === opt.value && s.pillActive]}
+                  onPress={() => setUrgency(opt.value)}
+                >
+                  <Text style={[s.pillText, urgency === opt.value && s.pillTextActive]}>
+                    {opt.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            {mode !== "express" && (
+              <>
+                <Text style={s.label}>Budget indicatif (FCFA)</Text>
+                <TextInput
+                  style={s.input}
+                  value={budgetFcfa}
+                  onChangeText={setBudgetFcfa}
+                  placeholder="Ex: 15000 (facultatif)"
+                  placeholderTextColor="#B2A39A"
+                  keyboardType="numeric"
+                />
+              </>
+            )}
+
+            <Text style={s.label}>Notes complémentaires</Text>
             <TextInput
-              style={styles.input}
+              style={[s.input, { minHeight: 70 }]}
+              value={additionalNotes}
+              onChangeText={setAdditionalNotes}
+              placeholder="Accès, codes, disponibilités..."
+              placeholderTextColor="#B2A39A"
+              multiline
+            />
+          </View>
+
+          {/* Adresse */}
+          <View style={s.card}>
+            <Text style={s.sectionTitle}>Adresse d'intervention</Text>
+
+            <Text style={s.label}>Adresse *</Text>
+            <TextInput
+              style={s.input}
               value={address}
               onChangeText={setAddress}
-              placeholder="Ex: Cocody Angré 8e tranche, près du carrefour..."
+              placeholder="Ex: Rue 23, Angré 8e tranche..."
               placeholderTextColor="#B2A39A"
             />
 
-            <Text style={styles.label}>Date/heure souhaitée</Text>
-            <TextInput
-              style={styles.input}
-              value={scheduledAt}
-              onChangeText={setScheduledAt}
-              placeholder="Ex: 2026-04-12 15:00"
-              placeholderTextColor="#B2A39A"
-            />
-
-            <View style={styles.switchRow}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.switchTitle}>Intervention express</Text>
-                <Text style={styles.switchSub}>
-                  Active cette option si c’est urgent
-                </Text>
+            <View style={s.row}>
+              <View style={{ flex: 1, marginRight: 8 }}>
+                <Text style={s.label}>Commune</Text>
+                <TextInput
+                  style={s.input}
+                  value={commune}
+                  onChangeText={setCommune}
+                  placeholder="Cocody, Yopougon..."
+                  placeholderTextColor="#B2A39A"
+                />
               </View>
-              <Switch value={isExpress} onValueChange={setIsExpress} />
+              <View style={{ flex: 1 }}>
+                <Text style={s.label}>Quartier</Text>
+                <TextInput
+                  style={s.input}
+                  value={quartier}
+                  onChangeText={setQuartier}
+                  placeholder="Angré, Sicogi..."
+                  placeholderTextColor="#B2A39A"
+                />
+              </View>
             </View>
           </View>
 
-          <View style={styles.clientCard}>
-            <Text style={styles.clientTitle}>Demande envoyée par</Text>
-            <Text style={styles.clientName}>{client?.full_name || "Client"}</Text>
-            <Text style={styles.clientMeta}>
-              📍 {client?.quartier || "-"}, {client?.city || "-"}
-            </Text>
-          </View>
+          {/* Planification */}
+          {mode !== "express" && (
+            <View style={s.card}>
+              <Text style={s.sectionTitle}>Planification</Text>
+
+              <Text style={s.label}>Date souhaitée</Text>
+              <TextInput
+                style={s.input}
+                value={preferredDate}
+                onChangeText={setPreferredDate}
+                placeholder="Ex: 2026-12-15 (AAAA-MM-JJ)"
+                placeholderTextColor="#B2A39A"
+              />
+
+              <Text style={s.label}>Créneau horaire</Text>
+              <View style={s.pillRow}>
+                {TIMESLOT_OPTS.map(slot => (
+                  <TouchableOpacity
+                    key={slot}
+                    style={[s.pill, preferredSlot === slot && s.pillActive]}
+                    onPress={() => setPreferredSlot(slot)}
+                  >
+                    <Text style={[s.pillText, preferredSlot === slot && s.pillTextActive]}>
+                      {slot}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+          )}
+
+          {/* Express toggle pour mode standard */}
+          {mode === "standard" && (
+            <View style={s.card}>
+              <View style={s.switchRow}>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.switchTitle}>Intervention express</Text>
+                  <Text style={s.switchSub}>Active si c'est urgent</Text>
+                </View>
+                <Switch value={isExpress} onValueChange={setIsExpress} trackColor={{ true: "#E85D1F" }} />
+              </View>
+            </View>
+          )}
 
           <TouchableOpacity
-            style={[styles.submitBtn, loading && { opacity: 0.7 }]}
+            style={[s.submitBtn, loading && { opacity: 0.65 }]}
             onPress={handleSubmit}
             disabled={loading}
           >
-            <Text style={styles.submitBtnText}>
-              {loading ? "Envoi..." : "Envoyer la demande"}
+            <Text style={s.submitBtnText}>
+              {loading ? "Envoi en cours..." : mode === "devis" ? "Envoyer la demande de devis" : "Envoyer la demande"}
             </Text>
           </TouchableOpacity>
         </ScrollView>
@@ -252,159 +324,36 @@ export default function CreateBookingPage() {
   );
 }
 
-const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: "#F6F1EA",
-  },
-  center: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  loadingText: {
-    color: "#7B6F6A",
-    fontWeight: "700",
-    fontSize: 16,
-  },
-  container: {
-    padding: 18,
-    paddingBottom: 40,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 18,
-  },
-  backBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
-    backgroundColor: "white",
-    borderWidth: 1.5,
-    borderColor: "#E7D8CF",
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: 12,
-  },
-  backArrow: {
-    fontSize: 18,
-    color: "#1C1412",
-    fontWeight: "800",
-  },
-  headerTitle: {
-    fontSize: 24,
-    fontWeight: "900",
-    color: "#1C1412",
-  },
-  heroCard: {
-    backgroundColor: "#1C0A00",
-    borderRadius: 24,
-    padding: 20,
-    marginBottom: 16,
-  },
-  heroLabel: {
-    color: "#F5C8B2",
-    fontSize: 12,
-    fontWeight: "700",
-    marginBottom: 6,
-  },
-  heroName: {
-    color: "white",
-    fontSize: 24,
-    fontWeight: "900",
-    marginBottom: 6,
-  },
-  heroMeta: {
-    color: "#E8D7CF",
-    fontSize: 14,
-    fontWeight: "600",
-    marginBottom: 6,
-  },
-  heroPrice: {
-    color: "#FFD8C2",
-    fontSize: 14,
-    fontWeight: "800",
-  },
-  card: {
-    backgroundColor: "white",
-    borderRadius: 22,
-    borderWidth: 1.5,
-    borderColor: "#E7D8CF",
-    padding: 18,
-    marginBottom: 16,
-  },
-  label: {
-    fontSize: 13,
-    fontWeight: "800",
-    color: "#1C1412",
-    marginBottom: 8,
-    marginTop: 8,
-  },
-  input: {
-    backgroundColor: "#FFFDFC",
-    borderWidth: 1.5,
-    borderColor: "#E7D8CF",
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 14,
-    color: "#1C1412",
-    fontSize: 15,
-  },
-  textarea: {
-    minHeight: 120,
-  },
-  switchRow: {
-    marginTop: 18,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    gap: 12,
-  },
-  switchTitle: {
-    fontSize: 15,
-    fontWeight: "900",
-    color: "#1C1412",
-  },
-  switchSub: {
-    fontSize: 12,
-    color: "#8F837D",
-    marginTop: 4,
-  },
-  clientCard: {
-    backgroundColor: "white",
-    borderRadius: 20,
-    borderWidth: 1.5,
-    borderColor: "#E7D8CF",
-    padding: 18,
-    marginBottom: 18,
-  },
-  clientTitle: {
-    fontSize: 12,
-    color: "#8F837D",
-    fontWeight: "700",
-    marginBottom: 6,
-  },
-  clientName: {
-    fontSize: 18,
-    color: "#1C1412",
-    fontWeight: "900",
-    marginBottom: 4,
-  },
-  clientMeta: {
-    fontSize: 13,
-    color: "#6F625C",
-    fontWeight: "700",
-  },
-  submitBtn: {
-    backgroundColor: "#E85D1F",
-    borderRadius: 16,
-    paddingVertical: 16,
-    alignItems: "center",
-  },
-  submitBtnText: {
-    color: "white",
-    fontWeight: "900",
-    fontSize: 15,
-  },
+const s = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: "#F6F1EA" },
+  center: { flex: 1, alignItems: "center", justifyContent: "center" },
+  loadingText: { color: "#7B6F6A", fontWeight: "700", fontSize: 16 },
+  container: { padding: 18, paddingBottom: 48 },
+  header: { flexDirection: "row", alignItems: "center", marginBottom: 18 },
+  backBtn: { width: 42, height: 42, borderRadius: 14, backgroundColor: "white", borderWidth: 1.5, borderColor: "#E7D8CF", alignItems: "center", justifyContent: "center", marginRight: 12 },
+  backArrow: { fontSize: 18, color: "#1C1412", fontWeight: "800" },
+  headerTitle: { fontSize: 22, fontWeight: "900", color: "#1C1412", flex: 1 },
+  heroCard: { backgroundColor: "#1C0A00", borderRadius: 24, padding: 20, marginBottom: 16 },
+  heroLabel: { color: "#F5C8B2", fontSize: 12, fontWeight: "700", marginBottom: 6 },
+  heroName: { color: "white", fontSize: 22, fontWeight: "900", marginBottom: 4 },
+  heroMeta: { color: "#E8D7CF", fontSize: 13, fontWeight: "600" },
+  expressChip: { marginTop: 10, alignSelf: "flex-start", backgroundColor: "#E85D1F", borderRadius: 20, paddingHorizontal: 12, paddingVertical: 4 },
+  expressChipText: { color: "white", fontSize: 12, fontWeight: "800" },
+  card: { backgroundColor: "white", borderRadius: 22, borderWidth: 1.5, borderColor: "#E7D8CF", padding: 18, marginBottom: 16 },
+  sectionTitle: { fontSize: 16, fontWeight: "900", color: "#1C1412", marginBottom: 14 },
+  label: { fontSize: 13, fontWeight: "800", color: "#1C1412", marginBottom: 8, marginTop: 10 },
+  input: { backgroundColor: "#FFFDFC", borderWidth: 1.5, borderColor: "#E7D8CF", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, color: "#1C1412", fontSize: 15 },
+  textarea: { minHeight: 110 },
+  charCount: { fontSize: 11, color: "#B2A39A", textAlign: "right", marginTop: 4 },
+  row: { flexDirection: "row" },
+  pillRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 4 },
+  pill: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, backgroundColor: "#F3EDE8", borderWidth: 1.5, borderColor: "#E7D8CF" },
+  pillActive: { backgroundColor: "#E85D1F", borderColor: "#E85D1F" },
+  pillText: { fontSize: 13, fontWeight: "700", color: "#6F625C" },
+  pillTextActive: { color: "white" },
+  switchRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  switchTitle: { fontSize: 15, fontWeight: "900", color: "#1C1412" },
+  switchSub: { fontSize: 12, color: "#8F837D", marginTop: 2 },
+  submitBtn: { backgroundColor: "#E85D1F", borderRadius: 16, paddingVertical: 18, alignItems: "center", marginTop: 8 },
+  submitBtnText: { color: "white", fontWeight: "900", fontSize: 16 },
 });
