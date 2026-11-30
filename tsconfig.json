@@ -16,6 +16,8 @@
   ],
   "exclude": [
     "node_modules",
-    "app-example"
+    "app-example",
+    "admin",
+    "__tests__/admin-rbac.test.ts"
   ]
 }
