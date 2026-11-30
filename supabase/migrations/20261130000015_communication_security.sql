@@ -54,6 +54,7 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS trg_booking_reminder ON public.bookings;
 CREATE TRIGGER trg_booking_reminder
   AFTER UPDATE ON public.bookings
   FOR EACH ROW EXECUTE FUNCTION public.create_intervention_reminder();
