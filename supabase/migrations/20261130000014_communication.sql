@@ -24,6 +24,9 @@ CREATE TABLE IF NOT EXISTS public.conversations (
 );
 
 -- Ajout des colonnes manquantes si la table existait déjà avec un schéma partiel
+ALTER TABLE public.conversations ADD COLUMN IF NOT EXISTS booking_id           UUID        REFERENCES public.bookings(id) ON DELETE SET NULL;
+ALTER TABLE public.conversations ADD COLUMN IF NOT EXISTS client_id            UUID        REFERENCES auth.users(id) ON DELETE CASCADE;
+ALTER TABLE public.conversations ADD COLUMN IF NOT EXISTS artisan_id           UUID        REFERENCES public.artisans(id) ON DELETE CASCADE;
 ALTER TABLE public.conversations ADD COLUMN IF NOT EXISTS last_message_at      TIMESTAMPTZ;
 ALTER TABLE public.conversations ADD COLUMN IF NOT EXISTS last_message_preview  TEXT;
 ALTER TABLE public.conversations ADD COLUMN IF NOT EXISTS unread_count_client   INT NOT NULL DEFAULT 0;
@@ -70,7 +73,12 @@ CREATE TABLE IF NOT EXISTS public.messages (
   )
 );
 
-ALTER TABLE public.messages ADD COLUMN IF NOT EXISTS is_moderated  BOOLEAN     NOT NULL DEFAULT FALSE;
+ALTER TABLE public.messages ADD COLUMN IF NOT EXISTS conversation_id UUID        REFERENCES public.conversations(id) ON DELETE CASCADE;
+ALTER TABLE public.messages ADD COLUMN IF NOT EXISTS sender_id      UUID        REFERENCES auth.users(id) ON DELETE CASCADE;
+ALTER TABLE public.messages ADD COLUMN IF NOT EXISTS content        TEXT;
+ALTER TABLE public.messages ADD COLUMN IF NOT EXISTS message_type   TEXT        NOT NULL DEFAULT 'text';
+ALTER TABLE public.messages ADD COLUMN IF NOT EXISTS status         TEXT        NOT NULL DEFAULT 'sent';
+ALTER TABLE public.messages ADD COLUMN IF NOT EXISTS is_moderated   BOOLEAN     NOT NULL DEFAULT FALSE;
 ALTER TABLE public.messages ADD COLUMN IF NOT EXISTS moderated_at  TIMESTAMPTZ;
 ALTER TABLE public.messages ADD COLUMN IF NOT EXISTS moderated_by  UUID        REFERENCES auth.users(id);
 ALTER TABLE public.messages ADD COLUMN IF NOT EXISTS reply_to_id   UUID        REFERENCES public.messages(id) ON DELETE SET NULL;
@@ -134,8 +142,19 @@ CREATE TABLE IF NOT EXISTS public.push_tokens (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+ALTER TABLE public.push_tokens ADD COLUMN IF NOT EXISTS user_id    UUID        REFERENCES auth.users(id) ON DELETE CASCADE;
+ALTER TABLE public.push_tokens ADD COLUMN IF NOT EXISTS token      TEXT;
 ALTER TABLE public.push_tokens ADD COLUMN IF NOT EXISTS platform   TEXT        CHECK (platform IN ('ios', 'android', 'web'));
 ALTER TABLE public.push_tokens ADD COLUMN IF NOT EXISTS is_active  BOOLEAN     NOT NULL DEFAULT TRUE;
+
+-- Contrainte UNIQUE sur token (conditionnelle)
+DO $$ BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'push_tokens_token_key'
+  ) THEN
+    ALTER TABLE public.push_tokens ADD CONSTRAINT push_tokens_token_key UNIQUE (token);
+  END IF;
+END $$;
 
 CREATE INDEX IF NOT EXISTS idx_push_tokens_user  ON public.push_tokens (user_id) WHERE is_active = TRUE;
 CREATE INDEX IF NOT EXISTS idx_push_tokens_token ON public.push_tokens (token);
