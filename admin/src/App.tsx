@@ -21,6 +21,7 @@ import { GeographyPage } from "@/pages/geography/GeographyPage";
 import { BookingsPage } from "@/pages/bookings/BookingsPage";
 import { InterventionDetailPage } from "@/pages/bookings/InterventionDetailPage";
 import { CommunicationsPage } from "@/pages/communications/CommunicationsPage";
+import { QualityPage } from "@/pages/quality/QualityPage";
 
 export function App() {
   return (
@@ -96,6 +97,10 @@ export function App() {
 
           <Route path="/communications" element={
             <ProtectedRoute permission="reports.manage"><CommunicationsPage /></ProtectedRoute>
+          } />
+
+          <Route path="/quality" element={
+            <ProtectedRoute permission="reports.manage"><QualityPage /></ProtectedRoute>
           } />
 
           <Route path="/" element={<Navigate to="/dashboard" replace />} />

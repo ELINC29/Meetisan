@@ -16,6 +16,8 @@ Stack : React Native 0.81.5 · Expo SDK 54 · Expo Router 6 · TypeScript strict
 - `app/messages/[id].tsx` — Conversation détaillée (texte, vocal, image)
 - `app/notifications/index.tsx` — Centre de notifications
 - `app/notifications/preferences.tsx` — Préférences de notification
+- `app/review/[bookingId].tsx` — Soumission d'un avis client
+- `app/(artisan)/my-reviews.tsx` — Tableau de bord avis artisan + réponses
 
 ### Gestion de l'authentification
 - **AuthProvider** (`src/providers/AuthProvider.tsx`) — fournit le contexte global de session
@@ -61,7 +63,7 @@ Stack : React Native 0.81.5 · Expo SDK 54 · Expo Router 6 · TypeScript strict
 Exécuter les tests : `npm test`  
 Exécuter en mode CI : `npm run test:ci`
 
-**Baseline : 234 tests minimum · TypeScript : 0 erreur (mobile + admin)**
+**Baseline : 292 tests minimum · TypeScript : 0 erreur (mobile + admin)**
 
 Les tests couvrent :
 - Validation de configuration (`__tests__/config.test.ts`)
@@ -71,6 +73,7 @@ Les tests couvrent :
 - Machine à états, calcul devis, RBAC réservations (`__tests__/mission008.test.ts`)
 - Sécurité intégration : accès inter-client, immutabilité, anti-auto-validation codes (`__tests__/mission008-integration.test.ts`)
 - Communication & notifications : types, préférences, logique push (`__tests__/mission009.test.ts`)
+- Avis, réputation Bayésienne, badges, qualité, confiance (`__tests__/mission010.test.ts`)
 
 ---
 
@@ -86,7 +89,8 @@ Les tests couvrent :
 | 006 — Administration, certification, modération | `master` | Terminée |
 | 007 — Recherche & Géolocalisation | `master` | Terminée |
 | 008 — Réservations, devis, interventions | `master` | Terminée |
-| 009 — Communication & Notifications | `feat/mission-009-communication-notifications` | En cours |
+| 009 — Communication & Notifications | `master` | Terminée |
+| 010 — Avis, réputation, qualité et confiance | `feat/mission-010-trust-reputation` | En cours |
 
 ---
 

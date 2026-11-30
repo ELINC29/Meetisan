@@ -14,6 +14,9 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import ErrorState from "../../src/components/ErrorState";
 import { supabase } from "../../src/lib/supabase";
+import { getArtisanPublicProfile } from "../../src/lib/reviews";
+import type { ArtisanPublicProfile } from "../../src/types/reviews";
+import { CRITERION_LABELS } from "../../src/types/reviews";
 
 type CategoryRelation = {
   name?: string | null;
@@ -88,6 +91,7 @@ export default function ArtisanDetailPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [artisan, setArtisan] = useState<Artisan | null>(null);
+  const [reputation, setReputation] = useState<ArtisanPublicProfile | null>(null);
 
   const loadArtisan = async () => {
     if (!artisanId) {
@@ -96,41 +100,45 @@ export default function ArtisanDetailPage() {
     }
 
     try {
-      const { data, error } = await supabase
-        .from("artisans")
-        .select(`
-          id,
-          user_id,
-          full_name,
-          phone,
-          city,
-          quartier,
-          address_precision,
-          bio,
-          rating_avg,
-          is_verified,
-          verification_status,
-          created_at,
-          avatar_url,
-          is_available,
-          base_price,
-          plan,
-          badge,
-          jobs_count,
-          subcategories (
-            name,
-            categories (
-              name
+      const [{ data, error: dbError }, rep] = await Promise.all([
+        supabase
+          .from("artisans")
+          .select(`
+            id,
+            user_id,
+            full_name,
+            phone,
+            city,
+            quartier,
+            address_precision,
+            bio,
+            rating_avg,
+            is_verified,
+            verification_status,
+            created_at,
+            avatar_url,
+            is_available,
+            base_price,
+            plan,
+            badge,
+            jobs_count,
+            subcategories (
+              name,
+              categories (
+                name
+              )
             )
-          )
-        `)
-        .eq("id", artisanId)
-        .maybeSingle();
+          `)
+          .eq("id", artisanId)
+          .maybeSingle(),
+        getArtisanPublicProfile(artisanId),
+      ]);
 
-      if (error) throw error;
+      if (dbError) throw dbError;
       setArtisan((data as Artisan) || null);
-    } catch (error) {
-      console.error("Erreur détail artisan:", error);
+      setReputation(rep);
+    } catch (err) {
+      console.error("Erreur détail artisan:", err);
       setError("Impossible de charger ce profil. Réessaie.");
     } finally {
       setLoading(false);
@@ -377,8 +385,96 @@ export default function ArtisanDetailPage() {
         <TouchableOpacity style={styles.missionBtn} onPress={handleBooking}>
           <Text style={styles.missionBtnText}>Demander une mission</Text>
         </TouchableOpacity>
+
+        {/* Section réputation enrichie */}
+        {reputation && (
+          <>
+            {/* Badges */}
+            {reputation.badges && reputation.badges.length > 0 && (
+              <View style={styles.reputationCard}>
+                <Text style={styles.reputationTitle}>Badges professionnels</Text>
+                <View style={styles.badgesWrap}>
+                  {reputation.badges.map(b => (
+                    <View key={b.badge_code} style={styles.badgeChip}>
+                      <Text style={styles.badgeChipIcon}>{b.icon}</Text>
+                      <Text style={styles.badgeChipLabel}>{b.label}</Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            )}
+
+            {/* Métriques réputation */}
+            {reputation.reviews_count > 0 && (
+              <View style={styles.reputationCard}>
+                <Text style={styles.reputationTitle}>Réputation</Text>
+                <View style={styles.reputMetrics}>
+                  <ReputMetric
+                    icon="⭐"
+                    label="Note"
+                    value={reputation.rating_avg !== null
+                      ? reputation.rating_avg.toFixed(2) : '—'}
+                  />
+                  <ReputMetric icon="💬" label="Avis" value={String(reputation.reviews_count)} />
+                  <ReputMetric icon="👍" label="Reco." value={`${reputation.recommendation_rate}%`} />
+                </View>
+
+                {/* Critères */}
+                {Object.keys(reputation.criteria_avg ?? {}).length > 0 && (
+                  <View style={styles.criteriaSection}>
+                    {(Object.keys(CRITERION_LABELS) as Array<keyof typeof CRITERION_LABELS>).map(k => {
+                      const score = reputation.criteria_avg?.[k];
+                      if (!score) return null;
+                      return (
+                        <View key={k} style={styles.criterionRow}>
+                          <Text style={styles.criterionLabel}>{CRITERION_LABELS[k]}</Text>
+                          <View style={styles.barTrack}>
+                            <View style={[styles.barFill, { width: `${((score / 5) * 100).toFixed(0)}%` as never }]} />
+                          </View>
+                          <Text style={styles.criterionScore}>{Number(score).toFixed(1)}</Text>
+                        </View>
+                      );
+                    })}
+                  </View>
+                )}
+              </View>
+            )}
+
+            {/* Avis récents */}
+            {reputation.recent_reviews && reputation.recent_reviews.length > 0 && (
+              <View style={styles.reputationCard}>
+                <Text style={styles.reputationTitle}>Avis récents</Text>
+                {reputation.recent_reviews.slice(0, 3).map(rev => (
+                  <View key={rev.id} style={styles.reviewItem}>
+                    <Text style={styles.reviewStars}>
+                      {'★'.repeat(rev.rating)}{'☆'.repeat(5 - rev.rating)}
+                    </Text>
+                    {rev.title ? <Text style={styles.reviewTitle}>{rev.title}</Text> : null}
+                    {rev.body  ? <Text style={styles.reviewBody}>{rev.body}</Text> : null}
+                    {rev.response ? (
+                      <View style={styles.reviewResponse}>
+                        <Text style={styles.reviewResponseLabel}>Réponse de l'artisan :</Text>
+                        <Text style={styles.reviewResponseBody}>{rev.response.body}</Text>
+                      </View>
+                    ) : null}
+                  </View>
+                ))}
+              </View>
+            )}
+          </>
+        )}
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+function ReputMetric({ icon, label, value }: { icon: string; label: string; value: string }) {
+  return (
+    <View style={styles.reputMetricItem}>
+      <Text style={styles.reputMetricIcon}>{icon}</Text>
+      <Text style={styles.reputMetricValue}>{value}</Text>
+      <Text style={styles.reputMetricLabel}>{label}</Text>
+    </View>
   );
 }
 
@@ -655,4 +751,50 @@ const styles = StyleSheet.create({
     fontWeight: "900",
     fontSize: 15,
   },
+  reputationCard: {
+    marginTop: 16,
+    backgroundColor: "white",
+    borderRadius: 20,
+    borderWidth: 1.5,
+    borderColor: "#E7D8CF",
+    padding: 18,
+  },
+  reputationTitle: {
+    fontSize: 16,
+    fontWeight: "900",
+    color: "#1C1412",
+    marginBottom: 14,
+  },
+  badgesWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  badgeChip: {
+    flexDirection: "row", alignItems: "center", gap: 4,
+    backgroundColor: "#fff7ed", borderRadius: 20,
+    paddingVertical: 6, paddingHorizontal: 12,
+    borderWidth: 1, borderColor: "#fed7aa",
+  },
+  badgeChipIcon: { fontSize: 16 },
+  badgeChipLabel: { fontSize: 12, fontWeight: "700", color: "#ea580c" },
+  reputMetrics: { flexDirection: "row", justifyContent: "space-around", marginBottom: 14 },
+  reputMetricItem: { alignItems: "center" },
+  reputMetricIcon: { fontSize: 20, marginBottom: 4 },
+  reputMetricValue: { fontSize: 20, fontWeight: "900", color: "#1C1412" },
+  reputMetricLabel: { fontSize: 11, color: "#8F837D" },
+  criteriaSection: { marginTop: 4 },
+  criterionRow: { flexDirection: "row", alignItems: "center", marginBottom: 8 },
+  criterionLabel: { width: 110, fontSize: 12, color: "#3A2E2A" },
+  barTrack: { flex: 1, height: 6, backgroundColor: "#E7D8CF", borderRadius: 3, marginHorizontal: 8 },
+  barFill: { height: 6, backgroundColor: "#E85D1F", borderRadius: 3 },
+  criterionScore: { width: 28, fontSize: 12, fontWeight: "700", color: "#3A2E2A", textAlign: "right" },
+  reviewItem: {
+    borderBottomWidth: 1, borderBottomColor: "#F3EDE8", paddingVertical: 12,
+  },
+  reviewStars: { fontSize: 14, color: "#F59E0B", marginBottom: 4 },
+  reviewTitle: { fontSize: 14, fontWeight: "700", color: "#1C1412", marginBottom: 4 },
+  reviewBody: { fontSize: 13, color: "#3A2E2A", lineHeight: 18 },
+  reviewResponse: {
+    marginTop: 8, backgroundColor: "#F0FDF4", borderRadius: 8, padding: 10,
+    borderLeftWidth: 3, borderLeftColor: "#16A34A",
+  },
+  reviewResponseLabel: { fontSize: 11, fontWeight: "700", color: "#16A34A", marginBottom: 4 },
+  reviewResponseBody: { fontSize: 12, color: "#374151" },
 });
