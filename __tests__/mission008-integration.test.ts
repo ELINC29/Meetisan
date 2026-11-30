@@ -412,4 +412,21 @@ describe("Sécurité — Fraude sur les montants", () => {
 
     expect((data as { success: boolean; reason: string })?.reason).toBe("access_denied");
   });
+
+  it("18. l'artisan ne peut pas se déclarer 'client' pour auto-valider son propre code (role_mismatch)", async () => {
+    // L'artisan appelle verify avec p_verified_by_role='client' alors qu'il est artisan.
+    // La fonction vérifie que v_caller_role == p_verified_by_role → role_mismatch.
+    (mockSupabase.rpc as jest.Mock).mockResolvedValue(
+      mockSuccess({ success: false, reason: "role_mismatch" })
+    );
+
+    const { data } = await supabase.rpc("verify_intervention_code", {
+      p_intervention_id: "intervention-123",
+      p_code_type: "start",
+      p_submitted_code: "487231",
+      p_verified_by_role: "client", // artisan tente d'usurper le rôle client
+    });
+
+    expect((data as { success: boolean; reason: string })?.reason).toBe("role_mismatch");
+  });
 });

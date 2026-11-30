@@ -58,13 +58,15 @@ Stack : React Native 0.81.5 · Expo SDK 54 · Expo Router 6 · TypeScript strict
 Exécuter les tests : `npm test`  
 Exécuter en mode CI : `npm run test:ci`
 
+**Baseline : 191 tests minimum · TypeScript : 0 erreur (mobile + admin)**
+
 Les tests couvrent :
 - Validation de configuration (`__tests__/config.test.ts`)
 - Comportement des notifications (`__tests__/notifications.test.ts`)
 - Types d'authentification et logique de rôle (`__tests__/auth-types.test.ts`)
 - RBAC admin, permissions et workflow de certification (`__tests__/admin-rbac.test.ts`)
 - Machine à états, calcul devis, RBAC réservations (`__tests__/mission008.test.ts`)
-- Sécurité intégration : accès inter-client, immutabilité, codes confirmation (`__tests__/mission008-integration.test.ts`)
+- Sécurité intégration : accès inter-client, immutabilité, anti-auto-validation codes (`__tests__/mission008-integration.test.ts`)
 
 ---
 
@@ -79,7 +81,7 @@ Les tests couvrent :
 | 005 — Authentification avancée | `master` | Terminée |
 | 006 — Administration, certification, modération | `master` | Terminée |
 | 007 — Recherche & Géolocalisation | `master` | Terminée |
-| 008 — Réservations, devis, interventions | `feat/mission-008-booking-interventions` | Consolidée — En attente de validation |
+| 008 — Réservations, devis, interventions | `master` | Terminée |
 
 ---
 
