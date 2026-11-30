@@ -63,6 +63,8 @@ Les tests couvrent :
 - Comportement des notifications (`__tests__/notifications.test.ts`)
 - Types d'authentification et logique de rôle (`__tests__/auth-types.test.ts`)
 - RBAC admin, permissions et workflow de certification (`__tests__/admin-rbac.test.ts`)
+- Machine à états, calcul devis, RBAC réservations (`__tests__/mission008.test.ts`)
+- Sécurité intégration : accès inter-client, immutabilité, codes confirmation (`__tests__/mission008-integration.test.ts`)
 
 ---
 
@@ -75,7 +77,9 @@ Les tests couvrent :
 | 003 — Sécurité Supabase | `master` | Terminée |
 | 004 — Stabilité fonctionnelle | `feat/mission-004-functional-stability` | Terminée |
 | 005 — Authentification avancée | `master` | Terminée |
-| 006 — Administration, certification, modération | `feat/mission-006-admin-certification` | En cours |
+| 006 — Administration, certification, modération | `master` | Terminée |
+| 007 — Recherche & Géolocalisation | `master` | Terminée |
+| 008 — Réservations, devis, interventions | `feat/mission-008-booking-interventions` | Consolidée — En attente de validation |
 
 ---
 

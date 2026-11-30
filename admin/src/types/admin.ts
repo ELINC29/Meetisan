@@ -29,7 +29,9 @@ export type Permission =
   | "finance.read"
   | "settings.manage"
   | "admins.manage"
-  | "audit.read";
+  | "audit.read"
+  | "bookings.read"
+  | "bookings.manage";
 
 export interface AdminUser {
   id: string;

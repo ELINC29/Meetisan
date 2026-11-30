@@ -26,6 +26,7 @@ describe("Types d'authentification", () => {
       role: null,
       isLoading: true,
       isAuthenticated: false,
+      isEmailVerified: false,
     };
     expect(state.isAuthenticated).toBe(false);
     expect(state.user).toBeNull();
@@ -39,6 +40,7 @@ describe("Types d'authentification", () => {
       role: "client",
       isLoading: false,
       isAuthenticated: true,
+      isEmailVerified: true,
     };
     expect(state.isAuthenticated).toBe(true);
     expect(state.role).toBe("client");
@@ -50,6 +52,7 @@ describe("Types d'authentification", () => {
       role: "artisan",
       isLoading: false,
       isAuthenticated: true,
+      isEmailVerified: true,
     };
     expect(state.role).toBe("artisan");
   });
