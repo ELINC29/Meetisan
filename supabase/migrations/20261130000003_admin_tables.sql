@@ -235,7 +235,8 @@ CREATE POLICY "ticket_messages_read_non_internal"
 DROP POLICY IF EXISTS "ticket_messages_insert_own" ON ticket_messages;
 CREATE POLICY "ticket_messages_insert_own"
   ON ticket_messages FOR INSERT
-  WITH CHECK (auth.uid() = sender_id);
+  -- Utilisateurs ne peuvent insérer que leurs propres messages non-internes
+  WITH CHECK (auth.uid() = sender_id AND is_internal = FALSE);
 
 DROP POLICY IF EXISTS "ticket_messages_manage_by_admins" ON ticket_messages;
 CREATE POLICY "ticket_messages_manage_by_admins"
