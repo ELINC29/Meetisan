@@ -20,15 +20,12 @@ ALTER TABLE artisans
   ADD COLUMN IF NOT EXISTS correction_note TEXT;
 
 -- Mise à jour du type enum verification_status pour ajouter 'revoked'
--- (Supabase / PostgreSQL : on ajoute la valeur si elle n'existe pas)
 DO $$
 BEGIN
   ALTER TYPE verification_status ADD VALUE IF NOT EXISTS 'revoked';
 EXCEPTION
   WHEN duplicate_object THEN NULL;
-  WHEN others THEN
-    -- Si verification_status n'est pas un enum, on ignore (colonne TEXT)
-    NULL;
+  WHEN others THEN NULL;
 END $$;
 
 -- Catégories : ordre d'affichage + statut actif
@@ -58,14 +55,15 @@ CREATE TABLE IF NOT EXISTS admin_roles (
   UNIQUE(email)
 );
 
--- RLS admin_roles : seuls les super_admin actifs peuvent gérer les autres admins
 ALTER TABLE admin_roles ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY IF NOT EXISTS "admin_roles_read_own"
+DROP POLICY IF EXISTS "admin_roles_read_own" ON admin_roles;
+CREATE POLICY "admin_roles_read_own"
   ON admin_roles FOR SELECT
   USING (user_id = auth.uid());
 
-CREATE POLICY IF NOT EXISTS "admin_roles_read_all_for_active_admins"
+DROP POLICY IF EXISTS "admin_roles_read_all_for_active_admins" ON admin_roles;
+CREATE POLICY "admin_roles_read_all_for_active_admins"
   ON admin_roles FOR SELECT
   USING (
     EXISTS (
@@ -76,7 +74,8 @@ CREATE POLICY IF NOT EXISTS "admin_roles_read_all_for_active_admins"
     )
   );
 
-CREATE POLICY IF NOT EXISTS "admin_roles_manage_by_super_admin"
+DROP POLICY IF EXISTS "admin_roles_manage_by_super_admin" ON admin_roles;
+CREATE POLICY "admin_roles_manage_by_super_admin"
   ON admin_roles FOR ALL
   USING (
     EXISTS (
@@ -111,15 +110,18 @@ CREATE TABLE IF NOT EXISTS reports (
 
 ALTER TABLE reports ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY IF NOT EXISTS "reports_insert_authenticated"
+DROP POLICY IF EXISTS "reports_insert_authenticated" ON reports;
+CREATE POLICY "reports_insert_authenticated"
   ON reports FOR INSERT
   WITH CHECK (auth.uid() = reporter_id);
 
-CREATE POLICY IF NOT EXISTS "reports_read_own"
+DROP POLICY IF EXISTS "reports_read_own" ON reports;
+CREATE POLICY "reports_read_own"
   ON reports FOR SELECT
   USING (auth.uid() = reporter_id OR auth.uid() = reported_user_id);
 
-CREATE POLICY IF NOT EXISTS "reports_manage_by_admins"
+DROP POLICY IF EXISTS "reports_manage_by_admins" ON reports;
+CREATE POLICY "reports_manage_by_admins"
   ON reports FOR ALL
   USING (
     EXISTS (
@@ -148,15 +150,18 @@ CREATE TABLE IF NOT EXISTS disputes (
 
 ALTER TABLE disputes ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY IF NOT EXISTS "disputes_insert_authenticated"
+DROP POLICY IF EXISTS "disputes_insert_authenticated" ON disputes;
+CREATE POLICY "disputes_insert_authenticated"
   ON disputes FOR INSERT
   WITH CHECK (auth.uid() = client_id OR auth.uid() = artisan_id);
 
-CREATE POLICY IF NOT EXISTS "disputes_read_parties"
+DROP POLICY IF EXISTS "disputes_read_parties" ON disputes;
+CREATE POLICY "disputes_read_parties"
   ON disputes FOR SELECT
   USING (auth.uid() = client_id OR auth.uid() = artisan_id);
 
-CREATE POLICY IF NOT EXISTS "disputes_manage_by_admins"
+DROP POLICY IF EXISTS "disputes_manage_by_admins" ON disputes;
+CREATE POLICY "disputes_manage_by_admins"
   ON disputes FOR ALL
   USING (
     EXISTS (
@@ -196,15 +201,18 @@ CREATE TABLE IF NOT EXISTS ticket_messages (
 ALTER TABLE support_tickets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE ticket_messages ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY IF NOT EXISTS "tickets_read_own"
+DROP POLICY IF EXISTS "tickets_read_own" ON support_tickets;
+CREATE POLICY "tickets_read_own"
   ON support_tickets FOR SELECT
   USING (auth.uid() = user_id);
 
-CREATE POLICY IF NOT EXISTS "tickets_insert_authenticated"
+DROP POLICY IF EXISTS "tickets_insert_authenticated" ON support_tickets;
+CREATE POLICY "tickets_insert_authenticated"
   ON support_tickets FOR INSERT
   WITH CHECK (auth.uid() = user_id);
 
-CREATE POLICY IF NOT EXISTS "tickets_manage_by_admins"
+DROP POLICY IF EXISTS "tickets_manage_by_admins" ON support_tickets;
+CREATE POLICY "tickets_manage_by_admins"
   ON support_tickets FOR ALL
   USING (
     EXISTS (
@@ -213,7 +221,8 @@ CREATE POLICY IF NOT EXISTS "tickets_manage_by_admins"
     )
   );
 
-CREATE POLICY IF NOT EXISTS "ticket_messages_read_non_internal"
+DROP POLICY IF EXISTS "ticket_messages_read_non_internal" ON ticket_messages;
+CREATE POLICY "ticket_messages_read_non_internal"
   ON ticket_messages FOR SELECT
   USING (
     is_internal = FALSE AND
@@ -223,11 +232,13 @@ CREATE POLICY IF NOT EXISTS "ticket_messages_read_non_internal"
     )
   );
 
-CREATE POLICY IF NOT EXISTS "ticket_messages_insert_own"
+DROP POLICY IF EXISTS "ticket_messages_insert_own" ON ticket_messages;
+CREATE POLICY "ticket_messages_insert_own"
   ON ticket_messages FOR INSERT
   WITH CHECK (auth.uid() = sender_id);
 
-CREATE POLICY IF NOT EXISTS "ticket_messages_manage_by_admins"
+DROP POLICY IF EXISTS "ticket_messages_manage_by_admins" ON ticket_messages;
+CREATE POLICY "ticket_messages_manage_by_admins"
   ON ticket_messages FOR ALL
   USING (
     EXISTS (
@@ -255,8 +266,8 @@ CREATE TABLE IF NOT EXISTS audit_log (
 
 ALTER TABLE audit_log ENABLE ROW LEVEL SECURITY;
 
--- Le journal d'audit est en lecture seule via RLS — insertion uniquement via le client admin authentifié
-CREATE POLICY IF NOT EXISTS "audit_log_insert_by_admins"
+DROP POLICY IF EXISTS "audit_log_insert_by_admins" ON audit_log;
+CREATE POLICY "audit_log_insert_by_admins"
   ON audit_log FOR INSERT
   WITH CHECK (
     EXISTS (
@@ -265,7 +276,8 @@ CREATE POLICY IF NOT EXISTS "audit_log_insert_by_admins"
     )
   );
 
-CREATE POLICY IF NOT EXISTS "audit_log_read_by_admins"
+DROP POLICY IF EXISTS "audit_log_read_by_admins" ON audit_log;
+CREATE POLICY "audit_log_read_by_admins"
   ON audit_log FOR SELECT
   USING (
     EXISTS (
@@ -295,7 +307,8 @@ CREATE TABLE IF NOT EXISTS admin_notifications (
 
 ALTER TABLE admin_notifications ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY IF NOT EXISTS "notifications_read_own"
+DROP POLICY IF EXISTS "notifications_read_own" ON admin_notifications;
+CREATE POLICY "notifications_read_own"
   ON admin_notifications FOR SELECT
   USING (
     admin_id IS NULL OR
@@ -304,7 +317,8 @@ CREATE POLICY IF NOT EXISTS "notifications_read_own"
     )
   );
 
-CREATE POLICY IF NOT EXISTS "notifications_update_own"
+DROP POLICY IF EXISTS "notifications_update_own" ON admin_notifications;
+CREATE POLICY "notifications_update_own"
   ON admin_notifications FOR UPDATE
   USING (
     admin_id IN (
@@ -312,7 +326,8 @@ CREATE POLICY IF NOT EXISTS "notifications_update_own"
     )
   );
 
-CREATE POLICY IF NOT EXISTS "notifications_insert_by_admins"
+DROP POLICY IF EXISTS "notifications_insert_by_admins" ON admin_notifications;
+CREATE POLICY "notifications_insert_by_admins"
   ON admin_notifications FOR INSERT
   WITH CHECK (
     EXISTS (
