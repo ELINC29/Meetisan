@@ -20,15 +20,19 @@ CREATE INDEX IF NOT EXISTS idx_user_sessions_user_id ON public.user_sessions (us
 ALTER TABLE public.user_sessions ENABLE ROW LEVEL SECURITY;
 
 -- Un utilisateur ne voit et ne modifie que ses propres sessions
+DROP POLICY IF EXISTS "sessions_select_own" ON public.user_sessions;
 CREATE POLICY "sessions_select_own" ON public.user_sessions
   FOR SELECT USING (user_id = auth.uid());
 
+DROP POLICY IF EXISTS "sessions_insert_own" ON public.user_sessions;
 CREATE POLICY "sessions_insert_own" ON public.user_sessions
   FOR INSERT WITH CHECK (user_id = auth.uid());
 
+DROP POLICY IF EXISTS "sessions_update_own" ON public.user_sessions;
 CREATE POLICY "sessions_update_own" ON public.user_sessions
   FOR UPDATE USING (user_id = auth.uid());
 
+DROP POLICY IF EXISTS "sessions_delete_own" ON public.user_sessions;
 CREATE POLICY "sessions_delete_own" ON public.user_sessions
   FOR DELETE USING (user_id = auth.uid());
 
