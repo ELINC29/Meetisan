@@ -199,7 +199,37 @@ REVOKE ALL ON FUNCTION public.calculate_artisan_reputation(UUID) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.calculate_artisan_reputation(UUID) TO service_role;
 
 -- ===================================================================
--- 5. FONCTION award_artisan_badges
+-- 5a. PROCÉDURE _upsert_artisan_badge (helper interne)
+-- Insère ou met à jour un badge pour un artisan donné.
+-- Définie avant award_artisan_badges qui l'appelle.
+-- ===================================================================
+
+CREATE OR REPLACE PROCEDURE public._upsert_artisan_badge(
+  p_artisan_id UUID,
+  p_code       TEXT,
+  p_active     BOOLEAN
+) LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = public AS $$
+BEGIN
+  IF p_active THEN
+    INSERT INTO public.artisan_badges (artisan_id, badge_code, awarded_by)
+    VALUES (p_artisan_id, p_code, 'system')
+    ON CONFLICT (artisan_id, badge_code) DO UPDATE SET
+      is_active  = TRUE,
+      revoked_at = NULL,
+      awarded_at = CASE WHEN artisan_badges.is_active = FALSE THEN now() ELSE artisan_badges.awarded_at END;
+  ELSE
+    UPDATE public.artisan_badges
+    SET is_active = FALSE, revoked_at = now()
+    WHERE artisan_id = p_artisan_id AND badge_code = p_code AND is_active = TRUE;
+  END IF;
+END;
+$$;
+
+REVOKE ALL ON PROCEDURE public._upsert_artisan_badge(UUID, TEXT, BOOLEAN) FROM PUBLIC;
+
+-- ===================================================================
+-- 5b. FONCTION award_artisan_badges
 -- Évalue les critères d'attribution et révocation automatique.
 -- ===================================================================
 
@@ -208,27 +238,8 @@ CREATE OR REPLACE FUNCTION public.award_artisan_badges(
 ) RETURNS JSONB LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = public AS $$
 DECLARE
-  v_artisan       public.artisans%ROWTYPE;
-  v_avg_criteria  NUMERIC;
-  v_resp_time     NUMERIC;
-  v_badges_added  TEXT[] := '{}';
-  v_badges_revoked TEXT[] := '{}';
-
-  PROCEDURE upsert_badge(p_code TEXT, p_active BOOLEAN) AS $$
-  BEGIN
-    IF p_active THEN
-      INSERT INTO public.artisan_badges (artisan_id, badge_code, awarded_by)
-      VALUES (p_artisan_id, p_code, 'system')
-      ON CONFLICT (artisan_id, badge_code) DO UPDATE SET
-        is_active  = TRUE,
-        revoked_at = NULL,
-        awarded_at = CASE WHEN artisan_badges.is_active = FALSE THEN now() ELSE artisan_badges.awarded_at END;
-    ELSE
-      UPDATE public.artisan_badges
-      SET is_active = FALSE, revoked_at = now()
-      WHERE artisan_id = p_artisan_id AND badge_code = p_code AND is_active = TRUE;
-    END IF;
-  END;
+  v_artisan      public.artisans%ROWTYPE;
+  v_avg_criteria NUMERIC;
 BEGIN
   SELECT * INTO v_artisan FROM public.artisans WHERE id = p_artisan_id;
   IF NOT FOUND THEN
@@ -245,42 +256,42 @@ BEGIN
     AND r.published_at > now() - INTERVAL '180 days';
 
   -- identity_verified
-  CALL upsert_badge('identity_verified', v_artisan.is_verified = TRUE);
+  CALL public._upsert_artisan_badge(p_artisan_id, 'identity_verified', v_artisan.is_verified = TRUE);
 
   -- new_talent : inscrit < 90 jours, pas encore experienced
-  CALL upsert_badge('new_talent',
+  CALL public._upsert_artisan_badge(p_artisan_id, 'new_talent',
     v_artisan.jobs_count < 20
     AND v_artisan.created_at > now() - INTERVAL '90 days');
 
   -- experienced_artisan : 20+ missions
-  CALL upsert_badge('experienced_artisan', v_artisan.jobs_count >= 20);
+  CALL public._upsert_artisan_badge(p_artisan_id, 'experienced_artisan', v_artisan.jobs_count >= 20);
 
   -- confirmed_artisan : 50+ missions, note >= 4.2
-  CALL upsert_badge('confirmed_artisan',
+  CALL public._upsert_artisan_badge(p_artisan_id, 'confirmed_artisan',
     v_artisan.jobs_count >= 50
     AND COALESCE(v_artisan.rating_avg, 0) >= 4.2);
 
   -- excellence : 100+ missions, note >= 4.5, recommandation >= 90%
-  CALL upsert_badge('excellence',
+  CALL public._upsert_artisan_badge(p_artisan_id, 'excellence',
     v_artisan.jobs_count >= 100
     AND COALESCE(v_artisan.rating_avg, 0) >= 4.5
     AND v_artisan.recommendation_rate >= 90);
 
   -- meetisan_expert : 200+ missions, note >= 4.7
-  CALL upsert_badge('meetisan_expert',
+  CALL public._upsert_artisan_badge(p_artisan_id, 'meetisan_expert',
     v_artisan.jobs_count >= 200
     AND COALESCE(v_artisan.rating_avg, 0) >= 4.7);
 
   -- punctuality : avg score ponctualité >= 4.5 (20 dernières missions)
-  CALL upsert_badge('punctuality', v_avg_criteria >= 4.5);
+  CALL public._upsert_artisan_badge(p_artisan_id, 'punctuality', v_avg_criteria >= 4.5);
 
   -- reactivity : temps de réponse <= 2h
-  CALL upsert_badge('reactivity',
+  CALL public._upsert_artisan_badge(p_artisan_id, 'reactivity',
     v_artisan.response_time_hours IS NOT NULL
     AND v_artisan.response_time_hours <= 2.0);
 
   -- recommended : recommandation >= 95%, 10+ avis
-  CALL upsert_badge('recommended',
+  CALL public._upsert_artisan_badge(p_artisan_id, 'recommended',
     v_artisan.reviews_count >= 10
     AND v_artisan.recommendation_rate >= 95);
 
