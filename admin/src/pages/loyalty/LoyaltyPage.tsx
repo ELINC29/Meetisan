@@ -107,7 +107,7 @@ export default function LoyaltyPage() {
 
   if (loading) {
     return (
-      <AdminLayout>
+      <AdminLayout title="MEETISAN Rewards">
         <div className="flex items-center justify-center h-64">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600" />
         </div>
@@ -116,7 +116,7 @@ export default function LoyaltyPage() {
   }
 
   return (
-    <AdminLayout>
+    <AdminLayout title="MEETISAN Rewards">
       <div className="p-6 space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -228,9 +228,7 @@ export default function LoyaltyPage() {
                     <td className="px-4 py-3 text-right font-bold text-orange-600">+{r.points}</td>
                     <td className="px-4 py-3 text-gray-500 font-mono text-xs">{r.event_type}</td>
                     <td className="px-4 py-3">
-                      <Badge variant={r.is_active ? 'success' : 'default'}>
-                        {r.is_active ? 'Active' : 'Inactive'}
-                      </Badge>
+                      <Badge label={r.is_active ? 'Active' : 'Inactive'} variant={r.is_active ? 'success' : 'default'} />
                     </td>
                     <td className="px-4 py-3 text-right">
                       <button
