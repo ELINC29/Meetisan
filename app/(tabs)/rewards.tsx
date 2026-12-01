@@ -1,12 +1,14 @@
 import React, { useState, useCallback } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, StyleSheet,
-  RefreshControl, ActivityIndicator,
+  View, Text, ScrollView, StyleSheet,
+  RefreshControl,
 } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { useAuth } from '../../src/hooks/useAuth';
 import { getLoyaltyDashboard, ensureLoyaltyAccount, getTierProgress, TIER_COLORS } from '../../src/lib/loyalty';
 import type { LoyaltyDashboard } from '../../src/types/loyalty';
+import { Colors, Radius, Shadow, Spacing, Typography } from '../../src/design/tokens';
+import { Badge, EmptyState, ProgressBar } from '../../src/components/ui';
 
 export default function RewardsScreen() {
   const { user } = useAuth();
@@ -31,7 +33,7 @@ export default function RewardsScreen() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#C8511B" />
+        <EmptyState icon="⏳" title="Chargement..." variant="compact" />
       </View>
     );
   }
@@ -39,8 +41,7 @@ export default function RewardsScreen() {
   if (!dashboard?.has_account) {
     return (
       <View style={styles.center}>
-        <Text style={styles.emptyTitle}>Programme de fidélité</Text>
-        <Text style={styles.emptyText}>Votre compte est en cours de création.</Text>
+        <EmptyState icon="🎁" title="Programme de fidélité" description="Votre compte est en cours de création." />
       </View>
     );
   }
@@ -67,24 +68,31 @@ export default function RewardsScreen() {
             <Text style={styles.balanceLabel}>Solde disponible</Text>
             <Text style={styles.balancePoints}>{(dashboard.points_balance ?? 0).toLocaleString()} pts</Text>
           </View>
-          <View style={[styles.tierBadge, { backgroundColor: tierColor + '20', borderColor: tierColor }]}>
-            <Text style={[styles.tierBadgeText, { color: tierColor }]}>{dashboard.tier?.label}</Text>
-          </View>
+          <Badge
+            label={dashboard.tier?.label ?? 'Classic'}
+            variant={
+              dashboard.tier?.code === 'elite' ? 'elite'
+              : dashboard.tier?.code === 'gold' ? 'gold'
+              : dashboard.tier?.code === 'silver' ? 'silver'
+              : 'neutral'
+            }
+            size="md"
+          />
         </View>
 
         {dashboard.points_pending ? (
           <Text style={styles.pendingText}>{dashboard.points_pending} pts en attente</Text>
         ) : null}
 
-        {/* Barre de progression */}
+        {/* Barre de progression — composant design system M013 */}
         {dashboard.next_tier ? (
           <View style={styles.progressSection}>
-            <Text style={styles.progressLabel}>
-              {(dashboard.points_to_next ?? 0).toLocaleString()} pts pour atteindre {dashboard.next_tier.label}
-            </Text>
-            <View style={styles.progressTrack}>
-              <View style={[styles.progressFill, { width: `${progress}%`, backgroundColor: tierColor }]} />
-            </View>
+            <ProgressBar
+              progress={progress}
+              label={`${(dashboard.points_to_next ?? 0).toLocaleString()} pts pour ${dashboard.next_tier.label}`}
+              showPercent
+              color={tierColor}
+            />
           </View>
         ) : (
           <Text style={[styles.progressLabel, { color: tierColor }]}>Niveau maximum atteint ✦</Text>
@@ -137,31 +145,26 @@ export default function RewardsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F7F6F3', paddingHorizontal: 16, paddingTop: 16 },
-  center: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24 },
-  balanceCard: { backgroundColor: '#FFF', borderRadius: 12, padding: 20, marginBottom: 16, borderTopWidth: 4, elevation: 2, shadowColor: '#000', shadowOpacity: 0.07, shadowOffset: { width: 0, height: 2 }, shadowRadius: 4 },
-  balanceRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  balanceLabel: { fontSize: 12, color: '#9B9188', fontWeight: '500', textTransform: 'uppercase', letterSpacing: 0.5 },
-  balancePoints: { fontSize: 32, fontWeight: '800', color: '#1A1714', marginTop: 2 },
-  tierBadge: { borderWidth: 1.5, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 4 },
-  tierBadgeText: { fontSize: 13, fontWeight: '700' },
-  pendingText: { fontSize: 12, color: '#9B6B0A', marginBottom: 8 },
-  progressSection: { marginTop: 12 },
-  progressLabel: { fontSize: 12, color: '#5A534C', marginBottom: 6 },
-  progressTrack: { height: 6, backgroundColor: '#F0EDE8', borderRadius: 99, overflow: 'hidden' },
-  progressFill: { height: '100%', borderRadius: 99 },
-  section: { marginBottom: 20 },
-  sectionTitle: { fontSize: 12, fontWeight: '700', color: '#9B9188', textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 10 },
-  referralCard: { backgroundColor: '#FFF', borderRadius: 10, padding: 16, alignItems: 'center', elevation: 1, shadowColor: '#000', shadowOpacity: 0.05, shadowOffset: { width: 0, height: 1 }, shadowRadius: 3 },
-  referralCode: { fontSize: 28, fontWeight: '800', color: '#C8511B', letterSpacing: 2, marginBottom: 8 },
-  referralHint: { fontSize: 12, color: '#5A534C', textAlign: 'center', lineHeight: 18 },
-  txRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F0EDE8' },
-  txInfo: { flex: 1, marginRight: 8 },
-  txDesc: { fontSize: 14, color: '#1A1714', fontWeight: '500' },
-  txDate: { fontSize: 12, color: '#9B9188', marginTop: 2 },
-  txPoints: { fontSize: 15, fontWeight: '700' },
-  infoCard: { backgroundColor: '#FEF3DC', borderRadius: 10, padding: 14 },
-  infoText: { fontSize: 13, color: '#9B6B0A', lineHeight: 18 },
-  emptyTitle: { fontSize: 18, fontWeight: '700', color: '#1A1714', marginBottom: 8, textAlign: 'center' },
-  emptyText: { fontSize: 13, color: '#5A534C', textAlign: 'center' },
+  container: { flex: 1, backgroundColor: Colors.background, paddingHorizontal: Spacing[4], paddingTop: Spacing[4] },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: Spacing[6] },
+  balanceCard: { backgroundColor: Colors.surface, borderRadius: Radius.lg, padding: Spacing[5], marginBottom: Spacing[4], borderTopWidth: 4, ...Shadow.md },
+  balanceRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing[2] },
+  balanceLabel: { fontSize: Typography.size.xs, color: Colors.textTertiary, fontWeight: Typography.weight.medium, textTransform: 'uppercase', letterSpacing: 0.5 },
+  balancePoints: { fontSize: 32, fontWeight: Typography.weight.extrabold, color: Colors.textPrimary, marginTop: 2 },
+  pendingText: { fontSize: Typography.size.xs, color: Colors.accentDark, marginBottom: Spacing[2] },
+  progressSection: { marginTop: Spacing[3] },
+  progressLabel: { fontSize: Typography.size.xs, color: Colors.textSecondary, marginBottom: Spacing[1] },
+  section: { marginBottom: Spacing[5] },
+  sectionTitle: { fontSize: Typography.size.xs, fontWeight: Typography.weight.bold, color: Colors.textTertiary, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: Spacing[2] },
+  referralCard: { backgroundColor: Colors.surface, borderRadius: Radius.md, padding: Spacing[4], alignItems: 'center', ...Shadow.sm },
+  referralCode: { fontSize: 28, fontWeight: Typography.weight.extrabold, color: Colors.primary, letterSpacing: 2, marginBottom: Spacing[2] },
+  referralHint: { fontSize: Typography.size.xs, color: Colors.textSecondary, textAlign: 'center', lineHeight: 18 },
+  txRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: Spacing[2], borderBottomWidth: 1, borderBottomColor: Colors.borderLight },
+  txInfo: { flex: 1, marginRight: Spacing[2] },
+  txDesc: { fontSize: Typography.size.md, color: Colors.textPrimary, fontWeight: Typography.weight.medium },
+  txDate: { fontSize: Typography.size.xs, color: Colors.textTertiary, marginTop: 2 },
+  txPoints: { fontSize: Typography.size.lg, fontWeight: Typography.weight.bold },
+  infoCard: { backgroundColor: Colors.accentSubtle, borderRadius: Radius.md, padding: Spacing[3] },
+  infoText: { fontSize: Typography.size.base, color: Colors.accentDark, lineHeight: 18 },
+  emptyText: { fontSize: Typography.size.base, color: Colors.textSecondary, textAlign: 'center' },
 });
