@@ -179,3 +179,108 @@ export async function getActivePushTokens(): Promise<PushToken[]> {
   if (error) throw error;
   return (data ?? []) as PushToken[];
 }
+
+// ─── LOT 18 — Notifications intelligentes (M011) ────────────────────────────
+
+type NotifType =
+  | 'warranty_expiry'
+  | 'maintenance_reminder'
+  | 'loyalty_points_earned'
+  | 'loyalty_tier_change'
+  | 'referral_validated';
+
+interface CreateNotifOptions {
+  type: NotifType;
+  title: string;
+  body: string;
+  reference_id?: string;
+  reference_table?: string;
+  metadata?: Record<string, unknown>;
+}
+
+async function createInAppNotification(opts: CreateNotifOptions): Promise<void> {
+  const { error } = await supabase.from('notifications').insert({
+    type: opts.type,
+    title: opts.title,
+    body: opts.body,
+    reference_id: opts.reference_id ?? null,
+    reference_table: opts.reference_table ?? null,
+    metadata: opts.metadata ?? null,
+    is_read: false,
+  });
+  if (error) throw error;
+}
+
+export async function notifyWarrantyExpiringSoon(
+  warrantyId: string,
+  warrantyTitle: string,
+  daysLeft: number
+): Promise<void> {
+  await createInAppNotification({
+    type: 'warranty_expiry',
+    title: 'Garantie bientôt expirée',
+    body: `La garantie « ${warrantyTitle} » expire dans ${daysLeft} jour${daysLeft > 1 ? 's' : ''}.`,
+    reference_id: warrantyId,
+    reference_table: 'warranties',
+    metadata: { days_left: daysLeft },
+  });
+}
+
+export async function notifyMaintenanceReminderDue(
+  reminderId: string,
+  reminderTitle: string,
+  daysLeft: number
+): Promise<void> {
+  const body = daysLeft <= 0
+    ? `L'entretien « ${reminderTitle} » est en retard.`
+    : `L'entretien « ${reminderTitle} » est prévu dans ${daysLeft} jour${daysLeft > 1 ? 's' : ''}.`;
+  await createInAppNotification({
+    type: 'maintenance_reminder',
+    title: 'Rappel d\'entretien',
+    body,
+    reference_id: reminderId,
+    reference_table: 'maintenance_reminders',
+    metadata: { days_left: daysLeft },
+  });
+}
+
+export async function notifyLoyaltyPointsEarned(
+  transactionId: string,
+  points: number,
+  ruleLabel: string
+): Promise<void> {
+  await createInAppNotification({
+    type: 'loyalty_points_earned',
+    title: 'Points MEETISAN gagnés',
+    body: `+${points} pts — ${ruleLabel}`,
+    reference_id: transactionId,
+    reference_table: 'loyalty_transactions',
+    metadata: { points },
+  });
+}
+
+export async function notifyLoyaltyTierChange(
+  newTier: string,
+  newTierLabel: string
+): Promise<void> {
+  await createInAppNotification({
+    type: 'loyalty_tier_change',
+    title: 'Nouveau niveau atteint !',
+    body: `Félicitations, vous êtes maintenant au niveau ${newTierLabel}.`,
+    metadata: { tier: newTier },
+  });
+}
+
+export async function notifyReferralValidated(
+  referralId: string,
+  earnedPoints: number
+): Promise<void> {
+  await createInAppNotification({
+    type: 'referral_validated',
+    title: 'Parrainage validé',
+    body: `Votre parrainage a été validé. Vous gagnez ${earnedPoints} pts.`,
+    reference_id: referralId,
+    reference_table: 'referrals',
+    metadata: { points: earnedPoints },
+  });
+}
