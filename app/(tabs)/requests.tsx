@@ -1,8 +1,8 @@
-// LOT 3 — Espace demandes client (étendu Mission 008)
+// LOT 3-10 — Espace demandes client + Design System M013
 import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
-  ActivityIndicator, RefreshControl, ScrollView, StyleSheet,
+  RefreshControl, ScrollView, StyleSheet,
   Text, TouchableOpacity, View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -11,15 +11,9 @@ import { useAuth } from "../../src/hooks/useAuth";
 import { getClientBookings } from "../../src/lib/bookings";
 import { BOOKING_STATUS_LABELS, BOOKING_TYPE_LABELS } from "../../src/types/booking";
 import type { Booking, BookingStatus } from "../../src/types/booking";
+import { Colors, Radius, Spacing, Typography } from "../../src/design/tokens";
+import { Button, EmptyState, StatusIndicator } from "../../src/components/ui";
 
-const STATUS_COLOR: Record<string, string> = {
-  draft: "#6B7280", pending: "#F59E0B", accepted: "#16a34a",
-  rejected: "#dc2626", quote_pending: "#7c3aed", quote_sent: "#7c3aed",
-  quote_accepted: "#0ea5e9", scheduled: "#0ea5e9",
-  on_the_way: "#E85D1F", arrived: "#E85D1F", in_progress: "#E85D1F",
-  completion_pending: "#F59E0B", completed: "#16a34a",
-  cancelled: "#6B7280", disputed: "#dc2626", closed: "#6B7280",
-};
 
 type TabKey = "active" | "done";
 
@@ -87,7 +81,7 @@ export default function ClientRequestsPage() {
 
   if (loading) return (
     <SafeAreaView style={s.safe}>
-      <View style={s.center}><ActivityIndicator size="large" color="#E85D1F" /></View>
+      <View style={s.center}><EmptyState icon="⏳" title="Chargement..." variant="compact" /></View>
     </SafeAreaView>
   );
 
@@ -105,12 +99,7 @@ export default function ClientRequestsPage() {
       >
         <View style={s.headerRow}>
           <Text style={s.pageTitle}>Mes demandes</Text>
-          <TouchableOpacity
-            style={s.newBtn}
-            onPress={() => router.push("/search" as any)}
-          >
-            <Text style={s.newBtnText}>+ Nouvelle</Text>
-          </TouchableOpacity>
+          <Button label="+ Nouvelle" size="sm" onPress={() => router.push("/search" as any)} />
         </View>
 
         {/* Tabs */}
@@ -129,16 +118,12 @@ export default function ClientRequestsPage() {
         </View>
 
         {displayed.length === 0 && (
-          <View style={s.emptyCard}>
-            <Text style={s.emptyText}>
-              {tab === "active" ? "Aucune demande en cours." : "Aucun historique."}
-            </Text>
-            {tab === "active" && (
-              <TouchableOpacity style={s.cta} onPress={() => router.push("/search" as any)}>
-                <Text style={s.ctaText}>Trouver un artisan</Text>
-              </TouchableOpacity>
-            )}
-          </View>
+          <EmptyState
+            icon={tab === "active" ? "📋" : "📂"}
+            title={tab === "active" ? "Aucune demande en cours" : "Aucun historique"}
+            action={tab === "active" ? { label: "Trouver un artisan", onPress: () => router.push("/search" as any) } : undefined}
+            variant="compact"
+          />
         )}
 
         {displayed.map(booking => (
@@ -150,9 +135,7 @@ export default function ClientRequestsPage() {
           >
             <View style={s.cardTop}>
               <Text style={s.cardType}>{BOOKING_TYPE_LABELS[booking.booking_type] ?? booking.booking_type}</Text>
-              <Text style={[s.statusBadge, { color: STATUS_COLOR[booking.status] ?? "#6B7280" }]}>
-                ● {BOOKING_STATUS_LABELS[booking.status as BookingStatus] ?? booking.status}
-              </Text>
+              <StatusIndicator status={booking.status} label={BOOKING_STATUS_LABELS[booking.status as BookingStatus] ?? booking.status} />
             </View>
 
             <Text style={s.desc} numberOfLines={2}>{booking.description}</Text>
@@ -188,30 +171,23 @@ export default function ClientRequestsPage() {
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: "#F6F1EA" },
+  safe: { flex: 1, backgroundColor: Colors.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
-  container: { padding: 18, paddingBottom: 48 },
-  headerRow: { flexDirection: "row", alignItems: "center", marginBottom: 18 },
-  pageTitle: { fontSize: 28, fontWeight: "900", color: "#1C1412", flex: 1 },
-  newBtn: { backgroundColor: "#E85D1F", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 8 },
-  newBtnText: { color: "white", fontWeight: "900", fontSize: 13 },
-  tabs: { flexDirection: "row", backgroundColor: "#EDE5DF", borderRadius: 16, padding: 4, marginBottom: 18 },
-  tab: { flex: 1, paddingVertical: 10, alignItems: "center", borderRadius: 12 },
-  tabActive: { backgroundColor: "white" },
-  tabText: { fontSize: 13, fontWeight: "700", color: "#8F837D" },
-  tabTextActive: { color: "#1C1412", fontWeight: "900" },
-  emptyCard: { backgroundColor: "white", borderRadius: 20, borderWidth: 1.5, borderColor: "#E7D8CF", padding: 24, alignItems: "center", gap: 14 },
-  emptyText: { color: "#8F837D", fontSize: 14, fontWeight: "600" },
-  cta: { backgroundColor: "#E85D1F", borderRadius: 14, paddingHorizontal: 20, paddingVertical: 10 },
-  ctaText: { color: "white", fontWeight: "900", fontSize: 14 },
-  card: { backgroundColor: "white", borderRadius: 22, borderWidth: 1.5, borderColor: "#E7D8CF", padding: 16, marginBottom: 10 },
-  cardTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 },
-  cardType: { fontSize: 11, color: "#8F837D", fontWeight: "700" },
-  statusBadge: { fontSize: 12, fontWeight: "800" },
-  desc: { fontSize: 14, color: "#3A2E2A", lineHeight: 20, marginBottom: 6 },
-  meta: { fontSize: 12, color: "#8F837D", marginBottom: 2 },
-  urgent: { color: "#E85D1F", fontSize: 11, fontWeight: "800", marginTop: 4 },
-  quickRow: { flexDirection: "row", gap: 8, marginTop: 10 },
-  quickChip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12, borderWidth: 1.5, borderColor: "#E7D8CF" },
-  quickChipText: { fontSize: 12, fontWeight: "700", color: "#1C1412" },
+  container: { padding: Spacing[4], paddingBottom: Spacing[12] },
+  headerRow: { flexDirection: "row", alignItems: "center", marginBottom: Spacing[4] },
+  pageTitle: { fontSize: Typography.size['3xl'], fontWeight: Typography.weight.black, color: Colors.textPrimary, flex: 1 },
+  tabs: { flexDirection: "row", backgroundColor: Colors.surfaceMuted, borderRadius: Radius.lg, padding: 4, marginBottom: Spacing[4] },
+  tab: { flex: 1, paddingVertical: Spacing[2], alignItems: "center", borderRadius: Radius.md },
+  tabActive: { backgroundColor: Colors.surface },
+  tabText: { fontSize: Typography.size.base, fontWeight: Typography.weight.bold, color: Colors.textTertiary },
+  tabTextActive: { color: Colors.textPrimary, fontWeight: Typography.weight.black },
+  card: { backgroundColor: Colors.surface, borderRadius: Radius['2xl'], borderWidth: 1.5, borderColor: Colors.border, padding: Spacing[4], marginBottom: Spacing[2] },
+  cardTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: Spacing[2] },
+  cardType: { fontSize: Typography.size.xs, color: Colors.textTertiary, fontWeight: Typography.weight.bold },
+  desc: { fontSize: Typography.size.md, color: Colors.textPrimary, lineHeight: 20, marginBottom: Spacing[1] },
+  meta: { fontSize: Typography.size.xs, color: Colors.textTertiary, marginBottom: 2 },
+  urgent: { color: Colors.primary, fontSize: Typography.size.xs, fontWeight: Typography.weight.extrabold, marginTop: Spacing[1] },
+  quickRow: { flexDirection: "row", gap: Spacing[2], marginTop: Spacing[2] },
+  quickChip: { paddingHorizontal: Spacing[3], paddingVertical: Spacing[1], borderRadius: Radius.md, borderWidth: 1.5, borderColor: Colors.border },
+  quickChipText: { fontSize: Typography.size.xs, fontWeight: Typography.weight.bold, color: Colors.textPrimary },
 });

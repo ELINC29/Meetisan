@@ -6,19 +6,25 @@ export default function ArtisanLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: "#F35B04",
+        tabBarActiveTintColor: "#1C0A00",
         tabBarInactiveTintColor: "#9B8E88",
         tabBarStyle: {
           height: 72,
           paddingTop: 8,
           paddingBottom: 10,
-          backgroundColor: "#FFFDFC",
+          backgroundColor: "#FFFFFF",
           borderTopWidth: 1,
-          borderTopColor: "#E7D8CF",
+          borderTopColor: "#EBD9CF",
+          shadowColor: "#1C0A00",
+          shadowOffset: { width: 0, height: -2 },
+          shadowOpacity: 0.08,
+          shadowRadius: 10,
+          elevation: 10,
         },
         tabBarLabelStyle: {
-          fontSize: 12,
+          fontSize: 11,
           fontWeight: "800",
+          letterSpacing: 0.2,
         },
       }}
     >

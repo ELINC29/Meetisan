@@ -5,9 +5,7 @@ import {
   QUARTIERS_PAR_VILLE_LEGACY as quartiers_import,
 } from "../../src/data/geography";
 import {
-  ActivityIndicator,
   FlatList,
-  Image,
   Linking,
   RefreshControl,
   ScrollView,
@@ -20,6 +18,8 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import ErrorState from "../../src/components/ErrorState";
 import { supabase } from "../../src/lib/supabase";
+import { Colors, Radius, Shadow, Spacing, Typography } from "../../src/design/tokens";
+import { ArtisanCard, HomeSkeletons, EmptyState } from "../../src/components/ui";
 
 type CategoryRelation = {
   name?: string | null;
@@ -281,90 +281,22 @@ export default function ClientHomePage() {
     await Linking.openURL(telUrl);
   };
 
-  const renderArtisan = ({ item }: { item: Artisan }) => {
-    const subcategoryName = getSubcategoryName(item);
-    const verificationLabel = getVerificationLabel(
-      item.verification_status,
-      item.is_verified
-    );
-
-    return (
-      <TouchableOpacity
-        style={styles.artisanCard}
-        activeOpacity={0.95}
-        onPress={() => router.push({ pathname: "/artisan/[id]", params: { id: item.id } })}
-      >
-        <View style={styles.artisanLeft}>
-          {item.avatar_url ? (
-            <Image source={{ uri: item.avatar_url }} style={styles.avatarImage} />
-          ) : (
-            <View style={styles.avatarBox}>
-              <Text style={styles.avatarLetters}>{getInitials(item.full_name)}</Text>
-            </View>
-          )}
-
-          <View style={{ flex: 1 }}>
-            <Text style={styles.artisanName}>{item.full_name || "Artisan"}</Text>
-            <Text style={styles.artisanJob}>{subcategoryName}</Text>
-
-            <Text style={styles.priceText}>
-              💰 {item.base_price ? `${item.base_price} FCFA` : "Tarif non défini"}
-            </Text>
-
-            <Text
-              style={[
-                styles.availabilityText,
-                { color: item.is_available ? "#16A34A" : "#9CA3AF" },
-              ]}
-            >
-              {item.is_available ? "🟢 Disponible" : "⚪ Indisponible"}
-            </Text>
-
-            <View style={styles.ratingRow}>
-              <Text style={styles.stars}>⭐⭐⭐⭐</Text>
-              <Text style={styles.ratingValue}>
-                {item.rating_avg ? Number(item.rating_avg).toFixed(1) : "Nouveau"}
-              </Text>
-              <Text style={styles.badgeMini}>{verificationLabel}</Text>
-            </View>
-          </View>
-        </View>
-
-        <View style={styles.distanceBox}>
-          <View
-            style={[
-              styles.dot,
-              {
-                backgroundColor: item.is_available ? "#12B76A" : "#D0D5DD",
-              },
-            ]}
-          />
-          <Text style={styles.locationText}>{item.quartier || "Zone"}</Text>
-        </View>
-
-        <View style={styles.bottomRow}>
-          <TouchableOpacity
-            style={styles.secondaryBtn}
-            onPress={() =>
-              router.push({
-                pathname: "/artisan/[id]",
-                params: { id: item.id },
-              })
-            }
-          >
-            <Text style={styles.secondaryBtnText}>Voir profil</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.primaryBtn}
-            onPress={() => handleContact(item.phone)}
-          >
-            <Text style={styles.primaryBtnText}>Contacter</Text>
-          </TouchableOpacity>
-        </View>
-      </TouchableOpacity>
-    );
-  };
+  const renderArtisan = ({ item }: { item: Artisan }) => (
+    <ArtisanCard
+      id={item.id}
+      fullName={item.full_name ?? "Artisan"}
+      metier={getSubcategoryName(item)}
+      category={getCategoryName(item)}
+      city={item.city ?? undefined}
+      avatarUrl={item.avatar_url}
+      rating={item.rating_avg ?? undefined}
+      isVerified={item.is_verified ?? false}
+      verificationStatus={item.verification_status ?? undefined}
+      isAvailable={item.is_available ?? false}
+      basePrice={item.base_price}
+      onPress={() => router.push({ pathname: "/artisan/[id]", params: { id: item.id } })}
+    />
+  );
 
   const clientName =
     client?.full_name && client.full_name.trim() !== ""
@@ -553,18 +485,16 @@ export default function ClientHomePage() {
         }
         ListEmptyComponent={
           loading ? (
-            <View style={styles.emptyBox}>
-              <ActivityIndicator size="large" color="#F35B04" />
-              <Text style={styles.emptyText}>Chargement des artisans...</Text>
+            <View style={{ paddingHorizontal: Spacing[4], paddingTop: Spacing[3] }}>
+              <HomeSkeletons />
             </View>
           ) : (
-            <View style={styles.emptyBox}>
-              <Text style={styles.emptyEmoji}>🔍</Text>
-              <Text style={styles.emptyTitle}>Aucun artisan trouvé</Text>
-              <Text style={styles.emptyText}>
-                Essaie un autre filtre ou un autre mot-clé.
-              </Text>
-            </View>
+            <EmptyState
+              icon="🔍"
+              title="Aucun artisan trouvé"
+              description="Essaie un autre filtre ou un autre mot-clé."
+              variant="compact"
+            />
           )
         }
       />
@@ -575,18 +505,18 @@ export default function ClientHomePage() {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: "#F6F1EA",
+    backgroundColor: Colors.background,
   },
   container: {
     paddingBottom: 30,
   },
   topHero: {
-    backgroundColor: "#F35B04",
-    paddingHorizontal: 20,
-    paddingTop: 10,
-    paddingBottom: 24,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
+    backgroundColor: Colors.primary,
+    paddingHorizontal: Spacing[5],
+    paddingTop: Spacing[3],
+    paddingBottom: Spacing[6],
+    borderBottomLeftRadius: Radius['3xl'],
+    borderBottomRightRadius: Radius['3xl'],
   },
   topRow: {
     flexDirection: "row",

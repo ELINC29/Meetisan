@@ -1,7 +1,6 @@
 import { useRouter } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ActivityIndicator,
   Image,
   RefreshControl,
   ScrollView,
@@ -13,6 +12,8 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import ErrorState from "../../src/components/ErrorState";
 import { supabase } from "../../src/lib/supabase";
+import { Colors, Radius, Shadow, Spacing, Typography } from "../../src/design/tokens";
+import { Avatar, StatCard, Badge, StatusIndicator, EmptyState } from "../../src/components/ui";
 
 type ArtisanProfile = {
   id: string;
@@ -220,10 +221,7 @@ export default function ArtisanDashboard() {
   if (loading) {
     return (
       <SafeAreaView style={styles.safe}>
-        <View style={styles.loaderWrap}>
-          <ActivityIndicator size="large" color="#E85D1F" />
-          <Text style={styles.loaderText}>Chargement du dashboard...</Text>
-        </View>
+        <EmptyState icon="⏳" title="Chargement..." variant="compact" />
       </SafeAreaView>
     );
   }
@@ -320,36 +318,20 @@ export default function ArtisanDashboard() {
           </View>
         </View>
 
-        <View style={styles.statsRow}>
-          <View style={styles.statCard}>
-            <Text style={styles.statValue}>{pendingMissions}</Text>
-            <Text style={styles.statLabel}>En attente</Text>
-          </View>
-          <View style={styles.statCard}>
-            <Text style={styles.statValue}>{acceptedMissions}</Text>
-            <Text style={styles.statLabel}>Acceptées</Text>
-          </View>
-          <View style={styles.statCard}>
-            <Text style={styles.statValue}>{completedMissions}</Text>
-            <Text style={styles.statLabel}>Terminées</Text>
-          </View>
+        <View style={styles.statsGrid}>
+          <StatCard label="En attente" value={pendingMissions} accent={Colors.warning} style={{ flex: 1 }} />
+          <StatCard label="Acceptées" value={acceptedMissions} accent={Colors.info} style={{ flex: 1 }} />
+          <StatCard label="Terminées" value={completedMissions} accent={Colors.secondary} style={{ flex: 1 }} />
         </View>
-
-        <View style={styles.statsRow}>
-          <View style={styles.statCard}>
-            <Text style={styles.statValue}>{cancelledMissions}</Text>
-            <Text style={styles.statLabel}>Refusées</Text>
-          </View>
-          <View style={styles.statCard}>
-            <Text style={styles.statValue}>
-              {artisan?.rating_avg ? Number(artisan.rating_avg).toFixed(1) : "-"}
-            </Text>
-            <Text style={styles.statLabel}>Note</Text>
-          </View>
-          <View style={styles.statCard}>
-            <Text style={styles.statValue}>{artisan?.jobs_count || 0}</Text>
-            <Text style={styles.statLabel}>Total jobs</Text>
-          </View>
+        <View style={styles.statsGrid}>
+          <StatCard label="Refusées" value={cancelledMissions} accent={Colors.error} style={{ flex: 1 }} />
+          <StatCard
+            label="Note"
+            value={artisan?.rating_avg ? Number(artisan.rating_avg).toFixed(1) : "-"}
+            accent={Colors.accent}
+            style={{ flex: 1 }}
+          />
+          <StatCard label="Total jobs" value={artisan?.jobs_count || 0} accent={Colors.primary} style={{ flex: 1 }} />
         </View>
 
         <View style={styles.alertCard}>
@@ -388,13 +370,12 @@ export default function ArtisanDashboard() {
         </View>
 
         {latestMissions.length === 0 ? (
-          <View style={styles.emptyCard}>
-            <Text style={styles.emptyEmoji}>📭</Text>
-            <Text style={styles.emptyTitle}>Pas encore de missions</Text>
-            <Text style={styles.emptyText}>
-              Les demandes des clients apparaîtront ici.
-            </Text>
-          </View>
+          <EmptyState
+            icon="📭"
+            title="Pas encore de missions"
+            description="Les demandes des clients apparaîtront ici."
+            variant="compact"
+          />
         ) : (
           latestMissions.map((m) => (
             <View key={m.id} style={styles.missionCard}>
@@ -587,31 +568,10 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "900",
   },
-  statsRow: {
+  statsGrid: {
     flexDirection: "row",
-    gap: 12,
-    marginBottom: 16,
-  },
-  statCard: {
-    flex: 1,
-    backgroundColor: "white",
-    borderRadius: 20,
-    padding: 18,
-    borderWidth: 1.5,
-    borderColor: "#E7D8CF",
-    alignItems: "center",
-  },
-  statValue: {
-    fontSize: 24,
-    fontWeight: "900",
-    color: "#1C1412",
-    marginBottom: 6,
-  },
-  statLabel: {
-    fontSize: 13,
-    color: "#8F837D",
-    fontWeight: "700",
-    textAlign: "center",
+    gap: Spacing[3],
+    marginBottom: Spacing[3],
   },
   alertCard: {
     backgroundColor: "#FFF2EB",

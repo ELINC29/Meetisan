@@ -1,8 +1,8 @@
-// LOT 9-10 — Timeline d'intervention + confirmations
+// LOT 9-10-11 — Timeline d'intervention + confirmations + Design System M013
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
-  ActivityIndicator, Alert, ScrollView, StyleSheet,
+  Alert, ScrollView, StyleSheet,
   Text, TextInput, TouchableOpacity, View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -14,23 +14,29 @@ import {
   verifyConfirmationCode,
 } from "../../src/lib/interventions";
 import type { Intervention } from "../../src/types/booking";
+import { Colors, Radius, Spacing, Typography } from "../../src/design/tokens";
+import { Button, EmptyState, Timeline } from "../../src/components/ui";
+import type { TimelineEvent as UITimelineEvent } from "../../src/components/ui";
 
-type TimelineEvent = {
-  key: string;
-  label: string;
-  timestamp?: string | null;
-  done: boolean;
-};
+function buildTimeline(intervention: Intervention): UITimelineEvent[] {
+  const makeEvent = (
+    id: string, label: string, timestamp?: string | null, isCurrent?: boolean
+  ): UITimelineEvent => ({
+    id,
+    label,
+    date: timestamp ? formatDate(timestamp) ?? undefined : undefined,
+    status: timestamp ? 'completed' : isCurrent ? 'active' : 'pending',
+    icon: timestamp ? '✓' : undefined,
+  });
 
-function buildTimeline(intervention: Intervention): TimelineEvent[] {
+  const s = intervention.status;
   return [
-    { key: "scheduled",          label: "Rendez-vous confirmé",    timestamp: intervention.scheduled_at,    done: !!intervention.scheduled_at },
-    { key: "on_the_way",         label: "Artisan en déplacement",  timestamp: intervention.artisan_departed_at, done: !!intervention.artisan_departed_at },
-    { key: "arrived",            label: "Artisan arrivé",          timestamp: intervention.artisan_arrived_at,  done: !!intervention.artisan_arrived_at },
-    { key: "in_progress",        label: "Intervention commencée",  timestamp: intervention.work_started_at,  done: !!intervention.work_started_at },
-    { key: "completion_pending", label: "Travaux terminés",        timestamp: intervention.work_ended_at,    done: !!intervention.work_ended_at },
-    { key: "completed",          label: "Confirmation client",     timestamp: intervention.client_confirmed_at, done: !!intervention.client_confirmed_at },
-    { key: "closed",             label: "Clôturé",                 timestamp: intervention.closed_at,        done: !!intervention.closed_at },
+    makeEvent("scheduled",          "Rendez-vous confirmé",   intervention.scheduled_at,       s === "scheduled"),
+    makeEvent("on_the_way",         "Artisan en déplacement", intervention.artisan_departed_at, s === "on_the_way"),
+    makeEvent("arrived",            "Artisan arrivé",         intervention.artisan_arrived_at,  s === "arrived"),
+    makeEvent("in_progress",        "Intervention commencée", intervention.work_started_at,     s === "in_progress"),
+    makeEvent("completion_pending", "Travaux terminés",       intervention.work_ended_at,       s === "completion_pending"),
+    makeEvent("completed",          "Confirmation client",    intervention.client_confirmed_at,  s === "completed"),
   ];
 }
 
@@ -127,7 +133,9 @@ export default function InterventionDetailPage() {
   if (loading) {
     return (
       <SafeAreaView style={s.safe}>
-        <View style={s.center}><ActivityIndicator size="large" color="#E85D1F" /></View>
+        <View style={s.center}>
+          <EmptyState icon="⏳" title="Chargement..." variant="compact" />
+        </View>
       </SafeAreaView>
     );
   }
@@ -136,10 +144,11 @@ export default function InterventionDetailPage() {
     return (
       <SafeAreaView style={s.safe}>
         <View style={s.center}>
-          <Text style={s.emptyText}>Aucune intervention associée.</Text>
-          <TouchableOpacity onPress={() => router.back()}>
-            <Text style={s.link}>← Retour</Text>
-          </TouchableOpacity>
+          <EmptyState
+            icon="📭"
+            title="Aucune intervention associée"
+            action={{ label: "← Retour", onPress: () => router.back() }}
+          />
         </View>
       </SafeAreaView>
     );
@@ -182,61 +191,46 @@ export default function InterventionDetailPage() {
           </View>
         </View>
 
-        {/* Timeline */}
+        {/* Timeline — composant design system M013 */}
         <View style={s.card}>
           <Text style={s.cardTitle}>Suivi de l'intervention</Text>
-          {timeline.map((event, idx) => (
-            <View key={event.key} style={s.timelineItem}>
-              <View style={s.dotColumn}>
-                <View style={[s.dot, event.done && s.dotDone]} />
-                {idx < timeline.length - 1 && <View style={[s.line, event.done && s.lineDone]} />}
-              </View>
-              <View style={s.timelineContent}>
-                <Text style={[s.eventLabel, event.done && s.eventLabelDone]}>{event.label}</Text>
-                {event.timestamp && (
-                  <Text style={s.eventTime}>{formatDate(event.timestamp)}</Text>
-                )}
-              </View>
-            </View>
-          ))}
+          <Timeline events={timeline} />
         </View>
 
         {/* Action principale */}
-        {myAction && !updating && (
-          <TouchableOpacity
-            style={s.primaryAction}
+        {myAction && (
+          <Button
+            label={myAction}
+            variant="primary"
+            size="lg"
+            loading={updating}
             onPress={() => {
               const target = statusMap[myAction];
               if (target) handleAction(target);
             }}
-          >
-            <Text style={s.primaryActionText}>{myAction}</Text>
-          </TouchableOpacity>
+            style={{ marginBottom: Spacing[3] }}
+          />
         )}
 
         {/* Codes de confirmation */}
         {userRole === "artisan" && intervention.status === "arrived" && !intervention.start_confirmed_by_artisan && (
-          <TouchableOpacity style={s.codeBtn} onPress={() => handleRequestCode("start")}>
-            <Text style={s.codeBtnText}>Générer code de début</Text>
-          </TouchableOpacity>
+          <Button variant="secondary" label="Générer code de début" onPress={() => handleRequestCode("start")} loading={updating} style={{ marginBottom: Spacing[3] }} />
         )}
 
         {userRole === "artisan" && intervention.status === "in_progress" && !intervention.end_confirmed_by_artisan && (
-          <TouchableOpacity style={s.codeBtn} onPress={() => handleRequestCode("end")}>
-            <Text style={s.codeBtnText}>Générer code de fin</Text>
-          </TouchableOpacity>
+          <Button variant="secondary" label="Générer code de fin" onPress={() => handleRequestCode("end")} loading={updating} style={{ marginBottom: Spacing[3] }} />
         )}
 
         {userRole === "client" && ["arrived", "in_progress"].includes(intervention.status) && (
-          <TouchableOpacity
-            style={s.codeBtn}
+          <Button
+            variant="secondary"
+            label="Saisir le code de confirmation"
             onPress={() => {
               setPendingCodeType(intervention.status === "arrived" ? "start" : "end");
               setShowCodeInput(true);
             }}
-          >
-            <Text style={s.codeBtnText}>Saisir le code de confirmation</Text>
-          </TouchableOpacity>
+            style={{ marginBottom: Spacing[3] }}
+          />
         )}
 
         {showCodeInput && (
@@ -250,50 +244,34 @@ export default function InterventionDetailPage() {
               keyboardType="number-pad"
               maxLength={6}
             />
-            <TouchableOpacity style={s.primaryAction} onPress={handleVerifyCode} disabled={updating}>
-              <Text style={s.primaryActionText}>{updating ? "Vérification..." : "Valider le code"}</Text>
-            </TouchableOpacity>
+            <Button label={updating ? "Vérification..." : "Valider le code"} onPress={handleVerifyCode} loading={updating} style={{ marginBottom: Spacing[2] }} />
             <TouchableOpacity onPress={() => setShowCodeInput(false)}>
-              <Text style={[s.link, { textAlign: "center", marginTop: 8 }]}>Annuler</Text>
+              <Text style={[s.link, { textAlign: "center", marginTop: Spacing[2] }]}>Annuler</Text>
             </TouchableOpacity>
           </View>
         )}
 
-        {updating && <ActivityIndicator color="#E85D1F" style={{ marginVertical: 16 }} />}
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: "#F6F1EA" },
+  safe: { flex: 1, backgroundColor: Colors.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
-  container: { padding: 18, paddingBottom: 48 },
-  header: { flexDirection: "row", alignItems: "center", marginBottom: 18 },
-  backBtn: { width: 42, height: 42, borderRadius: 14, backgroundColor: "white", borderWidth: 1.5, borderColor: "#E7D8CF", alignItems: "center", justifyContent: "center", marginRight: 12 },
-  backArrow: { fontSize: 18, color: "#1C1412", fontWeight: "800" },
-  headerTitle: { fontSize: 22, fontWeight: "900", color: "#1C1412" },
-  statusCard: { backgroundColor: "#1C0A00", borderRadius: 20, padding: 16, marginBottom: 14 },
-  statusText: { color: "#F5C8B2", fontSize: 16, fontWeight: "900", textTransform: "uppercase", marginBottom: 10 },
-  confirmRow: { marginBottom: 4 },
-  confirmLabel: { color: "#E8D7CF", fontSize: 13, fontWeight: "600" },
-  card: { backgroundColor: "white", borderRadius: 22, borderWidth: 1.5, borderColor: "#E7D8CF", padding: 18, marginBottom: 14 },
-  cardTitle: { fontSize: 16, fontWeight: "900", color: "#1C1412", marginBottom: 16 },
-  timelineItem: { flexDirection: "row", alignItems: "flex-start", marginBottom: 0 },
-  dotColumn: { alignItems: "center", width: 20, marginRight: 12 },
-  dot: { width: 12, height: 12, borderRadius: 6, backgroundColor: "#E7D8CF", marginTop: 2 },
-  dotDone: { backgroundColor: "#E85D1F" },
-  line: { width: 2, flex: 1, minHeight: 28, backgroundColor: "#E7D8CF", marginVertical: 2 },
-  lineDone: { backgroundColor: "#E85D1F" },
-  timelineContent: { flex: 1, paddingBottom: 12 },
-  eventLabel: { fontSize: 13, fontWeight: "700", color: "#8F837D" },
-  eventLabelDone: { color: "#1C1412" },
-  eventTime: { fontSize: 11, color: "#8F837D", marginTop: 2 },
-  primaryAction: { backgroundColor: "#E85D1F", borderRadius: 16, paddingVertical: 16, alignItems: "center", marginBottom: 12 },
-  primaryActionText: { color: "white", fontWeight: "900", fontSize: 15 },
-  codeBtn: { backgroundColor: "white", borderRadius: 16, borderWidth: 1.5, borderColor: "#E85D1F", paddingVertical: 14, alignItems: "center", marginBottom: 12 },
-  codeBtnText: { color: "#E85D1F", fontWeight: "800", fontSize: 14 },
-  codeInput: { backgroundColor: "#F6F1EA", borderRadius: 14, borderWidth: 1.5, borderColor: "#E7D8CF", paddingVertical: 14, paddingHorizontal: 20, fontSize: 24, fontWeight: "900", textAlign: "center", letterSpacing: 8, marginBottom: 12, color: "#1C1412" },
-  emptyText: { color: "#8F837D", fontSize: 14, fontWeight: "600" },
-  link: { color: "#E85D1F", fontWeight: "700" },
+  container: { padding: Spacing[4], paddingBottom: Spacing[12] },
+  header: { flexDirection: "row", alignItems: "center", marginBottom: Spacing[4] },
+  backBtn: { width: 42, height: 42, borderRadius: Radius.md, backgroundColor: Colors.surface, borderWidth: 1.5, borderColor: Colors.border, alignItems: "center", justifyContent: "center", marginRight: Spacing[3] },
+  backArrow: { fontSize: 18, color: Colors.textPrimary, fontWeight: Typography.weight.extrabold },
+  headerTitle: { fontSize: Typography.size['2xl'], fontWeight: Typography.weight.black, color: Colors.textPrimary },
+  statusCard: { backgroundColor: Colors.artisan, borderRadius: Radius.xl, padding: Spacing[4], marginBottom: Spacing[3] },
+  statusText: { color: '#F5C8B2', fontSize: Typography.size.xl, fontWeight: Typography.weight.black, textTransform: "uppercase", marginBottom: Spacing[2] },
+  confirmRow: { marginBottom: Spacing[1] },
+  confirmLabel: { color: '#E8D7CF', fontSize: Typography.size.base, fontWeight: Typography.weight.semibold },
+  card: { backgroundColor: Colors.surface, borderRadius: Radius['2xl'], borderWidth: 1.5, borderColor: Colors.border, padding: Spacing[4], marginBottom: Spacing[3] },
+  cardTitle: { fontSize: Typography.size.xl, fontWeight: Typography.weight.black, color: Colors.textPrimary, marginBottom: Spacing[4] },
+  codeBtn: { backgroundColor: Colors.surface, borderRadius: Radius.lg, borderWidth: 1.5, borderColor: Colors.primary, paddingVertical: Spacing[3], alignItems: "center", marginBottom: Spacing[3] },
+  codeBtnText: { color: Colors.primary, fontWeight: Typography.weight.extrabold, fontSize: Typography.size.md },
+  codeInput: { backgroundColor: Colors.background, borderRadius: Radius.md, borderWidth: 1.5, borderColor: Colors.border, paddingVertical: Spacing[3], paddingHorizontal: Spacing[5], fontSize: 24, fontWeight: Typography.weight.black, textAlign: "center", letterSpacing: 8, marginBottom: Spacing[3], color: Colors.textPrimary },
+  link: { color: Colors.primary, fontWeight: Typography.weight.bold },
 });
