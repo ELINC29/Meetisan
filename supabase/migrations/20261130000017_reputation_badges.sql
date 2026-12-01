@@ -443,12 +443,14 @@ DECLARE
   v_criteria   JSONB;
   v_badges     JSONB;
 BEGIN
-  SELECT a.id, a.* INTO v_artisan_id, v_artisan
+  SELECT * INTO v_artisan
   FROM public.artisans a WHERE a.user_id = auth.uid();
 
-  IF v_artisan_id IS NULL THEN
+  IF NOT FOUND THEN
     RETURN jsonb_build_object('success', false, 'reason', 'not_an_artisan');
   END IF;
+
+  v_artisan_id := v_artisan.id;
 
   -- Tous les avis publiés avec critères + réponse
   SELECT COALESCE(jsonb_agg(
