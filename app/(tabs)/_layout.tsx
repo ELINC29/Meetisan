@@ -115,13 +115,19 @@ export default function TabsLayout() {
           backgroundColor: "#FFFFFF",
           borderTopColor: "#EBD9CF",
           borderTopWidth: 1,
-          paddingBottom: 6,
-          paddingTop: 6,
-          height: 65,
+          paddingBottom: 8,
+          paddingTop: 8,
+          height: 68,
+          shadowColor: "#1C1412",
+          shadowOffset: { width: 0, height: -2 },
+          shadowOpacity: 0.06,
+          shadowRadius: 8,
+          elevation: 8,
         },
         tabBarLabelStyle: {
           fontSize: 11,
           fontWeight: "700",
+          letterSpacing: 0.2,
         },
       }}
     >

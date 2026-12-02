@@ -179,3 +179,223 @@ export async function getActivePushTokens(): Promise<PushToken[]> {
   if (error) throw error;
   return (data ?? []) as PushToken[];
 }
+
+// ─── LOT 18 — Notifications intelligentes (M011) ────────────────────────────
+
+type NotifType =
+  | 'warranty_expiry'
+  | 'maintenance_reminder'
+  | 'loyalty_points_earned'
+  | 'loyalty_tier_change'
+  | 'referral_validated';
+
+interface CreateNotifOptions {
+  type: NotifType;
+  title: string;
+  body: string;
+  reference_id?: string;
+  reference_table?: string;
+  metadata?: Record<string, unknown>;
+}
+
+async function createInAppNotification(opts: CreateNotifOptions): Promise<void> {
+  const { error } = await supabase.from('notifications').insert({
+    type: opts.type,
+    title: opts.title,
+    body: opts.body,
+    reference_id: opts.reference_id ?? null,
+    reference_table: opts.reference_table ?? null,
+    metadata: opts.metadata ?? null,
+    is_read: false,
+  });
+  if (error) throw error;
+}
+
+export async function notifyWarrantyExpiringSoon(
+  warrantyId: string,
+  warrantyTitle: string,
+  daysLeft: number
+): Promise<void> {
+  await createInAppNotification({
+    type: 'warranty_expiry',
+    title: 'Garantie bientôt expirée',
+    body: `La garantie « ${warrantyTitle} » expire dans ${daysLeft} jour${daysLeft > 1 ? 's' : ''}.`,
+    reference_id: warrantyId,
+    reference_table: 'warranties',
+    metadata: { days_left: daysLeft },
+  });
+}
+
+export async function notifyMaintenanceReminderDue(
+  reminderId: string,
+  reminderTitle: string,
+  daysLeft: number
+): Promise<void> {
+  const body = daysLeft <= 0
+    ? `L'entretien « ${reminderTitle} » est en retard.`
+    : `L'entretien « ${reminderTitle} » est prévu dans ${daysLeft} jour${daysLeft > 1 ? 's' : ''}.`;
+  await createInAppNotification({
+    type: 'maintenance_reminder',
+    title: 'Rappel d\'entretien',
+    body,
+    reference_id: reminderId,
+    reference_table: 'maintenance_reminders',
+    metadata: { days_left: daysLeft },
+  });
+}
+
+export async function notifyLoyaltyPointsEarned(
+  transactionId: string,
+  points: number,
+  ruleLabel: string
+): Promise<void> {
+  await createInAppNotification({
+    type: 'loyalty_points_earned',
+    title: 'Points MEETISAN gagnés',
+    body: `+${points} pts — ${ruleLabel}`,
+    reference_id: transactionId,
+    reference_table: 'loyalty_transactions',
+    metadata: { points },
+  });
+}
+
+export async function notifyLoyaltyTierChange(
+  newTier: string,
+  newTierLabel: string
+): Promise<void> {
+  await createInAppNotification({
+    type: 'loyalty_tier_change',
+    title: 'Nouveau niveau atteint !',
+    body: `Félicitations, vous êtes maintenant au niveau ${newTierLabel}.`,
+    metadata: { tier: newTier },
+  });
+}
+
+export async function notifyReferralValidated(
+  referralId: string,
+  earnedPoints: number
+): Promise<void> {
+  await createInAppNotification({
+    type: 'referral_validated',
+    title: 'Parrainage validé',
+    body: `Votre parrainage a été validé. Vous gagnez ${earnedPoints} pts.`,
+    reference_id: referralId,
+    reference_table: 'referrals',
+    metadata: { points: earnedPoints },
+  });
+}
+
+// ── LOT 22 — Notifications commerciales M012 ─────────────────────────────────
+
+export async function notifySubscriptionActivated(
+  subscriptionId: string,
+  planName: string
+): Promise<void> {
+  await createInAppNotification({
+    type: 'subscription_activated' as NotifType,
+    title: 'Abonnement activé',
+    body: `Votre abonnement ${planName} est maintenant actif.`,
+    reference_id: subscriptionId,
+    reference_table: 'subscriptions',
+    metadata: { plan_name: planName },
+  });
+}
+
+export async function notifySubscriptionExpiringSoon(
+  subscriptionId: string,
+  planName: string,
+  daysLeft: number
+): Promise<void> {
+  await createInAppNotification({
+    type: 'subscription_expiring_soon' as NotifType,
+    title: 'Abonnement bientôt expiré',
+    body: `Votre abonnement ${planName} expire dans ${daysLeft} jour${daysLeft > 1 ? 's' : ''}.`,
+    reference_id: subscriptionId,
+    reference_table: 'subscriptions',
+    metadata: { plan_name: planName, days_left: daysLeft },
+  });
+}
+
+export async function notifySubscriptionExpired(
+  subscriptionId: string,
+  planName: string
+): Promise<void> {
+  await createInAppNotification({
+    type: 'subscription_expired' as NotifType,
+    title: 'Abonnement expiré',
+    body: `Votre abonnement ${planName} a expiré. Renouvelez pour continuer.`,
+    reference_id: subscriptionId,
+    reference_table: 'subscriptions',
+    metadata: { plan_name: planName },
+  });
+}
+
+export async function notifyPaymentConfirmed(
+  paymentId: string,
+  amountXof: number
+): Promise<void> {
+  await createInAppNotification({
+    type: 'payment_confirmed' as NotifType,
+    title: 'Paiement confirmé',
+    body: `Votre paiement de ${amountXof.toLocaleString('fr-FR')} FCFA a été confirmé.`,
+    reference_id: paymentId,
+    reference_table: 'payments',
+    metadata: { amount_xof: amountXof },
+  });
+}
+
+export async function notifyPaymentFailed(
+  paymentId: string,
+  reason?: string
+): Promise<void> {
+  await createInAppNotification({
+    type: 'payment_failed' as NotifType,
+    title: 'Paiement échoué',
+    body: reason
+      ? `Votre paiement a échoué : ${reason}.`
+      : 'Votre paiement a échoué. Veuillez réessayer.',
+    reference_id: paymentId,
+    reference_table: 'payments',
+    metadata: { reason: reason ?? null },
+  });
+}
+
+export async function notifyBoostActivated(
+  boostId: string,
+  offerName: string
+): Promise<void> {
+  await createInAppNotification({
+    type: 'boost_activated' as NotifType,
+    title: 'Boost activé',
+    body: `Votre ${offerName} est maintenant actif. Profitez de votre visibilité prioritaire !`,
+    reference_id: boostId,
+    reference_table: 'artisan_boosts',
+    metadata: { offer_name: offerName },
+  });
+}
+
+export async function notifyBoostExpired(
+  boostId: string,
+  offerName: string
+): Promise<void> {
+  await createInAppNotification({
+    type: 'boost_expired' as NotifType,
+    title: 'Boost expiré',
+    body: `Votre ${offerName} a expiré. Renouvelez pour maintenir votre visibilité.`,
+    reference_id: boostId,
+    reference_table: 'artisan_boosts',
+    metadata: { offer_name: offerName },
+  });
+}
+
+export async function notifyCouponAvailable(
+  couponCode: string,
+  discountText: string
+): Promise<void> {
+  await createInAppNotification({
+    type: 'coupon_available' as NotifType,
+    title: 'Coupon disponible',
+    body: `Utilisez le code ${couponCode} pour obtenir ${discountText}.`,
+    metadata: { coupon_code: couponCode, discount_text: discountText },
+  });
+}

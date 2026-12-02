@@ -23,6 +23,7 @@ const NAV_ITEMS: NavItem[] = [
   { path: "/geography", label: "Géographie", icon: "📍", permission: "categories.manage" },
   { path: "/bookings", label: "Réservations", icon: "📋", permission: "bookings.read" as Permission },
   { path: "/communications", label: "Communications", icon: "💬", permission: "reports.manage" },
+  { path: "/quality", label: "Centre Qualité", icon: "⭐", permission: "reports.manage" },
   { path: "/notifications", label: "Notifications", icon: "🔔" },
   { path: "/audit", label: "Journal d'audit", icon: "📋", permission: "audit.read" },
   { path: "/statistics", label: "Statistiques", icon: "📈", permission: "analytics.read" },
