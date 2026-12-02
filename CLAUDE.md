@@ -63,7 +63,7 @@ Stack : React Native 0.81.5 · Expo SDK 54 · Expo Router 6 · TypeScript strict
 Exécuter les tests : `npm test`  
 Exécuter en mode CI : `npm run test:ci`
 
-**Baseline : 292 tests minimum · TypeScript : 0 erreur (mobile + admin)**
+**Baseline : 619 tests minimum · TypeScript : 0 erreur (mobile + admin)**
 
 Les tests couvrent :
 - Validation de configuration (`__tests__/config.test.ts`)
@@ -74,6 +74,11 @@ Les tests couvrent :
 - Sécurité intégration : accès inter-client, immutabilité, anti-auto-validation codes (`__tests__/mission008-integration.test.ts`)
 - Communication & notifications : types, préférences, logique push (`__tests__/mission009.test.ts`)
 - Avis, réputation Bayésienne, badges, qualité, confiance (`__tests__/mission010.test.ts`)
+- Fidélisation, récompenses, maintenance (`__tests__/mission011.test.ts`)
+- Monétisation, abonnements, coupons (`__tests__/mission012.test.ts`)
+- Design System, composants UI, accessibilité (`__tests__/mission013.test.ts`)
+- Audit production, sécurité, non-régression (`__tests__/mission014.test.ts`)
+- Storage RLS statique, intégrité relationnelle, messagerie (`__tests__/mission015.test.ts`)
 
 ---
 
@@ -90,10 +95,28 @@ Les tests couvrent :
 | 007 — Recherche & Géolocalisation | `master` | Terminée |
 | 008 — Réservations, devis, interventions | `master` | Terminée |
 | 009 — Communication & Notifications | `master` | Terminée |
-| 010 — Avis, réputation, qualité et confiance | `feat/mission-010-trust-reputation` | En cours |
+| 010 — Avis, réputation, qualité et confiance | `master` | Terminée |
+| 011 — Fidélisation, rétention, maintenance, récompenses | `master` | Terminée |
+| 012 — Abonnements, monétisation, publicité, infrastructure financière | `master` | Terminée |
+| 013 — Design System, identité visuelle et UX premium | `master` | Terminée |
+| 014 — Audit qualité, sécurité et préparation production | `feat/mission-015-storage-integrity` | PR #14 ouverte |
+| 015 — Correctif Storage, intégrité relationnelle, messagerie | `feat/mission-015-storage-integrity` | PR #15 ouverte |
+| 015-B — Final Release (Git, Legal, EAS, Admin, Commercial, Validation) | `feat/mission-015-storage-integrity` | En cours |
 
 ---
 
 ## Actions manuelles requises
 
 Voir `docs/security.md` section "Actions manuelles" pour la configuration du bucket Supabase.
+
+### Actions migration 022 (terminées)
+- ✅ Bucket `artisan-avatars` créé (Public, 5MB, image/*)
+- ✅ Bucket `meetisan-docs` vérifié privé
+- ✅ Bucket `message-media` vérifié privé
+- ✅ Migration 022 appliquée (02/12/2026)
+
+### Actions en attente (015-B)
+- ⚠️ Créer compte SuperAdmin (voir `docs/setup/admin-deployment.md`)
+- ⚠️ Configurer EAS (voir `docs/setup/eas-setup.md`) — `eas init` requis
+- ⚠️ Valider documents juridiques (voir `docs/legal/`) — conseil juridique requis
+- ⚠️ Choisir et activer prestataire de paiement — autorisation MEEKY'S TECH requise
