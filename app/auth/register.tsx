@@ -12,6 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { supabase } from "../../src/lib/supabase";
 import {
   analyzePassword,
@@ -19,6 +20,9 @@ import {
   isIvorianPhone,
   normalizeIvorianPhone,
 } from "../../src/lib/validation";
+import { LiquidColors, LiquidShadows, Radius, Spacing, Typography } from "../../src/design/tokens";
+import { FontFamilies, useLiquidFonts } from "../../src/design/fonts";
+import { LiquidButton, LiquidInput } from "../../src/design/components";
 
 const villes = [
   "Abidjan",
@@ -77,10 +81,24 @@ const categories = [
   "🥘 Traiteur",
 ];
 
+const pwColors: Record<string, string> = {
+  weak: LiquidColors.error,
+  medium: "#e8c97a",
+  strong: LiquidColors.success,
+  very_strong: LiquidColors.success,
+};
+const pwLabels: Record<string, string> = {
+  weak: "Faible",
+  medium: "Moyen",
+  strong: "Fort",
+  very_strong: "Très fort",
+};
+
 export default function Register() {
   const router = useRouter();
   const { type } = useLocalSearchParams();
   const isArtisan = type === "artisan";
+  useLiquidFonts();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -95,64 +113,44 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
 
-  // Validation temps réel
   const emailError = email.length > 0 && !isValidEmail(email) ? "Email invalide" : null;
   const phoneError = phone.length > 3 && !isIvorianPhone(phone) ? "Format ivoirien requis (ex: 07 12 34 56 78)" : null;
   const confirmError = confirm.length > 0 && confirm !== password ? "Les mots de passe ne correspondent pas" : null;
   const pwAnalysis = analyzePassword(password);
-  const pwColors = { weak: "#DC2626", medium: "#F59E0B", strong: "#16A34A", very_strong: "#059669" };
-  const pwLabels = { weak: "Faible", medium: "Moyen", strong: "Fort", very_strong: "Très fort" };
 
   const btnScale = useRef(new Animated.Value(1)).current;
-
-  const pressBtnIn = () =>
-    Animated.spring(btnScale, {
-      toValue: 0.96,
-      useNativeDriver: true,
-    }).start();
-
-  const pressBtnOut = () =>
-    Animated.spring(btnScale, {
-      toValue: 1,
-      useNativeDriver: true,
-    }).start();
+  const pressBtnIn = () => Animated.spring(btnScale, { toValue: 0.96, useNativeDriver: true }).start();
+  const pressBtnOut = () => Animated.spring(btnScale, { toValue: 1, useNativeDriver: true }).start();
 
   const handleRegister = async () => {
     if (!name.trim() || !email.trim() || !phone.trim() || !password) {
       Alert.alert("Erreur", "Remplis tous les champs !");
       return;
     }
-
     if (!isValidEmail(email)) {
       Alert.alert("Erreur", "Adresse email invalide !");
       return;
     }
-
     if (!isIvorianPhone(phone)) {
       Alert.alert("Erreur", "Numéro ivoirien invalide (ex: 07 12 34 56 78) !");
       return;
     }
-
     if (password !== confirm) {
       Alert.alert("Erreur", "Les mots de passe ne correspondent pas !");
       return;
     }
-
     if (password.length < 6) {
       Alert.alert("Erreur", "Le mot de passe doit comporter au moins 6 caractères !");
       return;
     }
-
     if (isArtisan && !category) {
       Alert.alert("Erreur", "Choisis ton métier !");
       return;
     }
-
     if (!quartier) {
       Alert.alert("Erreur", "Choisis ton quartier !");
       return;
     }
-
     if (!acceptedTerms) {
       Alert.alert("Erreur", "Tu dois accepter les conditions d'utilisation !");
       return;
@@ -176,8 +174,7 @@ export default function Register() {
             phone: cleanedPhone,
             city: ville,
             quartier,
-            address_precision:
-              cleanedPrecision.length > 0 ? cleanedPrecision : "",
+            address_precision: cleanedPrecision.length > 0 ? cleanedPrecision : "",
             category_label: isArtisan ? category : "",
           },
         },
@@ -199,8 +196,6 @@ export default function Register() {
           throw new Error("Métier non trouvé en base !");
         }
 
-        // Le trigger handle_new_user crée la ligne artisans immédiatement après auth.signUp
-        // — sleep(1200) supprimé (race condition corrigée côté DB)
         const { error: artisanUpdateError } = await supabase
           .from("artisans")
           .update({
@@ -208,18 +203,14 @@ export default function Register() {
             phone: cleanedPhone,
             city: ville,
             quartier,
-            address_precision:
-              cleanedPrecision.length > 0 ? cleanedPrecision : "",
+            address_precision: cleanedPrecision.length > 0 ? cleanedPrecision : "",
             subcategory_id: subcategory.id,
             category_id: subcategory.category_id,
           })
           .eq("user_id", data.user.id);
 
         if (artisanUpdateError) {
-          throw new Error(
-            "Impossible de finaliser le métier artisan : " +
-              artisanUpdateError.message
-          );
+          throw new Error("Impossible de finaliser le métier artisan : " + artisanUpdateError.message);
         }
 
         if (data.session) {
@@ -234,365 +225,289 @@ export default function Register() {
           router.replace(`/auth/email-verify?email=${encodeURIComponent(cleanedEmail)}&type=client`);
         }
       }
-    } catch (err: any) {
-      Alert.alert("Erreur", err?.message || "Une erreur est survenue.");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Une erreur est survenue.";
+      Alert.alert("Erreur", message);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-    >
-      <ScrollView
-        style={styles.container}
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-      >
-        <View style={styles.bgCircle1} />
-        <View style={styles.bgCircle2} />
+    <SafeAreaView style={styles.safe} edges={["top"]}>
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Background decorative orbs */}
+          <View style={styles.orb1} />
+          <View style={styles.orb2} />
 
-        <View style={styles.header}>
-          <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-            <Text style={styles.backArrow}>←</Text>
-          </TouchableOpacity>
-
-          <View
-            style={[
-              styles.typeBadge,
-              isArtisan ? styles.typeBadgeArtisan : styles.typeBadgeClient,
-            ]}
-          >
-            <Text
-              style={[
-                styles.typeBadgeText,
-                isArtisan
-                  ? styles.typeBadgeTextArtisan
-                  : styles.typeBadgeTextClient,
-              ]}
-            >
-              {isArtisan ? "🔧 Espace Artisan" : "🔍 Espace Client"}
-            </Text>
-          </View>
-        </View>
-
-        <View style={styles.logoRow}>
-          <View style={styles.logoBox}>
-            <Text style={styles.logoEmoji}>👷</Text>
-          </View>
-          <Text style={styles.logoText}>
-            MEE<Text style={styles.orange}>TISAN</Text>
-          </Text>
-        </View>
-
-        <View style={styles.titleBlock}>
-          <Text style={styles.title}>
-            {isArtisan ? "Rejoins MEETISAN 🔧" : "Crée ton compte 🎉"}
-          </Text>
-          <Text style={styles.sub}>
-            {isArtisan
-              ? "Commence à recevoir des missions dès aujourd'hui"
-              : "Trouve ton artisan en quelques secondes"}
-          </Text>
-          <View
-            style={[
-              styles.titleAccentLine,
-              { backgroundColor: isArtisan ? "#1C0A00" : "#E8500A" },
-            ]}
-          />
-        </View>
-
-        <View style={styles.form}>
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Nom complet</Text>
-            <View style={styles.inputBox}>
-              <Text style={styles.inputIcon}>👤</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Kouassi Bamba"
-                placeholderTextColor="#C4B5AF"
-                value={name}
-                onChangeText={setName}
-              />
-            </View>
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Adresse email</Text>
-            <View style={[styles.inputBox, emailError ? { borderColor: "#DC2626" } : email.length > 3 && !emailError ? { borderColor: "#16A34A" } : {}]}>
-              <Text style={styles.inputIcon}>✉️</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="exemple@gmail.com"
-                placeholderTextColor="#C4B5AF"
-                value={email}
-                onChangeText={setEmail}
-                keyboardType="email-address"
-                autoCapitalize="none"
-              />
-            </View>
-            {emailError && <Text style={styles.fieldError}>{emailError}</Text>}
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Numéro de téléphone</Text>
-            <View style={[styles.inputBox, phoneError ? { borderColor: "#DC2626" } : phone.length > 3 && !phoneError ? { borderColor: "#16A34A" } : {}]}>
-              <Text style={styles.inputIcon}>📱</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="07 XX XX XX XX"
-                placeholderTextColor="#C4B5AF"
-                value={phone}
-                onChangeText={setPhone}
-                keyboardType="phone-pad"
-                maxLength={16}
-              />
-            </View>
-            {phoneError && <Text style={styles.fieldError}>{phoneError}</Text>}
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Ville</Text>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              style={styles.catScroll}
-            >
-              {villes.map((v, i) => (
-                <TouchableOpacity
-                  key={i}
-                  style={[styles.catChip, ville === v && styles.catChipActive]}
-                  onPress={() => {
-                    setVille(v);
-                    setQuartier("");
-                    setPrecision("");
-                  }}
-                >
-                  <Text
-                    style={[
-                      styles.catChipText,
-                      ville === v && styles.catChipTextActive,
-                    ]}
-                  >
-                    📍 {v}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-          </View>
-
-          {ville && (
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Quartier</Text>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                style={styles.catScroll}
-              >
-                {(quartiers[ville] || []).map((q, i) => (
-                  <TouchableOpacity
-                    key={i}
-                    style={[
-                      styles.catChip,
-                      quartier === q && styles.catChipActive,
-                    ]}
-                    onPress={() => {
-                      setQuartier(q);
-                      setPrecision("");
-                    }}
-                  >
-                    <Text
-                      style={[
-                        styles.catChipText,
-                        quartier === q && styles.catChipTextActive,
-                      ]}
-                    >
-                      {q}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            </View>
-          )}
-
-          {quartier !== "" && (
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Précision du lieu</Text>
-              <View style={styles.inputBox}>
-                <Text style={styles.inputIcon}>📌</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="Ex: Maroc Antenne, près du carrefour..."
-                  placeholderTextColor="#C4B5AF"
-                  value={precision}
-                  onChangeText={setPrecision}
-                />
-              </View>
-              <Text style={styles.hint}>
-                💡 {isArtisan
-                  ? "Aide les clients à te localiser"
-                  : "Aide l'artisan à te trouver"}
+          {/* Header */}
+          <View style={styles.header}>
+            <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+              <Text style={styles.backArrow}>←</Text>
+            </TouchableOpacity>
+            <View style={[styles.typeBadge, isArtisan ? styles.typeBadgeArtisan : styles.typeBadgeClient]}>
+              <Text style={styles.typeBadgeText}>
+                {isArtisan ? "Espace Artisan" : "Espace Client"}
               </Text>
             </View>
-          )}
+          </View>
 
-          {isArtisan && (
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Ton métier</Text>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                style={styles.catScroll}
-              >
-                {categories.map((cat, i) => (
+          {/* Logo */}
+          <View style={styles.logoRow}>
+            <View style={styles.logoBox}>
+              <Text style={styles.logoLetter}>M</Text>
+            </View>
+            <View>
+              <Text style={styles.logoText}>MEETISAN</Text>
+              <Text style={styles.logoTagline}>Artisans de confiance</Text>
+            </View>
+          </View>
+
+          {/* Title */}
+          <View style={styles.titleBlock}>
+            <Text style={styles.overline}>
+              {isArtisan ? "INSCRIPTION ARTISAN" : "INSCRIPTION CLIENT"}
+            </Text>
+            <Text style={styles.title}>
+              {isArtisan ? "Rejoins-nous" : "Crée ton compte"}
+            </Text>
+            <Text style={styles.subtitle}>
+              {isArtisan
+                ? "Commence à recevoir des missions dès aujourd'hui"
+                : "Trouve ton artisan en quelques secondes"}
+            </Text>
+          </View>
+
+          {/* Form */}
+          <View style={styles.form}>
+            <LiquidInput
+              label="Nom complet"
+              value={name}
+              onChangeText={setName}
+              icon="👤"
+              placeholder="Kouassi Bamba"
+              dark
+            />
+
+            <LiquidInput
+              label="Adresse email"
+              value={email}
+              onChangeText={setEmail}
+              icon="✉️"
+              placeholder="exemple@gmail.com"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              error={emailError ?? undefined}
+              dark
+            />
+
+            <LiquidInput
+              label="Numéro de téléphone"
+              value={phone}
+              onChangeText={setPhone}
+              icon="📱"
+              placeholder="07 XX XX XX XX"
+              keyboardType="phone-pad"
+              maxLength={16}
+              error={phoneError ?? undefined}
+              dark
+            />
+
+            {/* Ville selector */}
+            <View style={styles.selectorGroup}>
+              <Text style={styles.selectorLabel}>Ville</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll}>
+                {villes.map((v) => (
                   <TouchableOpacity
-                    key={i}
-                    style={[
-                      styles.catChip,
-                      category === cat && styles.catChipActive,
-                    ]}
-                    onPress={() => setCategory(cat)}
+                    key={v}
+                    style={[styles.chip, ville === v && styles.chipActive]}
+                    onPress={() => { setVille(v); setQuartier(""); setPrecision(""); }}
                   >
-                    <Text
-                      style={[
-                        styles.catChipText,
-                        category === cat && styles.catChipTextActive,
-                      ]}
-                    >
-                      {cat}
+                    <Text style={[styles.chipText, ville === v && styles.chipTextActive]}>
+                      📍 {v}
                     </Text>
                   </TouchableOpacity>
                 ))}
               </ScrollView>
             </View>
-          )}
 
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Mot de passe</Text>
-            <View style={styles.inputBox}>
-              <Text style={styles.inputIcon}>🔒</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Minimum 6 caractères"
-                placeholderTextColor="#C4B5AF"
+            {/* Quartier selector */}
+            {ville ? (
+              <View style={styles.selectorGroup}>
+                <Text style={styles.selectorLabel}>Quartier</Text>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll}>
+                  {(quartiers[ville] || []).map((q) => (
+                    <TouchableOpacity
+                      key={q}
+                      style={[styles.chip, quartier === q && styles.chipActive]}
+                      onPress={() => { setQuartier(q); setPrecision(""); }}
+                    >
+                      <Text style={[styles.chipText, quartier === q && styles.chipTextActive]}>{q}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              </View>
+            ) : null}
+
+            {/* Précision */}
+            {quartier !== "" ? (
+              <LiquidInput
+                label="Précision du lieu"
+                value={precision}
+                onChangeText={setPrecision}
+                icon="📌"
+                placeholder="Ex: Maroc Antenne, près du carrefour..."
+                dark
+              />
+            ) : null}
+
+            {/* Métier artisan */}
+            {isArtisan ? (
+              <View style={styles.selectorGroup}>
+                <Text style={styles.selectorLabel}>Ton métier</Text>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll}>
+                  {categories.map((cat) => (
+                    <TouchableOpacity
+                      key={cat}
+                      style={[styles.chip, category === cat && styles.chipActive]}
+                      onPress={() => setCategory(cat)}
+                    >
+                      <Text style={[styles.chipText, category === cat && styles.chipTextActive]}>{cat}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              </View>
+            ) : null}
+
+            {/* Password */}
+            <View>
+              <LiquidInput
+                label="Mot de passe"
                 value={password}
                 onChangeText={setPassword}
+                icon="🔒"
+                rightIcon={showPassword ? "🙈" : "👁️"}
+                onRightIconPress={() => setShowPassword((p) => !p)}
+                placeholder="Minimum 6 caractères"
                 secureTextEntry={!showPassword}
+                dark
               />
-              <TouchableOpacity onPress={() => setShowPassword((p) => !p)}>
-                <Text style={styles.eyeIcon}>{showPassword ? "🙈" : "👁️"}</Text>
-              </TouchableOpacity>
+              {password.length > 0 ? (
+                <View style={styles.pwRow}>
+                  {[0, 1, 2, 3].map((i) => (
+                    <View
+                      key={i}
+                      style={[
+                        styles.pwBar,
+                        { backgroundColor: i < pwAnalysis.score ? pwColors[pwAnalysis.strength] : LiquidColors.separator },
+                      ]}
+                    />
+                  ))}
+                  <Text style={[styles.pwLabel, { color: pwColors[pwAnalysis.strength] }]}>
+                    {pwLabels[pwAnalysis.strength]}
+                  </Text>
+                </View>
+              ) : null}
             </View>
-            {password.length > 0 && (
-              <View style={styles.pwStrengthRow}>
-                {[0, 1, 2, 3].map((i) => (
-                  <View key={i} style={[styles.pwBar, { backgroundColor: i < pwAnalysis.score ? pwColors[pwAnalysis.strength] : "#EBD9CF" }]} />
-                ))}
-                <Text style={[styles.pwLabel, { color: pwColors[pwAnalysis.strength] }]}>{pwLabels[pwAnalysis.strength]}</Text>
+
+            {/* Confirm password */}
+            <View style={styles.confirmWrapper}>
+              <Text style={styles.selectorLabel}>Confirmer le mot de passe</Text>
+              <View style={[styles.confirmRow, confirm.length > 0 && { borderColor: confirm === password ? LiquidColors.success : LiquidColors.error }]}>
+                <Text style={styles.confirmIcon}>🔐</Text>
+                <TextInput
+                  style={styles.confirmInput}
+                  placeholder="Répète ton mot de passe"
+                  placeholderTextColor="rgba(245,240,232,0.3)"
+                  value={confirm}
+                  onChangeText={setConfirm}
+                  secureTextEntry={!showPassword}
+                />
+                {confirm.length > 0 ? (
+                  <Text style={{ fontSize: 16 }}>{confirm === password ? "✅" : "❌"}</Text>
+                ) : null}
               </View>
-            )}
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Confirmer le mot de passe</Text>
-            <View
-              style={[
-                styles.inputBox,
-                confirm.length > 0 && {
-                  borderColor: confirm === password ? "#16A34A" : "#DC2626",
-                },
-              ]}
-            >
-              <Text style={styles.inputIcon}>🔐</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Répète ton mot de passe"
-                placeholderTextColor="#C4B5AF"
-                value={confirm}
-                onChangeText={setConfirm}
-                secureTextEntry={!showPassword}
-              />
-              {confirm.length > 0 && (
-                <Text style={{ fontSize: 16 }}>
-                  {confirm === password ? "✅" : "❌"}
-                </Text>
-              )}
+              {confirmError ? <Text style={styles.fieldError}>{confirmError}</Text> : null}
             </View>
           </View>
-        </View>
 
-        <Animated.View style={{ transform: [{ scale: btnScale }] }}>
-          <TouchableOpacity
-            style={[
-              styles.btnPrimary,
-              loading && styles.btnLoading,
-              isArtisan && styles.btnArtisan,
-            ]}
-            onPress={handleRegister}
-            onPressIn={pressBtnIn}
-            onPressOut={pressBtnOut}
-            activeOpacity={1}
-            disabled={loading}
-          >
-            <Text style={styles.btnText}>
-              {loading ? "Création du compte..." : "Créer mon compte 🚀"}
+          {/* Terms */}
+          <TouchableOpacity style={styles.termsRow} onPress={() => setAcceptedTerms((v) => !v)} activeOpacity={0.7}>
+            <View style={[styles.checkbox, acceptedTerms && styles.checkboxActive]}>
+              {acceptedTerms ? <Text style={styles.checkmark}>✓</Text> : null}
+            </View>
+            <Text style={styles.termsText}>
+              J'accepte les{" "}
+              <Text style={styles.link}>Conditions d'utilisation</Text>
             </Text>
           </TouchableOpacity>
-        </Animated.View>
 
-        <View style={styles.switchType}>
-          <Text style={styles.switchText}>Déjà un compte ? </Text>
-          <TouchableOpacity
-            onPress={() =>
-              router.replace(`/auth/login?type=${isArtisan ? "artisan" : "client"}`)
-            }
-          >
-            <Text style={styles.switchLink}>Se connecter →</Text>
-          </TouchableOpacity>
-        </View>
+          {/* CTA */}
+          <Animated.View style={{ transform: [{ scale: btnScale }] }}>
+            <TouchableOpacity
+              style={[styles.ctaBtn, loading && styles.ctaBtnLoading]}
+              onPress={handleRegister}
+              onPressIn={pressBtnIn}
+              onPressOut={pressBtnOut}
+              activeOpacity={1}
+              disabled={loading}
+            >
+              <Text style={styles.ctaBtnText}>
+                {loading ? "Création du compte..." : "Créer mon compte →"}
+              </Text>
+            </TouchableOpacity>
+          </Animated.View>
 
-        <TouchableOpacity style={styles.termsRow} onPress={() => setAcceptedTerms((v) => !v)} activeOpacity={0.7}>
-          <View style={[styles.checkbox, acceptedTerms && styles.checkboxActive]}>
-            {acceptedTerms && <Text style={styles.checkmark}>✓</Text>}
+          <View style={styles.switchType}>
+            <Text style={styles.switchText}>Déjà un compte ? </Text>
+            <TouchableOpacity
+              onPress={() => router.replace(`/auth/login?type=${isArtisan ? "artisan" : "client"}`)}
+            >
+              <Text style={styles.switchLink}>Se connecter →</Text>
+            </TouchableOpacity>
           </View>
-          <Text style={styles.termsText}>
-            J'accepte les{" "}
-            <Text style={styles.link}>Conditions d'utilisation</Text>
-          </Text>
-        </TouchableOpacity>
 
-        <View style={{ height: 40 }} />
-      </ScrollView>
-    </KeyboardAvoidingView>
+          <View style={{ height: Spacing[10] }} />
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#FFF8F0" },
-  content: { paddingHorizontal: 24, paddingBottom: 50 },
-  bgCircle1: {
+  safe: { flex: 1, backgroundColor: LiquidColors.forest },
+  flex: { flex: 1 },
+  scroll: { flex: 1 },
+  content: { paddingHorizontal: Spacing[6], paddingBottom: Spacing[10] },
+
+  orb1: {
     position: "absolute",
-    width: 250,
-    height: 250,
-    borderRadius: 125,
-    backgroundColor: "#E8500A08",
-    top: -60,
-    right: -60,
+    width: 300,
+    height: 300,
+    borderRadius: 150,
+    backgroundColor: "rgba(10,61,46,0.4)",
+    top: -100,
+    right: -100,
   },
-  bgCircle2: {
+  orb2: {
     position: "absolute",
-    width: 180,
-    height: 180,
-    borderRadius: 90,
-    backgroundColor: "#F59E0B06",
-    bottom: 80,
-    left: -50,
+    width: 220,
+    height: 220,
+    borderRadius: 110,
+    backgroundColor: "rgba(196,152,42,0.06)",
+    bottom: 100,
+    left: -80,
   },
+
   header: {
-    paddingTop: 56,
-    marginBottom: 24,
+    paddingTop: Spacing[5],
+    marginBottom: Spacing[6],
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -600,126 +515,222 @@ const styles = StyleSheet.create({
   backBtn: {
     width: 40,
     height: 40,
-    borderRadius: 12,
-    backgroundColor: "white",
+    borderRadius: Radius.lg,
+    backgroundColor: LiquidColors.glass,
+    borderWidth: 1,
+    borderColor: LiquidColors.glassBorder,
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 1.5,
-    borderColor: "#EBD9CF",
   },
-  backArrow: { fontSize: 18, color: "#1C1412" },
-  typeBadge: { borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 },
+  backArrow: { fontSize: 18, color: LiquidColors.cream },
+  typeBadge: {
+    borderRadius: Radius.full,
+    paddingHorizontal: Spacing[3],
+    paddingVertical: Spacing[1] + 2,
+    borderWidth: 1,
+  },
   typeBadgeClient: {
-    backgroundColor: "#FFF3EC",
-    borderWidth: 1.5,
-    borderColor: "#E8500A40",
+    backgroundColor: "rgba(196,152,42,0.1)",
+    borderColor: LiquidColors.goldBorder,
   },
   typeBadgeArtisan: {
-    backgroundColor: "#1C0A00",
-    borderWidth: 1.5,
-    borderColor: "#1C0A00",
+    backgroundColor: LiquidColors.glass,
+    borderColor: LiquidColors.glassBorder,
   },
-  typeBadgeText: { fontSize: 12, fontWeight: "800" },
-  typeBadgeTextClient: { color: "#E8500A" },
-  typeBadgeTextArtisan: { color: "white" },
+  typeBadgeText: {
+    color: LiquidColors.goldLight,
+    fontSize: Typography.size.xs,
+    fontFamily: FontFamilies.bodyExtraBold,
+    letterSpacing: 0.8,
+    textTransform: "uppercase",
+  },
+
   logoRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
-    marginBottom: 24,
+    gap: Spacing[3],
+    marginBottom: Spacing[6],
   },
   logoBox: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: "#E8500A",
+    width: 48,
+    height: 48,
+    borderRadius: Radius.lg,
+    backgroundColor: LiquidColors.gold,
     alignItems: "center",
     justifyContent: "center",
+    ...LiquidShadows.goldGlow,
   },
-  logoEmoji: { fontSize: 20 },
+  logoLetter: {
+    color: LiquidColors.forest,
+    fontSize: Typography.size['4xl'],
+    fontFamily: FontFamilies.displayBold,
+  },
   logoText: {
-    fontSize: 22,
-    fontWeight: "900",
-    color: "#1C1412",
-    letterSpacing: -0.5,
+    color: LiquidColors.cream,
+    fontSize: Typography.size['3xl'],
+    fontFamily: FontFamilies.displayBold,
+    letterSpacing: 2,
   },
-  orange: { color: "#E8500A" },
-  titleBlock: { marginBottom: 28 },
-  titleAccentLine: { width: 40, height: 3, borderRadius: 2, marginTop: 10 },
-  title: { fontSize: 28, fontWeight: "900", color: "#1C1412", marginBottom: 6 },
-  sub: { fontSize: 14, color: "#9B8E88", fontWeight: "500" },
-  form: { gap: 16, marginBottom: 24 },
-  inputGroup: { gap: 8 },
-  label: { fontSize: 13, fontWeight: "700", color: "#1C1412" },
-  inputBox: {
+  logoTagline: {
+    color: LiquidColors.muted,
+    fontSize: Typography.size.xs,
+    fontFamily: FontFamilies.bodyMedium,
+    letterSpacing: 1,
+  },
+
+  titleBlock: { marginBottom: Spacing[6] },
+  overline: {
+    color: LiquidColors.gold,
+    fontSize: Typography.size.xs,
+    fontFamily: FontFamilies.bodyExtraBold,
+    letterSpacing: 2,
+    textTransform: "uppercase",
+    marginBottom: Spacing[2],
+  },
+  title: {
+    color: LiquidColors.cream,
+    fontSize: Typography.size['7xl'],
+    fontFamily: FontFamilies.displayBold,
+    letterSpacing: -1,
+    lineHeight: Typography.size['7xl'] * 1.05,
+    marginBottom: Spacing[2],
+  },
+  subtitle: {
+    color: LiquidColors.muted,
+    fontSize: Typography.size.md,
+    fontFamily: FontFamilies.bodyRegular,
+    lineHeight: Typography.size.md * 1.6,
+  },
+
+  form: { gap: Spacing[4], marginBottom: Spacing[4] },
+
+  selectorGroup: { gap: Spacing[1] + 2 },
+  selectorLabel: {
+    fontSize: Typography.size.xs,
+    fontFamily: FontFamilies.bodyExtraBold,
+    letterSpacing: 0.6,
+    textTransform: "uppercase",
+    color: LiquidColors.muted,
+    marginBottom: 2,
+  },
+  chipScroll: { flexGrow: 0 },
+  chip: {
+    paddingHorizontal: Spacing[3],
+    paddingVertical: Spacing[2],
+    borderRadius: Radius.full,
+    backgroundColor: LiquidColors.glass,
+    borderWidth: 1,
+    borderColor: LiquidColors.glassBorder,
+    marginRight: Spacing[2],
+  },
+  chipActive: {
+    backgroundColor: "rgba(196,152,42,0.2)",
+    borderColor: LiquidColors.gold,
+  },
+  chipText: {
+    color: LiquidColors.muted,
+    fontFamily: FontFamilies.bodySemiBold,
+    fontSize: Typography.size.base,
+  },
+  chipTextActive: { color: LiquidColors.goldLight },
+
+  pwRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: Spacing[2] },
+  pwBar: { flex: 1, height: 3, borderRadius: 2 },
+  pwLabel: { fontSize: Typography.size.xs, fontFamily: FontFamilies.bodySemiBold, marginLeft: 4 },
+
+  confirmWrapper: { gap: Spacing[1] + 2 },
+  confirmRow: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "white",
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: "#EBD9CF",
-    paddingHorizontal: 14,
-    paddingVertical: 14,
-    gap: 10,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    borderColor: LiquidColors.glassBorder,
+    backgroundColor: "rgba(10,61,46,0.4)",
+    paddingHorizontal: Spacing[4],
+    paddingVertical: Spacing[3],
+    gap: Spacing[2],
   },
-  inputIcon: { fontSize: 18 },
-  input: { flex: 1, fontSize: 15, color: "#1C1412", fontWeight: "500" },
-  eyeIcon: { fontSize: 18 },
-  hint: { fontSize: 11, color: "#9B8E88", marginTop: 2 },
-  catScroll: { flexGrow: 0 },
-  catChip: {
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 999,
-    backgroundColor: "white",
-    borderWidth: 1.5,
-    borderColor: "#EBD9CF",
-    marginRight: 10,
+  confirmIcon: { fontSize: 18 },
+  confirmInput: {
+    flex: 1,
+    fontSize: Typography.size.lg,
+    fontFamily: FontFamilies.bodyRegular,
+    color: LiquidColors.cream,
+    paddingVertical: 0,
   },
-  catChipActive: { backgroundColor: "#E8500A", borderColor: "#E8500A" },
-  catChipText: { color: "#7B6F6A", fontWeight: "700", fontSize: 13 },
-  catChipTextActive: { color: "white" },
-  btnPrimary: {
-    backgroundColor: "#E8500A",
-    borderRadius: 18,
-    padding: 18,
+  fieldError: {
+    fontSize: Typography.size.xs,
+    color: LiquidColors.error,
+    fontFamily: FontFamilies.bodyMedium,
+    marginTop: 2,
+  },
+
+  termsRow: {
+    flexDirection: "row",
     alignItems: "center",
-    shadowColor: "#E8500A",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.4,
-    shadowRadius: 20,
-    marginBottom: 20,
+    gap: Spacing[3],
+    marginBottom: Spacing[5],
+    paddingHorizontal: 4,
   },
-  btnArtisan: { backgroundColor: "#1C0A00", shadowColor: "#1C0A00" },
-  btnLoading: { opacity: 0.7 },
-  btnText: { color: "white", fontSize: 16, fontWeight: "800", letterSpacing: 0.3 },
+  termsText: {
+    flex: 1,
+    color: LiquidColors.muted,
+    fontSize: Typography.size.base,
+    fontFamily: FontFamilies.bodyRegular,
+    lineHeight: Typography.size.base * 1.6,
+  },
+  link: { color: LiquidColors.goldLight, fontFamily: FontFamilies.bodyBold },
+  checkbox: {
+    width: 22,
+    height: 22,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: LiquidColors.glassBorder,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: LiquidColors.glass,
+  },
+  checkboxActive: {
+    backgroundColor: LiquidColors.gold,
+    borderColor: LiquidColors.gold,
+  },
+  checkmark: {
+    color: LiquidColors.forest,
+    fontSize: Typography.size.base,
+    fontFamily: FontFamilies.bodyExtraBold,
+  },
+
+  ctaBtn: {
+    backgroundColor: LiquidColors.gold,
+    borderRadius: Radius['2xl'],
+    paddingVertical: Spacing[4],
+    alignItems: "center",
+    marginBottom: Spacing[5],
+    ...LiquidShadows.gold,
+  },
+  ctaBtnLoading: { opacity: 0.7 },
+  ctaBtnText: {
+    color: LiquidColors.forest,
+    fontSize: Typography.size.xl,
+    fontFamily: FontFamilies.bodyExtraBold,
+    letterSpacing: 0.3,
+  },
+
   switchType: {
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    marginBottom: 14,
+    flexWrap: "wrap",
+    gap: 4,
   },
-  switchText: { color: "#7B6F6A", fontSize: 14, fontWeight: "500" },
-  switchLink: { color: "#E8500A", fontSize: 14, fontWeight: "800" },
-  terms: {
-    textAlign: "center",
-    color: "#9B8E88",
-    fontSize: 12,
-    lineHeight: 18,
-    paddingHorizontal: 10,
+  switchText: {
+    color: LiquidColors.muted,
+    fontSize: Typography.size.sm,
+    fontFamily: FontFamilies.bodyRegular,
   },
-  link: { color: "#E8500A", fontWeight: "700" },
-  fieldError: { fontSize: 11, color: "#DC2626", fontWeight: "600", marginTop: 2 },
-  pwStrengthRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 6 },
-  pwBar: { flex: 1, height: 4, borderRadius: 2 },
-  pwLabel: { fontSize: 11, fontWeight: "700", marginLeft: 4 },
-  termsRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 14, paddingHorizontal: 4 },
-  termsText: { flex: 1, color: "#7B6F6A", fontSize: 13, lineHeight: 18 },
-  checkbox: {
-    width: 22, height: 22, borderRadius: 6, borderWidth: 2,
-    borderColor: "#EBD9CF", alignItems: "center", justifyContent: "center",
-    backgroundColor: "white",
+  switchLink: {
+    color: LiquidColors.goldLight,
+    fontSize: Typography.size.sm,
+    fontFamily: FontFamilies.bodyBold,
   },
-  checkboxActive: { backgroundColor: "#E8500A", borderColor: "#E8500A" },
-  checkmark: { color: "white", fontSize: 13, fontWeight: "800" },
 });

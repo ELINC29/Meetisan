@@ -1,43 +1,31 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import {
   Alert,
-  Animated,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { supabase } from "../../src/lib/supabase";
+import { LiquidColors, LiquidShadows, Radius, Spacing, Typography } from "../../src/design/tokens";
+import { FontFamilies, useLiquidFonts } from "../../src/design/fonts";
+import { LiquidButton, LiquidInput } from "../../src/design/components";
 
 export default function Login() {
   const router = useRouter();
   const { type } = useLocalSearchParams();
   const isArtisan = type === "artisan";
+  const fontsLoaded = useLiquidFonts();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const btnScale = useRef(new Animated.Value(1)).current;
-
-  const pressBtnIn = () => {
-    Animated.spring(btnScale, {
-      toValue: 0.96,
-      useNativeDriver: true,
-    }).start();
-  };
-
-  const pressBtnOut = () => {
-    Animated.spring(btnScale, {
-      toValue: 1,
-      useNativeDriver: true,
-    }).start();
-  };
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -91,215 +79,181 @@ export default function Login() {
 
       Alert.alert(
         "Profil introuvable",
-        "Ton compte existe dans Auth mais aucun profil client ou artisan n’a été trouvé."
+        "Ton compte existe dans Auth mais aucun profil client ou artisan n'a été trouvé."
       );
-    } catch (err: any) {
-      Alert.alert("Erreur", err?.message || "Impossible de se connecter.");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Impossible de se connecter.";
+      Alert.alert("Erreur", message);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-    >
-      <ScrollView
-        style={styles.container}
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
+    <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
-        <View style={styles.bgCircle1} />
-        <View style={styles.bgCircle2} />
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Background decorative orbs */}
+          <View style={styles.orb1} />
+          <View style={styles.orb2} />
 
-        <View style={styles.header}>
-          <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-            <Text style={styles.backArrow}>←</Text>
-          </TouchableOpacity>
+          {/* Header */}
+          <View style={styles.header}>
+            <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+              <Text style={styles.backArrow}>←</Text>
+            </TouchableOpacity>
 
-          <View
-            style={[
-              styles.typeBadge,
-              isArtisan ? styles.typeBadgeArtisan : styles.typeBadgeClient,
-            ]}
-          >
-            <Text
-              style={[
-                styles.typeBadgeText,
-                isArtisan
-                  ? styles.typeBadgeTextArtisan
-                  : styles.typeBadgeTextClient,
-              ]}
-            >
-              {isArtisan ? "🔧 Espace Artisan" : "🔍 Espace Client"}
+            <View style={[styles.typeBadge, isArtisan ? styles.typeBadgeArtisan : styles.typeBadgeClient]}>
+              <Text style={styles.typeBadgeText}>
+                {isArtisan ? "Espace Artisan" : "Espace Client"}
+              </Text>
+            </View>
+          </View>
+
+          {/* Logo */}
+          <View style={styles.logoRow}>
+            <View style={styles.logoBox}>
+              <Text style={styles.logoLetter}>M</Text>
+            </View>
+            <View>
+              <Text style={styles.logoText}>MEETISAN</Text>
+              <Text style={styles.logoTagline}>Artisans de confiance</Text>
+            </View>
+          </View>
+
+          {/* Title block */}
+          <View style={styles.titleBlock}>
+            <Text style={styles.overline}>
+              {isArtisan ? "ESPACE ARTISAN" : "ESPACE CLIENT"}
+            </Text>
+            <Text style={styles.title}>Bon retour</Text>
+            <Text style={styles.subtitle}>
+              {isArtisan
+                ? "Connecte-toi pour gérer tes missions"
+                : "Connecte-toi pour trouver ton artisan"}
             </Text>
           </View>
-        </View>
 
-        <View style={styles.logoRow}>
-          <View style={styles.logoBox}>
-            <Text style={styles.logoEmoji}>👷</Text>
-          </View>
-          <Text style={styles.logoText}>
-            MEE<Text style={styles.orange}>TISAN</Text>
-          </Text>
-        </View>
+          {/* Form */}
+          <View style={styles.form}>
+            <LiquidInput
+              label="Adresse email"
+              value={email}
+              onChangeText={setEmail}
+              icon="✉️"
+              placeholder="exemple@gmail.com"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              dark
+            />
 
-        <View style={styles.titleBlock}>
-          <Text style={styles.title}>
-            {isArtisan ? "Bon retour ! 🔧" : "Bon retour ! 👋"}
-          </Text>
-          <Text style={styles.sub}>
-            {isArtisan
-              ? "Connecte-toi pour gérer tes missions"
-              : "Connecte-toi pour trouver ton artisan"}
-          </Text>
-          <View
-            style={[
-              styles.titleAccentLine,
-              { backgroundColor: isArtisan ? "#1C0A00" : "#E8500A" },
-            ]}
-          />
-        </View>
-
-        <View style={styles.form}>
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Adresse email</Text>
-
-            <View style={styles.inputBox}>
-              <Text style={styles.inputIcon}>✉️</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="exemple@gmail.com"
-                placeholderTextColor="#C4B5AF"
-                value={email}
-                onChangeText={setEmail}
-                keyboardType="email-address"
-                autoCapitalize="none"
-              />
-            </View>
+            <LiquidInput
+              label="Mot de passe"
+              value={password}
+              onChangeText={setPassword}
+              icon="🔒"
+              rightIcon={showPassword ? "🙈" : "👁️"}
+              onRightIconPress={() => setShowPassword((p) => !p)}
+              placeholder="Ton mot de passe"
+              secureTextEntry={!showPassword}
+              dark
+            />
           </View>
 
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Mot de passe</Text>
-            <View style={styles.inputBox}>
-              <Text style={styles.inputIcon}>🔒</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Ton mot de passe"
-                placeholderTextColor="#C4B5AF"
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry={!showPassword}
-              />
-              <TouchableOpacity onPress={() => setShowPassword((p) => !p)}>
-                <Text style={styles.eyeIcon}>
-                  {showPassword ? "🙈" : "👁️"}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-
-        <TouchableOpacity
-          style={styles.forgotBtn}
-          onPress={() => router.push("/auth/forgot-password")}
-        >
-          <Text style={[styles.forgotText, isArtisan && { color: "#1C0A00" }]}>
-            Mot de passe oublié ?
-          </Text>
-        </TouchableOpacity>
-
-        <Animated.View style={{ transform: [{ scale: btnScale }] }}>
           <TouchableOpacity
-            style={[
-              styles.btnPrimary,
-              loading && styles.btnLoading,
-              isArtisan && styles.btnArtisan,
-            ]}
+            style={styles.forgotBtn}
+            onPress={() => router.push("/auth/forgot-password")}
+          >
+            <Text style={styles.forgotText}>Mot de passe oublié ?</Text>
+          </TouchableOpacity>
+
+          <LiquidButton
+            label={loading ? "Connexion..." : "Se connecter →"}
             onPress={handleLogin}
-            onPressIn={pressBtnIn}
-            onPressOut={pressBtnOut}
-            activeOpacity={1}
-            disabled={loading}
-          >
-            <Text style={styles.btnText}>
-              {loading ? "Connexion..." : "Se connecter →"}
-            </Text>
-          </TouchableOpacity>
-        </Animated.View>
+            variant="gold"
+            loading={loading}
+            style={styles.ctaBtn}
+          />
 
-        <View style={styles.separator}>
-          <View style={styles.sepLine} />
-          <Text style={styles.sepText}>ou</Text>
-          <View style={styles.sepLine} />
-        </View>
+          <View style={styles.separator}>
+            <View style={styles.sepLine} />
+            <Text style={styles.sepText}>ou</Text>
+            <View style={styles.sepLine} />
+          </View>
 
-        <TouchableOpacity
-          style={[
-            styles.btnSecondary,
-            isArtisan && styles.btnSecondaryArtisan,
-          ]}
-          onPress={() =>
-            router.push(`/auth/register?type=${isArtisan ? "artisan" : "client"}`)
-          }
-        >
-          <Text
-            style={[
-              styles.btnSecondaryText,
-              isArtisan && styles.btnSecondaryTextArtisan,
-            ]}
-          >
-            Pas de compte ? S'inscrire
-          </Text>
-        </TouchableOpacity>
-
-        <View style={styles.switchType}>
-          <Text style={styles.switchText}>
-            {isArtisan ? "Tu cherches un artisan ? " : "Tu es artisan ? "}
-          </Text>
-          <TouchableOpacity
+          <LiquidButton
+            label="Pas de compte ? S'inscrire"
             onPress={() =>
-              router.replace(
-                `/auth/login?type=${isArtisan ? "client" : "artisan"}`
-              )
+              router.push(`/auth/register?type=${isArtisan ? "artisan" : "client"}`)
             }
-          >
-            <Text style={styles.switchLink}>
-              {isArtisan ? "Espace client →" : "Espace artisan →"}
+            variant="outline"
+            style={styles.registerBtn}
+          />
+
+          <View style={styles.switchType}>
+            <Text style={styles.switchText}>
+              {isArtisan ? "Tu cherches un artisan ? " : "Tu es artisan ? "}
             </Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+            <TouchableOpacity
+              onPress={() =>
+                router.replace(
+                  `/auth/login?type=${isArtisan ? "client" : "artisan"}`
+                )
+              }
+            >
+              <Text style={styles.switchLink}>
+                {isArtisan ? "Espace client →" : "Espace artisan →"}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#FFF8F0" },
-  content: { paddingHorizontal: 24, paddingBottom: 40 },
-  bgCircle1: {
-    position: "absolute",
-    width: 250,
-    height: 250,
-    borderRadius: 125,
-    backgroundColor: "#E8500A08",
-    top: -60,
-    right: -60,
+  safe: { flex: 1, backgroundColor: LiquidColors.forest },
+  flex: { flex: 1 },
+  scroll: { flex: 1 },
+  content: {
+    paddingHorizontal: Spacing[6],
+    paddingBottom: Spacing[10],
+    flexGrow: 1,
   },
-  bgCircle2: {
+
+  /* Decorative background */
+  orb1: {
     position: "absolute",
-    width: 180,
-    height: 180,
-    borderRadius: 90,
-    backgroundColor: "#F59E0B06",
-    bottom: 80,
-    left: -50,
+    width: 300,
+    height: 300,
+    borderRadius: 150,
+    backgroundColor: "rgba(10,61,46,0.4)",
+    top: -100,
+    right: -100,
   },
+  orb2: {
+    position: "absolute",
+    width: 220,
+    height: 220,
+    borderRadius: 110,
+    backgroundColor: "rgba(196,152,42,0.06)",
+    bottom: 100,
+    left: -80,
+  },
+
+  /* Header */
   header: {
-    paddingTop: 56,
-    marginBottom: 24,
+    paddingTop: Spacing[5],
+    marginBottom: Spacing[8],
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -307,116 +261,142 @@ const styles = StyleSheet.create({
   backBtn: {
     width: 40,
     height: 40,
-    borderRadius: 12,
-    backgroundColor: "white",
+    borderRadius: Radius.lg,
+    backgroundColor: LiquidColors.glass,
+    borderWidth: 1,
+    borderColor: LiquidColors.glassBorder,
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 1.5,
-    borderColor: "#EBD9CF",
   },
-  backArrow: { fontSize: 18, color: "#1C1412" },
+  backArrow: { fontSize: 18, color: LiquidColors.cream },
   typeBadge: {
-    borderRadius: 20,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    borderRadius: Radius.full,
+    paddingHorizontal: Spacing[3],
+    paddingVertical: Spacing[1] + 2,
+    borderWidth: 1,
   },
   typeBadgeClient: {
-    backgroundColor: "#FFF3EC",
-    borderWidth: 1.5,
-    borderColor: "#E8500A40",
+    backgroundColor: "rgba(196,152,42,0.1)",
+    borderColor: LiquidColors.goldBorder,
   },
   typeBadgeArtisan: {
-    backgroundColor: "#1C0A00",
-    borderWidth: 1.5,
-    borderColor: "#1C0A00",
+    backgroundColor: LiquidColors.glass,
+    borderColor: LiquidColors.glassBorder,
   },
-  typeBadgeText: { fontSize: 12, fontWeight: "800" },
-  typeBadgeTextClient: { color: "#E8500A" },
-  typeBadgeTextArtisan: { color: "white" },
+  typeBadgeText: {
+    color: LiquidColors.goldLight,
+    fontSize: Typography.size.xs,
+    fontFamily: FontFamilies.bodyExtraBold,
+    letterSpacing: 0.8,
+    textTransform: "uppercase",
+  },
+
+  /* Logo */
   logoRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
-    marginBottom: 24,
+    gap: Spacing[3],
+    marginBottom: Spacing[8],
   },
   logoBox: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: "#E8500A",
+    width: 48,
+    height: 48,
+    borderRadius: Radius.lg,
+    backgroundColor: LiquidColors.gold,
     alignItems: "center",
     justifyContent: "center",
+    ...LiquidShadows.goldGlow,
   },
-  logoEmoji: { fontSize: 20 },
+  logoLetter: {
+    color: LiquidColors.forest,
+    fontSize: Typography.size['4xl'],
+    fontFamily: FontFamilies.displayBold,
+  },
   logoText: {
-    fontSize: 22,
-    fontWeight: "900",
-    color: "#1C1412",
-    letterSpacing: -0.5,
+    color: LiquidColors.cream,
+    fontSize: Typography.size['3xl'],
+    fontFamily: FontFamilies.displayBold,
+    letterSpacing: 2,
   },
-  orange: { color: "#E8500A" },
-  titleBlock: { marginBottom: 28 },
-  titleAccentLine: { width: 40, height: 3, borderRadius: 2, marginTop: 10 },
-  title: { fontSize: 28, fontWeight: "900", color: "#1C1412", marginBottom: 6 },
-  sub: { fontSize: 14, color: "#9B8E88", fontWeight: "500" },
-  form: { gap: 16, marginBottom: 24 },
-  inputGroup: { gap: 8 },
-  label: { fontSize: 13, fontWeight: "700", color: "#1C1412" },
-  inputBox: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "white",
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: "#EBD9CF",
-    paddingHorizontal: 14,
-    paddingVertical: 14,
-    gap: 10,
+  logoTagline: {
+    color: LiquidColors.muted,
+    fontSize: Typography.size.xs,
+    fontFamily: FontFamilies.bodyMedium,
+    letterSpacing: 1,
   },
-  inputIcon: { fontSize: 18 },
-  input: { flex: 1, fontSize: 15, color: "#1C1412", fontWeight: "500" },
-  eyeIcon: { fontSize: 18 },
-  btnPrimary: {
-    backgroundColor: "#E8500A",
-    borderRadius: 18,
-    padding: 18,
-    alignItems: "center",
-    shadowColor: "#E8500A",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.4,
-    shadowRadius: 20,
-    marginBottom: 20,
+
+  /* Title */
+  titleBlock: { marginBottom: Spacing[8] },
+  overline: {
+    color: LiquidColors.gold,
+    fontSize: Typography.size.xs,
+    fontFamily: FontFamilies.bodyExtraBold,
+    letterSpacing: 2,
+    textTransform: "uppercase",
+    marginBottom: Spacing[2],
   },
-  btnArtisan: { backgroundColor: "#1C0A00", shadowColor: "#1C0A00" },
-  btnLoading: { opacity: 0.7 },
-  btnText: { color: "white", fontSize: 16, fontWeight: "800", letterSpacing: 0.3 },
+  title: {
+    color: LiquidColors.cream,
+    fontSize: Typography.size['8xl'],
+    fontFamily: FontFamilies.displayBold,
+    letterSpacing: -1,
+    lineHeight: Typography.size['8xl'] * 1.05,
+    marginBottom: Spacing[2],
+  },
+  subtitle: {
+    color: LiquidColors.muted,
+    fontSize: Typography.size.md,
+    fontFamily: FontFamilies.bodyRegular,
+    lineHeight: Typography.size.md * 1.6,
+  },
+
+  /* Form */
+  form: { gap: Spacing[4], marginBottom: Spacing[3] },
+
+  /* Forgot */
+  forgotBtn: { alignItems: "flex-end", marginBottom: Spacing[5] },
+  forgotText: {
+    color: LiquidColors.gold,
+    fontSize: Typography.size.base,
+    fontFamily: FontFamilies.bodySemiBold,
+  },
+
+  /* CTA */
+  ctaBtn: { marginBottom: Spacing[5] },
+
+  /* Separator */
   separator: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    marginBottom: 20,
+    gap: Spacing[3],
+    marginBottom: Spacing[5],
   },
-  sepLine: { flex: 1, height: 1, backgroundColor: "#EBD9CF" },
-  sepText: { fontSize: 13, color: "#9B8E88", fontWeight: "600" },
-  btnSecondary: {
-    backgroundColor: "white",
-    borderRadius: 18,
-    padding: 18,
-    alignItems: "center",
-    borderWidth: 2,
-    borderColor: "#E8500A",
-    marginBottom: 16,
+  sepLine: { flex: 1, height: 1, backgroundColor: LiquidColors.separator },
+  sepText: {
+    color: LiquidColors.muted,
+    fontSize: Typography.size.sm,
+    fontFamily: FontFamilies.bodySemiBold,
   },
-  btnSecondaryArtisan: { borderColor: "#1C0A00" },
-  btnSecondaryText: { color: "#E8500A", fontSize: 15, fontWeight: "800" },
-  btnSecondaryTextArtisan: { color: "#1C0A00" },
+
+  /* Register */
+  registerBtn: { marginBottom: Spacing[5] },
+
+  /* Switch */
   switchType: {
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
+    flexWrap: "wrap",
+    gap: 4,
   },
-  switchText: { color: "#7B6F6A", fontSize: 14, fontWeight: "500" },
-  switchLink: { color: "#E8500A", fontSize: 14, fontWeight: "800" },
-  forgotBtn: { alignItems: "flex-end", marginTop: -8, marginBottom: 16 },
-  forgotText: { color: "#E8500A", fontSize: 13, fontWeight: "700" },
+  switchText: {
+    color: LiquidColors.muted,
+    fontSize: Typography.size.sm,
+    fontFamily: FontFamilies.bodyRegular,
+  },
+  switchLink: {
+    color: LiquidColors.goldLight,
+    fontSize: Typography.size.sm,
+    fontFamily: FontFamilies.bodyBold,
+  },
 });
