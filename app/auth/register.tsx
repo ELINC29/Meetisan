@@ -523,6 +523,16 @@ export default function Register() {
           </View>
         </View>
 
+        <TouchableOpacity style={styles.termsRow} onPress={() => setAcceptedTerms((v) => !v)} activeOpacity={0.7}>
+          <View style={[styles.checkbox, acceptedTerms && styles.checkboxActive]}>
+            {acceptedTerms && <Text style={styles.checkmark}>✓</Text>}
+          </View>
+          <Text style={styles.termsText}>
+            J'accepte les{" "}
+            <Text style={styles.link}>Conditions d'utilisation</Text>
+          </Text>
+        </TouchableOpacity>
+
         <Animated.View style={{ transform: [{ scale: btnScale }] }}>
           <TouchableOpacity
             style={[
@@ -552,16 +562,6 @@ export default function Register() {
             <Text style={styles.switchLink}>Se connecter →</Text>
           </TouchableOpacity>
         </View>
-
-        <TouchableOpacity style={styles.termsRow} onPress={() => setAcceptedTerms((v) => !v)} activeOpacity={0.7}>
-          <View style={[styles.checkbox, acceptedTerms && styles.checkboxActive]}>
-            {acceptedTerms && <Text style={styles.checkmark}>✓</Text>}
-          </View>
-          <Text style={styles.termsText}>
-            J'accepte les{" "}
-            <Text style={styles.link}>Conditions d'utilisation</Text>
-          </Text>
-        </TouchableOpacity>
 
         <View style={{ height: 40 }} />
       </ScrollView>
