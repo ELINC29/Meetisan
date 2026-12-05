@@ -336,7 +336,7 @@ export default function ClientHomePage() {
                   </Text>
                 </View>
 
-                <TouchableOpacity style={styles.notifyBtn}>
+                <TouchableOpacity style={styles.notifyBtn} onPress={() => router.push("/notifications/index")}>
                   <Text style={styles.notifyIcon}>🔔</Text>
                 </TouchableOpacity>
               </View>
@@ -435,14 +435,14 @@ export default function ClientHomePage() {
                 </Text>
               </View>
 
-              <TouchableOpacity style={styles.urgentBtn}>
+              <TouchableOpacity style={styles.urgentBtn} onPress={() => router.push("/express/index")}>
                 <Text style={styles.urgentBtnText}>Trouver →</Text>
               </TouchableOpacity>
             </View>
 
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionHeaderTitle}>Catégories</Text>
-              <TouchableOpacity>
+              <TouchableOpacity onPress={() => router.push("/search/index")}>
                 <Text style={styles.sectionHeaderLink}>Voir tout →</Text>
               </TouchableOpacity>
             </View>
@@ -477,7 +477,7 @@ export default function ClientHomePage() {
 
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionHeaderTitle}>⭐ Top Artisans</Text>
-              <TouchableOpacity>
+              <TouchableOpacity onPress={() => router.push("/search/index")}>
                 <Text style={styles.sectionHeaderLink}>Voir tout →</Text>
               </TouchableOpacity>
             </View>

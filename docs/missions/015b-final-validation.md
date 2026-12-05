@@ -88,7 +88,7 @@
 
 | # | Blocage | Priorité | Action requise |
 |---|---------|----------|----------------|
-| 1 | EAS projectId manquant | 🔴 Critique pour push | `eas init` + mettre à jour `app.json` |
+| 1 | EAS projectId | ✅ Configuré (61ec3151-a123-4e5f-ba16-1f6500e5b91a) | Credentials à configurer |
 | 2 | Paiements réels non activés | 🟡 Avant lancement public | Choisir prestataire, KYC, activation |
 | 3 | Documents légaux non validés | 🟡 Avant lancement public | Soumettre à un conseil juridique ivoirien |
 | 4 | Apple Developer Account | 🟡 Avant iOS | Inscription + 99 USD/an |
@@ -107,7 +107,7 @@
 | Vérifier `message-media` privé | ✅ Fait | MEEKY'S TECH |
 | Appliquer migration 022 | ✅ Fait | MEEKY'S TECH |
 | Créer compte SuperAdmin | ⚠️ À faire | MEEKY'S TECH |
-| `eas init` + projectId | ⚠️ À faire | MEEKY'S TECH |
+| `eas init` + projectId | ✅ Fait (61ec3151-a123-4e5f-ba16-1f6500e5b91a) | MEEKY'S TECH |
 | Configurer credentials iOS | ⚠️ À faire | MEEKY'S TECH |
 | Configurer credentials Android | ⚠️ À faire | MEEKY'S TECH |
 | Choisir prestataire de paiement | ⚠️ À faire | MEEKY'S TECH |
@@ -203,7 +203,7 @@ Comptes de test :
 - Architecture sécurisée (rôles depuis DB, jamais user_metadata)
 
 **Conditions à remplir avant Alpha :**
-- EAS projectId configuré (notifications push)
+- ✅ EAS projectId configuré (61ec3151-a123-4e5f-ba16-1f6500e5b91a)
 - Build APK preview réalisé
 - Protocole test Supabase (LOT 2) exécuté
 

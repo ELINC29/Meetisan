@@ -114,7 +114,7 @@ eas submit --platform ios --profile production
 | `app.json` | ✅ Mis à jour (bundleIdentifier, package, permissions) |
 | `expo-notifications` plugin | ✅ Configuré dans app.json |
 | `expo-location` plugin | ✅ Configuré dans app.json |
-| EAS projectId | ⚠️ **À REMPLIR après `eas init`** |
+| EAS projectId | ✅ **61ec3151-a123-4e5f-ba16-1f6500e5b91a** |
 | Apple Developer Account | ⚠️ **À configurer** |
 | Google Play Console | ⚠️ **À configurer** |
 | Credentials iOS (APNs) | ⚠️ **À générer via `eas credentials`** |
