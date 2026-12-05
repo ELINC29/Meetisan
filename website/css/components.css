@@ -462,8 +462,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: var(--sp-3);
-  padding: var(--sp-8) var(--sp-4) var(--sp-5);
+  padding: var(--sp-8) var(--sp-4);
+  min-height: 148px;
   background: var(--clr-white);
   border: 1px solid var(--clr-line);
   border-radius: var(--r-xl);
@@ -522,44 +524,49 @@
   }
 }
 
-/* ── Service card hover reveal ───────────────────── */
+/* ── Service card hover reveal (overlay slide-up) ── */
 .service-hover {
-  width: 100%;
-  overflow: hidden;
-  max-height: 0;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: var(--sp-4) var(--sp-4) var(--sp-5);
+  background: linear-gradient(
+    to top,
+    rgba(255,255,255,1)   55%,
+    rgba(255,255,255,0.97) 80%,
+    rgba(255,255,255,0)   100%
+  );
+  transform: translateY(100%);
   opacity: 0;
-  transform: translateY(6px);
   transition:
-    max-height 420ms cubic-bezier(0.19, 1, 0.22, 1),
-    opacity 320ms ease,
-    transform 320ms cubic-bezier(0.19, 1, 0.22, 1);
+    transform 380ms cubic-bezier(0.19, 1, 0.22, 1),
+    opacity   280ms ease;
   pointer-events: none;
 }
 
 @media (hover: hover) {
   .service-card:hover .service-hover {
-    max-height: 100px;
-    opacity: 1;
     transform: translateY(0);
+    opacity: 1;
   }
 }
 
 .service-desc {
-  font-size: 0.72rem;
-  line-height: 1.45;
+  font-size: 0.7rem;
+  line-height: 1.5;
   color: var(--clr-muted);
-  padding-top: var(--sp-3);
-  border-top: 1px solid rgba(196,152,42,0.15);
-  margin-top: var(--sp-1);
+  text-align: center;
+  margin-bottom: var(--sp-2);
 }
 
 .service-tagline {
   font-family: var(--font-display);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-style: italic;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--clr-gold);
-  margin-top: var(--sp-2);
+  text-align: center;
   line-height: 1.3;
   letter-spacing: 0.01em;
 }
