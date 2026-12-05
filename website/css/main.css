@@ -112,6 +112,7 @@ button   { font-family: inherit; cursor: pointer; }
 }
 
 .loader-emblem { width: 80px; height: 90px; }
+.loader-logo-img { width: 90px; height: auto; object-fit: contain; animation: loaderPop 900ms var(--ease-back) 100ms both; filter: drop-shadow(0 4px 20px rgba(196,152,42,0.5)); }
 
 .draw-path {
   stroke-dasharray: 400;
