@@ -1,143 +1,274 @@
 /* ============================================================
-   MEETISAN — Animations & Keyframes
+   MEETISAN — Animations v2 · Cinema Grade
    ============================================================ */
 
-/* ── Float (mockup levitation) ───────────────────────────────── */
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50%       { transform: translateY(-12px); }
+/* ── Keyframes ────────────────────────────────── */
+
+@keyframes rippleAnim {
+  to { transform: scale(5); opacity: 0; }
 }
 
-@keyframes float-slow {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50%       { transform: translateY(-8px) rotate(2deg); }
+/* Hero elements appear */
+@keyframes heroReveal {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0);    }
 }
 
-@keyframes float-reverse {
-  0%, 100% { transform: translateY(0); }
-  50%       { transform: translateY(10px); }
-}
-
-/* ── Fade-in ─────────────────────────────────────────────────── */
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-@keyframes fadeInUp {
+/* Character appear (split text) */
+@keyframes charIn {
   from {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(70%) rotate(5deg);
+    filter: blur(4px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
+    filter: blur(0);
   }
 }
 
-@keyframes fadeInRight {
-  from {
-    opacity: 0;
-    transform: translateX(-24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
+/* SVG stroke draw */
+@keyframes strokeDraw {
+  to { stroke-dashoffset: 0; }
 }
 
-/* ── Shimmer (trust badges) ──────────────────────────────────── */
-@keyframes shimmer {
+/* Infinite horizontal marquee */
+@keyframes marqueeScroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* Particle float (gold dots in hero) */
+@keyframes particleRise {
+  0%   { transform: translateY(0) translateX(0) scale(0); opacity: 0; }
+  10%  { opacity: 0.6; transform: scale(1); }
+  85%  { opacity: 0.4; }
+  100% { transform: translateY(-380px) translateX(var(--tx, 20px)) scale(0.5); opacity: 0; }
+}
+
+/* Gentle float */
+@keyframes floatUpDown {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-14px); }
+}
+
+/* Scroll indicator line */
+@keyframes scrollPulse {
+  0%   { transform: scaleY(0) translateY(0); transform-origin: top;    opacity: 1; }
+  50%  { transform: scaleY(1) translateY(0); transform-origin: top;    opacity: 1; }
+  51%  { transform: scaleY(1) translateY(0); transform-origin: bottom; opacity: 1; }
+  100% { transform: scaleY(0) translateY(0); transform-origin: bottom; opacity: 0; }
+}
+
+/* Shimmer on gold elements */
+@keyframes shimmerGold {
   0%   { background-position: -200% center; }
   100% { background-position:  200% center; }
 }
 
-/* ── Pulse (green dot online indicator) ─────────────────────── */
-@keyframes pulse-dot {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.4); }
-  50%       { box-shadow: 0 0 0 6px rgba(16,185,129,0); }
+/* Page loader fade-in of logo */
+@keyframes loaderPop {
+  0%   { transform: scale(0.85); opacity: 0; }
+  60%  { transform: scale(1.03); }
+  100% { transform: scale(1);    opacity: 1; }
 }
 
-/* ── Progress line (how-it-works) ───────────────────────────── */
-@keyframes growLine {
-  from { height: 0; }
-  to   { height: 100%; }
+/* Morphing background blobs */
+@keyframes morphBlob {
+  0%   { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+  33%  { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
+  66%  { border-radius: 50% 40% 60% 30% / 40% 50% 60% 50%; }
+  100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
 }
 
-/* ── Navbar transition class ─────────────────────────────────── */
-.navbar {
+/* Number counter pulse */
+@keyframes numPulse {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+/* Mobile menu slide in from right */
+@keyframes slideInRight {
+  from { transform: translateX(100%); }
+  to   { transform: translateX(0); }
+}
+
+/* ── Reveal System ─────────────────────────────── */
+
+/* Base: hidden */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(36px);
   transition:
-    background var(--transition-slow),
-    backdrop-filter var(--transition-slow),
-    box-shadow var(--transition-slow);
+    opacity 700ms var(--ease-expo),
+    transform 700ms var(--ease-expo);
 }
 
-/* ── Hero animations ─────────────────────────────────────────── */
-.hero-content > * {
-  animation: fadeInUp 700ms ease both;
-}
-.hero-content > *:nth-child(1) { animation-delay:  80ms; }
-.hero-content > *:nth-child(2) { animation-delay: 180ms; }
-.hero-content > *:nth-child(3) { animation-delay: 280ms; }
-.hero-content > *:nth-child(4) { animation-delay: 380ms; }
-.hero-content > *:nth-child(5) { animation-delay: 480ms; }
-
-.hero-visual {
-  animation: fadeInRight 800ms ease 200ms both;
+[data-reveal="left"] {
+  transform: translateX(-36px);
 }
 
-/* ── Mockup float ────────────────────────────────────────────── */
-.mockup-phone {
-  animation: float 5s ease-in-out infinite;
+[data-reveal="right"] {
+  transform: translateX(36px);
 }
 
-.mockup-badge-1 {
-  animation: float-slow 4s ease-in-out 0.5s infinite;
+[data-reveal="scale"] {
+  transform: scale(0.92);
 }
 
-.mockup-badge-2 {
-  animation: float-reverse 4.5s ease-in-out 1s infinite;
+[data-reveal].revealed {
+  opacity: 1;
+  transform: none;
 }
 
-/* ── App section mockups ─────────────────────────────────────── */
-.app-mockup-1 { animation: float 6s ease-in-out infinite; }
-.app-mockup-2 { animation: float 5s ease-in-out 1s infinite; }
-.app-mockup-3 { animation: float-reverse 5.5s ease-in-out 0.5s infinite; }
+/* Stagger children */
+[data-stagger] > * {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 600ms var(--ease-expo),
+    transform 600ms var(--ease-expo);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+
+[data-stagger].revealed > * {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Split Text Characters ─────────────────────── */
+
+.st-wrap {
+  overflow: hidden;
+  display: inline-block;
+}
+
+.st-char {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(90%) rotate(4deg);
+  transition:
+    opacity 550ms var(--ease-expo),
+    transform 550ms var(--ease-expo);
+  transition-delay: calc(var(--i, 0) * 30ms);
+}
+
+[data-split].revealed .st-char {
+  opacity: 1;
+  transform: none;
+}
+
+/* Hero title split (earlier, with animation delay offset for loader) */
+.hero-title-split .st-char {
+  animation: charIn 650ms var(--ease-expo) calc(2200ms + var(--i, 0) * 40ms) both;
+}
+
+/* ── Hero Entrance Animations ──────────────────── */
+
+.hero-pretitle {
+  animation: heroReveal 700ms var(--ease-expo) 1900ms both;
+}
+
+.hero-title-split {
+  animation-name: none; /* Chars animate individually */
+}
+
+.hero-gold-rule {
+  animation: heroReveal 500ms ease-out 3000ms both;
+}
+
+.hero-tagline {
+  animation: heroReveal 600ms var(--ease-expo) 3200ms both;
+}
+
+.hero-cta-group {
+  animation: heroReveal 600ms var(--ease-expo) 3500ms both;
+}
+
+.hero-scroll-indicator {
+  animation: heroReveal 600ms var(--ease-expo) 4000ms both;
+}
+
+.hero-emblem-wrap {
+  animation: loaderPop 900ms var(--ease-back) 1600ms both;
+}
+
+/* ── Scroll Indicator ──────────────────────────── */
+
+.scroll-line {
+  width: 1.5px;
+  height: 56px;
+  background: rgba(196,152,42,0.3);
+  margin-inline: auto;
+  position: relative;
+  overflow: hidden;
+}
+
+.scroll-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--clr-gold);
+  animation: scrollPulse 2s var(--ease-inout) infinite;
+}
+
+/* ── Phone mockup float ────────────────────────── */
+.float-phone {
+  animation: floatUpDown 5.5s ease-in-out infinite;
+}
+
+.float-phone-2 {
+  animation: floatUpDown 5s ease-in-out 1s infinite;
+}
+
+.float-phone-3 {
+  animation: floatUpDown 6s ease-in-out 0.5s infinite;
+}
+
+/* ── Shimmer buttons ────────────────────────────── */
+.btn-gold {
+  background: linear-gradient(
+    135deg,
+    #c4982a 0%, #e8c97a 30%, #c4982a 60%, #e8c97a 100%
+  );
+  background-size: 300% 100%;
+  animation: shimmerGold 4s linear infinite;
+}
+
+/* ── Stats counter pulse ────────────────────────── */
+.stat-num.counted {
+  animation: numPulse 350ms var(--ease-back);
+}
+
+/* ── Marquee ────────────────────────────────────── */
+.marquee-track {
+  display: flex;
+  gap: var(--sp-6);
+  width: max-content;
+  animation: marqueeScroll 32s linear infinite;
+}
+
+.marquee-track:hover { animation-play-state: paused; }
 
 @media (prefers-reduced-motion: reduce) {
-  *[class*="mockup"],
-  *[class*="app-mockup"],
-  .hero-content > *,
-  .hero-visual {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-  }
-}
-
-/* ── Menu slide ──────────────────────────────────────────────── */
-@keyframes menuSlideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-    max-height: 0;
-  }
-  to {
+  .marquee-track { animation: none; }
+  [data-reveal] { opacity: 1; transform: none; transition: none; }
+  [data-stagger] > * { opacity: 1; transform: none; transition: none; }
+  .st-char { opacity: 1; transform: none; transition: none; animation: none; }
+  .hero-pretitle,
+  .hero-gold-rule,
+  .hero-tagline,
+  .hero-cta-group,
+  .hero-scroll-indicator,
+  .hero-emblem-wrap,
+  .hero-title-split .st-char,
+  .float-phone,
+  .float-phone-2,
+  .float-phone-3 {
+    animation: none;
     opacity: 1;
-    transform: translateY(0);
-    max-height: 480px;
-  }
-}
-
-@keyframes menuSlideUp {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-    max-height: 480px;
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-8px);
-    max-height: 0;
+    transform: none;
   }
 }
