@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+﻿import { useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import {
   VILLES_LEGACY as villes_import,
@@ -379,7 +379,7 @@ export default function ClientHomePage() {
                 <Text style={styles.sectionTitle}>Nos métiers</Text>
                 <View style={styles.sectionRule} />
               </View>
-              <TouchableOpacity>
+              <TouchableOpacity onPress={() => router.push("/search/index")}>
                 <Text style={styles.sectionLink}>Voir tout →</Text>
               </TouchableOpacity>
             </View>
@@ -417,7 +417,7 @@ export default function ClientHomePage() {
                 <Text style={styles.sectionTitle}>Top Artisans</Text>
                 <View style={styles.sectionRule} />
               </View>
-              <TouchableOpacity>
+              <TouchableOpacity onPress={() => router.push("/search/index")}>
                 <Text style={styles.sectionLink}>Voir tout →</Text>
               </TouchableOpacity>
             </View>

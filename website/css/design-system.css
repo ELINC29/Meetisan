@@ -1,0 +1,258 @@
+/* ============================================================
+   MEETISAN — Design System v2 · Premium Craft Edition
+   MEEKY'S TECH · 2026
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap');
+
+:root {
+  /* ── Palette ──────────────────────────────── */
+  --clr-forest:    #061a10;   /* Hero background */
+  --clr-primary:   #0a3d2e;   /* Main deep green */
+  --clr-mid:       #0d5240;   /* Accent sections */
+  --clr-emerald:   #10B981;   /* Interactive */
+  --clr-gold:      #c4982a;   /* Antique gold */
+  --clr-gold-lt:   #e8c97a;   /* Light gold */
+  --clr-cream:     #f5f0e8;   /* Warm ivory bg */
+  --clr-cream-dk:  #ede8df;   /* Sections alt */
+  --clr-white:     #ffffff;
+  --clr-ink:       #0f0f0f;   /* Near-black */
+  --clr-text:      #1c1c1c;   /* Body text */
+  --clr-muted:     #6b7280;   /* Secondary text */
+  --clr-line:      #ddd8d0;   /* Dividers */
+
+  /* ── Typography ───────────────────────────── */
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-body:    'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Type scale (mobile → desktop) */
+  --step--1: clamp(0.8rem,   1.6vw,  0.875rem);
+  --step-0:  clamp(0.925rem, 1.9vw,  1rem);
+  --step-1:  clamp(1.1rem,   2.3vw,  1.25rem);
+  --step-2:  clamp(1.35rem,  2.8vw,  1.5rem);
+  --step-3:  clamp(1.75rem,  3.5vw,  2.25rem);
+  --step-4:  clamp(2.25rem,  4.5vw,  3.25rem);
+  --step-5:  clamp(3rem,     6vw,    5rem);
+  --step-6:  clamp(3.5rem,   8vw,    7rem);
+
+  /* ── Spacing (8pt grid) ───────────────────── */
+  --sp-1:  0.25rem;
+  --sp-2:  0.5rem;
+  --sp-3:  0.75rem;
+  --sp-4:  1rem;
+  --sp-5:  1.25rem;
+  --sp-6:  1.5rem;
+  --sp-8:  2rem;
+  --sp-10: 2.5rem;
+  --sp-12: 3rem;
+  --sp-16: 4rem;
+  --sp-20: 5rem;
+  --sp-24: 6rem;
+  --sp-32: 8rem;
+
+  /* ── Radii ────────────────────────────────── */
+  --r-xs:   4px;
+  --r-sm:   8px;
+  --r-md:   12px;
+  --r-lg:   16px;
+  --r-xl:   24px;
+  --r-2xl:  36px;
+  --r-full: 9999px;
+
+  /* ── Shadows ──────────────────────────────── */
+  --shadow-xs:   0 1px 4px rgba(10,61,46,0.06);
+  --shadow-sm:   0 4px 12px rgba(10,61,46,0.08);
+  --shadow-md:   0 8px 28px rgba(10,61,46,0.11);
+  --shadow-lg:   0 16px 48px rgba(10,61,46,0.15);
+  --shadow-gold: 0 8px 36px rgba(196,152,42,0.3);
+
+  /* ── Easings ──────────────────────────────── */
+  --ease-expo:   cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-back:   cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-circ:   cubic-bezier(0, 0.55, 0.45, 1);
+  --ease-inout:  cubic-bezier(0.76, 0, 0.24, 1);
+
+  --dur-fast:   160ms;
+  --dur-base:   300ms;
+  --dur-slow:   600ms;
+  --dur-slower: 900ms;
+  --dur-cinema: 1200ms;
+
+  /* ── Z-Index ──────────────────────────────── */
+  --z-below:   -1;
+  --z-base:     0;
+  --z-raised:  10;
+  --z-nav:    100;
+  --z-cursor: 999;
+  --z-loader: 1000;
+}
+
+/* ── Glass Surfaces ───────────────────────────── */
+.glass {
+  background: rgba(255,255,255,0.65);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255,255,255,0.78);
+  box-shadow: 0 8px 32px rgba(10,61,46,0.07), inset 0 1px 0 rgba(255,255,255,0.9);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .glass { background: rgba(255,255,255,0.95); }
+}
+
+.glass-dark {
+  background: rgba(6,26,16,0.72);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.07);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .glass-dark { background: rgba(6,26,16,0.95); }
+}
+
+/* ── Buttons ──────────────────────────────────── */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-6);
+  font-family: var(--font-body);
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border-radius: var(--r-full);
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  transition:
+    transform var(--dur-slow) var(--ease-expo),
+    box-shadow var(--dur-slow) var(--ease-expo);
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, #c4982a 0%, #e8c97a 50%, #c4982a 100%);
+  background-size: 200% 100%;
+  color: var(--clr-forest);
+  font-weight: 700;
+  box-shadow: 0 4px 20px rgba(196,152,42,0.35);
+}
+
+@media (hover: hover) {
+  .btn-gold:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: var(--shadow-gold);
+    background-position: right center;
+  }
+}
+
+.btn-outline-cream {
+  background: transparent;
+  color: var(--clr-cream);
+  border: 1.5px solid rgba(245,240,232,0.45);
+}
+
+@media (hover: hover) {
+  .btn-outline-cream:hover {
+    background: rgba(245,240,232,0.1);
+    border-color: rgba(245,240,232,0.8);
+    transform: translateY(-2px);
+  }
+}
+
+.btn-outline-green {
+  background: transparent;
+  color: var(--clr-primary);
+  border: 1.5px solid rgba(10,61,46,0.3);
+}
+
+@media (hover: hover) {
+  .btn-outline-green:hover {
+    background: rgba(10,61,46,0.06);
+    border-color: var(--clr-primary);
+    transform: translateY(-2px);
+  }
+}
+
+.btn-lg {
+  padding: var(--sp-4) var(--sp-10);
+  font-size: var(--step-0);
+}
+
+/* ── Layout ───────────────────────────────────── */
+.container {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: var(--sp-8);
+}
+
+@media (max-width: 768px) {
+  .container { padding-inline: var(--sp-5); }
+}
+
+.section {
+  padding-block: var(--sp-32);
+}
+
+@media (max-width: 1024px) {
+  .section { padding-block: var(--sp-20); }
+}
+
+@media (max-width: 768px) {
+  .section { padding-block: var(--sp-16); }
+}
+
+/* ── Section Label ────────────────────────────── */
+.section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-family: var(--font-body);
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--clr-gold);
+  margin-bottom: var(--sp-5);
+}
+
+.section-label::before {
+  content: '';
+  display: block;
+  width: 28px;
+  height: 1.5px;
+  background: var(--clr-gold);
+  flex-shrink: 0;
+}
+
+/* ── Utilities ────────────────────────────────── */
+.text-gold    { color: var(--clr-gold); }
+.text-emerald { color: var(--clr-emerald); }
+.text-cream   { color: var(--clr-cream); }
+.text-serif   { font-family: var(--font-display); }
+
+.gold-rule {
+  display: block;
+  width: 48px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--clr-gold), var(--clr-gold-lt), var(--clr-gold));
+  border-radius: var(--r-full);
+  margin-block: var(--sp-5);
+}
+
+/* Ripple */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.28);
+  pointer-events: none;
+  transform: scale(0);
+  animation: rippleAnim 650ms ease-out forwards;
+}
