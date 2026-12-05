@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+﻿import { useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import {
   VILLES_LEGACY as villes_import,
@@ -18,8 +18,10 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import ErrorState from "../../src/components/ErrorState";
 import { supabase } from "../../src/lib/supabase";
-import { Colors, Radius, Shadow, Spacing, Typography } from "../../src/design/tokens";
+import { LiquidColors, LiquidShadows, Radius, Spacing, Typography } from "../../src/design/tokens";
+import { FontFamilies, useLiquidFonts } from "../../src/design/fonts";
 import { ArtisanCard, HomeSkeletons, EmptyState } from "../../src/components/ui";
+import { LiquidAvatar } from "../../src/design/components";
 
 type CategoryRelation = {
   name?: string | null;
@@ -57,7 +59,6 @@ type ClientProfile = {
 };
 
 const villes = ["Toutes", ...villes_import];
-
 const quartiersParVille: Record<string, string[]> = Object.fromEntries(
   Object.entries(quartiers_import).map(([k, v]) => [k, ["Tous", ...v]])
 );
@@ -78,20 +79,6 @@ function getCategoryName(artisan: Artisan): string {
   return cat?.name || "Catégorie";
 }
 
-function getVerificationLabel(status?: string | null, isVerified?: boolean | null) {
-  if (isVerified || status === "verified") return "✅ Vérifié";
-  if (status === "pending") return "⏳ En attente";
-  if (status === "rejected") return "❌ Refusé";
-  return "📄 Profil simple";
-}
-
-function getInitials(name?: string | null) {
-  if (!name) return "AR";
-  const parts = name.trim().split(" ").filter(Boolean);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toUpperCase();
-}
-
 function getGreeting() {
   const hour = new Date().getHours();
   if (hour < 12) return "Bonjour";
@@ -99,22 +86,35 @@ function getGreeting() {
   return "Bonsoir";
 }
 
-function getCategoryEmoji(index: number) {
-  if (index === 0) return "🏗️";
-  if (index === 1) return "🔧";
-  if (index === 2) return "💅";
-  if (index === 3) return "🍽️";
-  return "🧰";
+const METIER_ICONS: Record<string, string> = {
+  "Maçonnerie": "🏗️",
+  "Plomberie": "🔧",
+  "Électricité": "⚡",
+  "Menuiserie": "🪚",
+  "Peinture": "🎨",
+  "Coiffure": "💇",
+  "Beauté": "💆",
+  "Cuisine": "👨‍🍳",
+  "Mécanique": "🔩",
+  "Froid": "❄️",
+  "Téléphonie": "📱",
+  "Vitrerie": "🪟",
+  "Serrurerie": "🔑",
+  "default": "🧰",
+};
+
+function getCategoryIcon(name: string) {
+  return METIER_ICONS[name] ?? METIER_ICONS["default"];
 }
 
 export default function ClientHomePage() {
   const router = useRouter();
+  useLiquidFonts();
 
   const [client, setClient] = useState<ClientProfile | null>(null);
   const [artisans, setArtisans] = useState<Artisan[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [ville, setVille] = useState("Toutes");
@@ -126,58 +126,35 @@ export default function ClientHomePage() {
     const {
       data: { user },
     } = await supabase.auth.getUser();
-
     if (!user) return;
-
-    const { data, error } = await supabase
+    const { data, error: profileError } = await supabase
       .from("profiles")
       .select("id, full_name, city, quartier")
       .eq("id", user.id)
       .maybeSingle();
-
-    if (!error && data) {
-      setClient(data);
-    }
+    if (!profileError && data) setClient(data);
   };
 
   const loadArtisans = async () => {
-    const { data, error } = await supabase
+    const { data, error: artisanError } = await supabase
       .from("artisans")
       .select(`
-        id,
-        user_id,
-        full_name,
-        phone,
-        city,
-        quartier,
-        address_precision,
-        bio,
-        rating_avg,
-        is_verified,
-        verification_status,
-        created_at,
-        avatar_url,
-        is_available,
-        base_price,
-        subcategories (
-          name,
-          categories (
-            name
-          )
-        )
+        id, user_id, full_name, phone, city, quartier, address_precision, bio,
+        rating_avg, is_verified, verification_status, created_at, avatar_url,
+        is_available, base_price,
+        subcategories ( name, categories ( name ) )
       `)
       .order("created_at", { ascending: false })
       .limit(100);
-
-    if (error) throw error;
+    if (artisanError) throw artisanError;
     setArtisans((data as Artisan[]) || []);
   };
 
   const loadAll = async () => {
     try {
       await Promise.all([loadClientProfile(), loadArtisans()]);
-    } catch (error) {
-      console.error("Erreur chargement home client:", error);
+    } catch (err) {
+      console.error("Erreur chargement home client:", err);
       setError("Impossible de charger les artisans. Réessaie.");
     } finally {
       setLoading(false);
@@ -185,21 +162,10 @@ export default function ClientHomePage() {
     }
   };
 
-  useEffect(() => {
-    loadAll();
-  }, []);
+  useEffect(() => { loadAll(); }, []);
 
-  const onRefresh = async () => {
-    setRefreshing(true);
-    setError(null);
-    await loadAll();
-  };
-
-  const reload = async () => {
-    setLoading(true);
-    setError(null);
-    await loadAll();
-  };
+  const onRefresh = async () => { setRefreshing(true); setError(null); await loadAll(); };
+  const reload = async () => { setLoading(true); setError(null); await loadAll(); };
 
   const quartiersDisponibles = useMemo(() => {
     if (ville === "Toutes") return ["Tous"];
@@ -208,8 +174,8 @@ export default function ClientHomePage() {
 
   const metiersDisponibles = useMemo(() => {
     const setMetiers = new Set<string>();
-    artisans.forEach((artisan) => {
-      const nom = getSubcategoryName(artisan);
+    artisans.forEach((a) => {
+      const nom = getSubcategoryName(a);
       if (nom && nom !== "Métier non défini") setMetiers.add(nom);
     });
     return ["Tous", ...Array.from(setMetiers).sort()];
@@ -219,29 +185,17 @@ export default function ClientHomePage() {
     return artisans.filter((artisan) => {
       const subcategoryName = getSubcategoryName(artisan);
       const categoryName = getCategoryName(artisan);
-
       const matchSearch =
         search.trim() === "" ||
         artisan.full_name?.toLowerCase().includes(search.toLowerCase()) ||
         artisan.city?.toLowerCase().includes(search.toLowerCase()) ||
         artisan.quartier?.toLowerCase().includes(search.toLowerCase()) ||
-        artisan.address_precision?.toLowerCase().includes(search.toLowerCase()) ||
         artisan.bio?.toLowerCase().includes(search.toLowerCase()) ||
         subcategoryName.toLowerCase().includes(search.toLowerCase()) ||
         categoryName.toLowerCase().includes(search.toLowerCase());
-
-      const matchVille =
-        ville === "Toutes" ||
-        artisan.city?.toLowerCase() === ville.toLowerCase();
-
-      const matchQuartier =
-        quartier === "Tous" ||
-        artisan.quartier?.toLowerCase() === quartier.toLowerCase();
-
-      const matchMetier =
-        metier === "Tous" ||
-        subcategoryName.toLowerCase() === metier.toLowerCase();
-
+      const matchVille = ville === "Toutes" || artisan.city?.toLowerCase() === ville.toLowerCase();
+      const matchQuartier = quartier === "Tous" || artisan.quartier?.toLowerCase() === quartier.toLowerCase();
+      const matchMetier = metier === "Tous" || subcategoryName.toLowerCase() === metier.toLowerCase();
       return matchSearch && matchVille && matchQuartier && matchMetier;
     });
   }, [artisans, search, ville, quartier, metier]);
@@ -254,31 +208,22 @@ export default function ClientHomePage() {
 
   const categoriesPreview = useMemo(() => {
     const map = new Map<string, number>();
-
-    artisans.forEach((artisan) => {
-      const category = getCategoryName(artisan);
+    artisans.forEach((a) => {
+      const category = getCategoryName(a);
       map.set(category, (map.get(category) || 0) + 1);
     });
-
     return Array.from(map.entries())
       .map(([name, count]) => ({ name, count }))
-      .slice(0, 4);
+      .slice(0, 8);
   }, [artisans]);
 
   const handleContact = async (phone?: string | null) => {
     if (!phone) return;
-
     const cleaned = phone.replace(/\s/g, "");
     const whatsappUrl = `https://wa.me/225${cleaned}`;
-
     const supported = await Linking.canOpenURL(whatsappUrl);
-    if (supported) {
-      await Linking.openURL(whatsappUrl);
-      return;
-    }
-
-    const telUrl = `tel:${cleaned}`;
-    await Linking.openURL(telUrl);
+    if (supported) { await Linking.openURL(whatsappUrl); return; }
+    await Linking.openURL(`tel:${cleaned}`);
   };
 
   const renderArtisan = ({ item }: { item: Artisan }) => (
@@ -298,10 +243,7 @@ export default function ClientHomePage() {
     />
   );
 
-  const clientName =
-    client?.full_name && client.full_name.trim() !== ""
-      ? client.full_name
-      : "Bienvenue";
+  const clientName = client?.full_name && client.full_name.trim() !== "" ? client.full_name : "Bienvenue";
 
   if (error) {
     return (
@@ -319,39 +261,49 @@ export default function ClientHomePage() {
         renderItem={renderArtisan}
         contentContainerStyle={styles.container}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={LiquidColors.gold}
+            colors={[LiquidColors.gold]}
+          />
         }
         ListHeaderComponent={
           <>
-            <View style={styles.topHero}>
-              <View style={styles.topRow}>
-                <View>
-                  <Text style={styles.userLocation}>
+            {/* ── Hero Header */}
+            <View style={styles.hero}>
+              <View style={styles.heroTop}>
+                <View style={styles.heroLeft}>
+                  <Text style={styles.heroLocation}>
                     📍 {client?.quartier || "Ta zone"}, {client?.city || "Abidjan"}
                   </Text>
-                  <Text style={styles.helloText}>{getGreeting()} 👋</Text>
-                  <Text style={styles.userName}>{clientName}</Text>
-                  <Text style={styles.questionText}>
-                    Quel artisan cherches-tu aujourd’hui ?
+                  <Text style={styles.heroGreeting}>{getGreeting()}</Text>
+                  <Text style={styles.heroName}>{clientName}</Text>
+                  <Text style={styles.heroQuestion}>
+                    Quel artisan cherches-tu aujourd'hui ?
                   </Text>
                 </View>
 
-                <TouchableOpacity style={styles.notifyBtn} onPress={() => router.push("/notifications/index")}>
-                  <Text style={styles.notifyIcon}>🔔</Text>
+                <TouchableOpacity
+                  style={styles.notifBtn}
+                  onPress={() => router.push("/notifications")}
+                >
+                  <LiquidAvatar name={client?.full_name} size="md" dark />
                 </TouchableOpacity>
               </View>
 
+              {/* Search bar */}
               <View style={styles.searchBar}>
-                <Text style={styles.searchBarIcon}>🔎</Text>
+                <Text style={styles.searchIcon}>🔎</Text>
                 <TextInput
-                  style={styles.searchBarInput}
+                  style={styles.searchInput}
                   placeholder="Plombier, mécanicien, coiffeuse..."
-                  placeholderTextColor="#B4AAA4"
+                  placeholderTextColor={LiquidColors.mutedLight}
                   value={search}
                   onChangeText={setSearch}
                 />
                 <TouchableOpacity
-                  style={styles.filterBtn}
+                  style={[styles.filterBtn, showFilters && styles.filterBtnActive]}
                   onPress={() => setShowFilters((prev) => !prev)}
                 >
                   <Text style={styles.filterBtnText}>Filtres</Text>
@@ -359,32 +311,23 @@ export default function ClientHomePage() {
               </View>
             </View>
 
-            {showFilters && (
+            {/* ── Filtres */}
+            {showFilters ? (
               <View style={styles.filtersPanel}>
-                <Text style={styles.panelTitle}>Ville</Text>
+                <Text style={styles.filterPanelTitle}>Ville</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                   {villes.map((v) => (
                     <TouchableOpacity
                       key={v}
                       style={[styles.chip, ville === v && styles.chipActive]}
-                      onPress={() => {
-                        setVille(v);
-                        setQuartier("Tous");
-                      }}
+                      onPress={() => { setVille(v); setQuartier("Tous"); }}
                     >
-                      <Text
-                        style={[
-                          styles.chipText,
-                          ville === v && styles.chipTextActive,
-                        ]}
-                      >
-                        {v}
-                      </Text>
+                      <Text style={[styles.chipText, ville === v && styles.chipTextActive]}>{v}</Text>
                     </TouchableOpacity>
                   ))}
                 </ScrollView>
 
-                <Text style={[styles.panelTitle, { marginTop: 14 }]}>Quartier</Text>
+                <Text style={[styles.filterPanelTitle, { marginTop: Spacing[4] }]}>Quartier</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                   {quartiersDisponibles.map((q) => (
                     <TouchableOpacity
@@ -392,19 +335,12 @@ export default function ClientHomePage() {
                       style={[styles.chip, quartier === q && styles.chipActive]}
                       onPress={() => setQuartier(q)}
                     >
-                      <Text
-                        style={[
-                          styles.chipText,
-                          quartier === q && styles.chipTextActive,
-                        ]}
-                      >
-                        {q}
-                      </Text>
+                      <Text style={[styles.chipText, quartier === q && styles.chipTextActive]}>{q}</Text>
                     </TouchableOpacity>
                   ))}
                 </ScrollView>
 
-                <Text style={[styles.panelTitle, { marginTop: 14 }]}>Métier</Text>
+                <Text style={[styles.filterPanelTitle, { marginTop: Spacing[4] }]}>Métier</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                   {metiersDisponibles.map((m) => (
                     <TouchableOpacity
@@ -412,38 +348,39 @@ export default function ClientHomePage() {
                       style={[styles.chip, metier === m && styles.chipActive]}
                       onPress={() => setMetier(m)}
                     >
-                      <Text
-                        style={[
-                          styles.chipText,
-                          metier === m && styles.chipTextActive,
-                        ]}
-                      >
-                        {m}
-                      </Text>
+                      <Text style={[styles.chipText, metier === m && styles.chipTextActive]}>{m}</Text>
                     </TouchableOpacity>
                   ))}
                 </ScrollView>
               </View>
-            )}
+            ) : null}
 
-            <View style={styles.urgentCard}>
-              <View>
-                <Text style={styles.urgentMini}>⚡ INTERVENTION EXPRESS</Text>
-                <Text style={styles.urgentTitle}>Besoin urgent ?</Text>
-                <Text style={styles.urgentSub}>
-                  Trouve un artisan disponible rapidement près de toi
+            {/* ── Intervention express */}
+            <View style={styles.expressCard}>
+              <View style={styles.expressLeft}>
+                <Text style={styles.expressOverline}>⚡ INTERVENTION EXPRESS</Text>
+                <Text style={styles.expressTitle}>Besoin urgent ?</Text>
+                <Text style={styles.expressSub}>
+                  Trouve un artisan disponible{"\n"}rapidement près de toi
                 </Text>
               </View>
-
-              <TouchableOpacity style={styles.urgentBtn} onPress={() => router.push("/express/index")}>
-                <Text style={styles.urgentBtnText}>Trouver →</Text>
+              <TouchableOpacity
+                style={styles.expressBtn}
+                onPress={() => router.push("/express")}
+              >
+                <Text style={styles.expressBtnText}>Trouver →</Text>
               </TouchableOpacity>
             </View>
 
+            {/* ── Nos métiers */}
             <View style={styles.sectionHeader}>
-              <Text style={styles.sectionHeaderTitle}>Catégories</Text>
+              <View>
+                <Text style={styles.sectionOverline}>SERVICES</Text>
+                <Text style={styles.sectionTitle}>Nos métiers</Text>
+                <View style={styles.sectionRule} />
+              </View>
               <TouchableOpacity onPress={() => router.push("/search/index")}>
-                <Text style={styles.sectionHeaderLink}>Voir tout →</Text>
+                <Text style={styles.sectionLink}>Voir tout →</Text>
               </TouchableOpacity>
             </View>
 
@@ -464,9 +401,7 @@ export default function ClientHomePage() {
                 categoriesPreview.map((cat, index) => (
                   <TouchableOpacity key={`${cat.name}-${index}`} style={styles.categoryCard}>
                     <View style={styles.categoryIconBox}>
-                      <Text style={styles.categoryEmoji}>
-                        {getCategoryEmoji(index)}
-                      </Text>
+                      <Text style={styles.categoryEmoji}>{getCategoryIcon(cat.name)}</Text>
                     </View>
                     <Text style={styles.categoryName}>{cat.name}</Text>
                     <Text style={styles.categoryCount}>{cat.count} dispo.</Text>
@@ -475,17 +410,22 @@ export default function ClientHomePage() {
               )}
             </ScrollView>
 
+            {/* ── Top Artisans header */}
             <View style={styles.sectionHeader}>
-              <Text style={styles.sectionHeaderTitle}>⭐ Top Artisans</Text>
+              <View>
+                <Text style={styles.sectionOverline}>RECOMMANDÉS</Text>
+                <Text style={styles.sectionTitle}>Top Artisans</Text>
+                <View style={styles.sectionRule} />
+              </View>
               <TouchableOpacity onPress={() => router.push("/search/index")}>
-                <Text style={styles.sectionHeaderLink}>Voir tout →</Text>
+                <Text style={styles.sectionLink}>Voir tout →</Text>
               </TouchableOpacity>
             </View>
           </>
         }
         ListEmptyComponent={
           loading ? (
-            <View style={{ paddingHorizontal: Spacing[4], paddingTop: Spacing[3] }}>
+            <View style={{ paddingHorizontal: Spacing[5], paddingTop: Spacing[3] }}>
               <HomeSkeletons />
             </View>
           ) : (
@@ -503,370 +443,252 @@ export default function ClientHomePage() {
 }
 
 const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: Colors.background,
-  },
-  container: {
-    paddingBottom: 30,
-  },
-  topHero: {
-    backgroundColor: Colors.primary,
+  safe: { flex: 1, backgroundColor: LiquidColors.creamDark },
+  container: { paddingBottom: Spacing[8] },
+
+  /* ── Hero */
+  hero: {
+    backgroundColor: LiquidColors.forest,
     paddingHorizontal: Spacing[5],
     paddingTop: Spacing[3],
     paddingBottom: Spacing[6],
     borderBottomLeftRadius: Radius['3xl'],
     borderBottomRightRadius: Radius['3xl'],
   },
-  topRow: {
+  heroTop: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-start",
-    marginBottom: 18,
+    marginBottom: Spacing[5],
   },
-  userLocation: {
-    color: "#FFE2D1",
-    fontSize: 13,
-    fontWeight: "700",
-    marginBottom: 8,
+  heroLeft: { flex: 1 },
+  heroLocation: {
+    color: LiquidColors.goldLight,
+    fontSize: Typography.size.xs,
+    fontFamily: FontFamilies.bodyExtraBold,
+    letterSpacing: 1,
+    marginBottom: Spacing[2],
   },
-  helloText: {
-    color: "white",
-    fontSize: 18,
-    fontWeight: "700",
+  heroGreeting: {
+    color: LiquidColors.muted,
+    fontSize: Typography.size.md,
+    fontFamily: FontFamilies.bodyRegular,
+    marginBottom: 2,
   },
-  userName: {
-    color: "white",
-    fontSize: 32,
-    fontWeight: "900",
-    marginBottom: 6,
+  heroName: {
+    color: LiquidColors.cream,
+    fontSize: Typography.size['7xl'],
+    fontFamily: FontFamilies.displayBold,
+    letterSpacing: -0.5,
+    marginBottom: Spacing[2],
   },
-  questionText: {
-    color: "#FFE2D1",
-    fontSize: 15,
-    fontWeight: "600",
+  heroQuestion: {
+    color: LiquidColors.mutedLight,
+    fontSize: Typography.size.md,
+    fontFamily: FontFamilies.bodyRegular,
     maxWidth: 260,
-    lineHeight: 22,
+    lineHeight: Typography.size.md * 1.5,
   },
-  notifyBtn: {
-    backgroundColor: "#F97B36",
-    width: 54,
-    height: 54,
-    borderRadius: 18,
-    alignItems: "center",
-    justifyContent: "center",
+  notifBtn: {
     marginTop: 4,
+    marginLeft: Spacing[3],
   },
-  notifyIcon: {
-    fontSize: 24,
-  },
+
+  /* ── Search bar */
   searchBar: {
-    backgroundColor: "white",
-    borderRadius: 22,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    backgroundColor: LiquidColors.creamOverlay,
+    borderRadius: Radius['2xl'],
+    paddingHorizontal: Spacing[4],
+    paddingVertical: Spacing[2] + 2,
     flexDirection: "row",
     alignItems: "center",
+    gap: Spacing[2],
   },
-  searchBarIcon: {
-    fontSize: 20,
-    marginRight: 8,
-  },
-  searchBarInput: {
+  searchIcon: { fontSize: 18 },
+  searchInput: {
     flex: 1,
-    fontSize: 15,
-    color: "#1C1412",
+    fontSize: Typography.size.md,
+    fontFamily: FontFamilies.bodyRegular,
+    color: LiquidColors.ink,
+    paddingVertical: 2,
   },
   filterBtn: {
-    backgroundColor: "#F35B04",
-    borderRadius: 16,
-    paddingHorizontal: 18,
-    paddingVertical: 12,
+    backgroundColor: LiquidColors.primary,
+    borderRadius: Radius.lg,
+    paddingHorizontal: Spacing[4],
+    paddingVertical: Spacing[2] + 2,
+  },
+  filterBtnActive: {
+    backgroundColor: LiquidColors.gold,
   },
   filterBtnText: {
-    color: "white",
-    fontWeight: "800",
-    fontSize: 14,
+    color: LiquidColors.cream,
+    fontFamily: FontFamilies.bodyBold,
+    fontSize: Typography.size.sm,
   },
+
+  /* ── Filters panel */
   filtersPanel: {
-    backgroundColor: "white",
-    marginHorizontal: 18,
-    marginTop: 16,
-    borderRadius: 22,
-    borderWidth: 1.5,
-    borderColor: "#E8D9CF",
-    padding: 16,
+    backgroundColor: LiquidColors.cream,
+    marginHorizontal: Spacing[4],
+    marginTop: Spacing[4],
+    borderRadius: Radius['2xl'],
+    borderWidth: 1,
+    borderColor: LiquidColors.goldBorder,
+    padding: Spacing[4],
+    ...LiquidShadows.card,
   },
-  panelTitle: {
-    fontSize: 14,
-    fontWeight: "800",
-    color: "#1C1412",
-    marginBottom: 8,
+  filterPanelTitle: {
+    fontSize: Typography.size.xs,
+    fontFamily: FontFamilies.bodyExtraBold,
+    color: LiquidColors.ink,
+    letterSpacing: 1,
+    textTransform: "uppercase",
+    marginBottom: Spacing[2],
   },
   chip: {
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 999,
-    backgroundColor: "#FFFDFC",
-    borderWidth: 1.4,
-    borderColor: "#E7D8CF",
-    marginRight: 10,
+    paddingHorizontal: Spacing[3],
+    paddingVertical: Spacing[2],
+    borderRadius: Radius.full,
+    backgroundColor: LiquidColors.creamDark,
+    borderWidth: 1,
+    borderColor: LiquidColors.goldBorder,
+    marginRight: Spacing[2],
   },
   chipActive: {
-    backgroundColor: "#F35B04",
-    borderColor: "#F35B04",
+    backgroundColor: LiquidColors.primary,
+    borderColor: LiquidColors.primary,
   },
   chipText: {
-    color: "#6F625C",
-    fontWeight: "700",
-    fontSize: 13,
+    color: LiquidColors.muted,
+    fontFamily: FontFamilies.bodySemiBold,
+    fontSize: Typography.size.base,
   },
-  chipTextActive: {
-    color: "white",
-  },
-  urgentCard: {
-    backgroundColor: "#230900",
-    marginHorizontal: 18,
-    marginTop: 18,
-    borderRadius: 26,
-    padding: 20,
+  chipTextActive: { color: LiquidColors.cream },
+
+  /* ── Express card */
+  expressCard: {
+    backgroundColor: LiquidColors.forest,
+    marginHorizontal: Spacing[4],
+    marginTop: Spacing[5],
+    borderRadius: Radius['2xl'],
+    padding: Spacing[5],
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    borderWidth: 1,
+    borderColor: LiquidColors.glassBorder,
+    ...LiquidShadows.elevated,
   },
-  urgentMini: {
-    color: "#FFB15E",
-    fontWeight: "900",
-    fontSize: 12,
+  expressLeft: { flex: 1 },
+  expressOverline: {
+    color: LiquidColors.gold,
+    fontFamily: FontFamilies.bodyExtraBold,
+    fontSize: Typography.size.xs,
     letterSpacing: 2,
-    marginBottom: 8,
+    marginBottom: Spacing[2],
   },
-  urgentTitle: {
-    color: "white",
-    fontSize: 22,
-    fontWeight: "900",
+  expressTitle: {
+    color: LiquidColors.cream,
+    fontSize: Typography.size['5xl'],
+    fontFamily: FontFamilies.displayBold,
+    letterSpacing: -0.3,
+    marginBottom: Spacing[1],
+  },
+  expressSub: {
+    color: LiquidColors.muted,
+    fontSize: Typography.size.sm,
+    fontFamily: FontFamilies.bodyRegular,
+    lineHeight: Typography.size.sm * 1.6,
+    maxWidth: 180,
+  },
+  expressBtn: {
+    backgroundColor: LiquidColors.gold,
+    borderRadius: Radius.xl,
+    paddingHorizontal: Spacing[4],
+    paddingVertical: Spacing[3],
+    marginLeft: Spacing[3],
+    ...LiquidShadows.goldGlow,
+  },
+  expressBtnText: {
+    color: LiquidColors.forest,
+    fontFamily: FontFamilies.bodyExtraBold,
+    fontSize: Typography.size.sm,
+  },
+
+  /* ── Section headers */
+  sectionHeader: {
+    marginTop: Spacing[6],
+    marginBottom: Spacing[4],
+    paddingHorizontal: Spacing[4],
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-end",
+  },
+  sectionOverline: {
+    color: LiquidColors.gold,
+    fontSize: Typography.size.xs,
+    fontFamily: FontFamilies.bodyExtraBold,
+    letterSpacing: 2,
+    marginBottom: 2,
+  },
+  sectionTitle: {
+    fontSize: Typography.size['6xl'],
+    fontFamily: FontFamilies.displayBold,
+    color: LiquidColors.ink,
+    letterSpacing: -0.3,
+  },
+  sectionRule: {
+    width: 28,
+    height: 2,
+    backgroundColor: LiquidColors.gold,
+    borderRadius: 1,
+    marginTop: 4,
+  },
+  sectionLink: {
+    color: LiquidColors.primary,
+    fontFamily: FontFamilies.bodyBold,
+    fontSize: Typography.size.sm,
     marginBottom: 4,
   },
-  urgentSub: {
-    color: "#CDB8AE",
-    fontSize: 14,
-    lineHeight: 20,
-    maxWidth: 190,
-  },
-  urgentBtn: {
-    backgroundColor: "#F35B04",
-    borderRadius: 18,
-    paddingHorizontal: 18,
-    paddingVertical: 14,
-  },
-  urgentBtnText: {
-    color: "white",
-    fontWeight: "900",
-    fontSize: 14,
-  },
-  sectionHeader: {
-    marginTop: 22,
-    marginBottom: 12,
-    paddingHorizontal: 18,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  sectionHeaderTitle: {
-    fontSize: 24,
-    fontWeight: "900",
-    color: "#1C1412",
-  },
-  sectionHeaderLink: {
-    color: "#F35B04",
-    fontWeight: "900",
-    fontSize: 14,
-  },
+
+  /* ── Category cards */
   categoriesRow: {
-    paddingHorizontal: 18,
+    paddingHorizontal: Spacing[4],
     paddingBottom: 4,
   },
   categoryCard: {
-    width: 146,
-    backgroundColor: "white",
-    borderRadius: 22,
-    borderWidth: 1.5,
-    borderColor: "#E8D9CF",
-    padding: 16,
-    marginRight: 14,
+    width: 136,
+    backgroundColor: LiquidColors.cream,
+    borderRadius: Radius['2xl'],
+    borderWidth: 1,
+    borderColor: LiquidColors.goldBorder,
+    padding: Spacing[4],
+    marginRight: Spacing[3],
     alignItems: "flex-start",
+    ...LiquidShadows.card,
   },
   categoryIconBox: {
-    width: 56,
-    height: 56,
-    borderRadius: 16,
-    backgroundColor: "#F5F0EA",
+    width: 52,
+    height: 52,
+    borderRadius: Radius.lg,
+    backgroundColor: LiquidColors.creamDark,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 14,
+    marginBottom: Spacing[3],
+    borderWidth: 1,
+    borderColor: LiquidColors.goldBorder,
   },
-  categoryEmoji: {
-    fontSize: 26,
-  },
+  categoryEmoji: { fontSize: 24 },
   categoryName: {
-    color: "#1C1412",
-    fontSize: 15,
-    fontWeight: "900",
-    marginBottom: 6,
+    color: LiquidColors.ink,
+    fontSize: Typography.size.md,
+    fontFamily: FontFamilies.bodyBold,
+    marginBottom: Spacing[1],
   },
   categoryCount: {
-    color: "#92847D",
-    fontSize: 13,
-    fontWeight: "700",
-  },
-  artisanCard: {
-    backgroundColor: "white",
-    borderRadius: 24,
-    borderWidth: 1.5,
-    borderColor: "#E7D8CF",
-    padding: 16,
-    marginHorizontal: 18,
-    marginBottom: 14,
-  },
-  artisanLeft: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-  },
-  avatarBox: {
-    width: 74,
-    height: 74,
-    borderRadius: 22,
-    backgroundColor: "#EAEAFB",
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: 14,
-  },
-  avatarLetters: {
-    fontSize: 24,
-    fontWeight: "900",
-    color: "#3461E2",
-  },
-  avatarImage: {
-    width: 74,
-    height: 74,
-    borderRadius: 22,
-    marginRight: 14,
-  },
-  artisanName: {
-    color: "#1C1412",
-    fontSize: 19,
-    fontWeight: "900",
-    marginBottom: 2,
-  },
-  artisanJob: {
-    color: "#3461E2",
-    fontSize: 14,
-    fontWeight: "900",
-    marginBottom: 6,
-  },
-  priceText: {
-    color: "#1C1412",
-    fontSize: 13,
-    fontWeight: "800",
-    marginBottom: 6,
-  },
-  availabilityText: {
-    fontSize: 12,
-    fontWeight: "800",
-    marginBottom: 6,
-  },
-  ratingRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: 6,
-  },
-  stars: {
-    fontSize: 15,
-  },
-  ratingValue: {
-    color: "#8E817A",
-    fontSize: 14,
-    fontWeight: "700",
-  },
-  badgeMini: {
-    backgroundColor: "#EEF3FF",
-    color: "#3461E2",
-    fontSize: 12,
-    fontWeight: "900",
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
-    overflow: "hidden",
-  },
-  distanceBox: {
-    position: "absolute",
-    right: 16,
-    top: 20,
-    alignItems: "center",
-    gap: 8,
-  },
-  dot: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-  },
-  locationText: {
-    color: "#8E817A",
-    fontSize: 13,
-    fontWeight: "800",
-  },
-  bottomRow: {
-    flexDirection: "row",
-    gap: 10,
-    marginTop: 18,
-  },
-  secondaryBtn: {
-    flex: 1,
-    borderRadius: 18,
-    borderWidth: 1.5,
-    borderColor: "#E7D8CF",
-    paddingVertical: 13,
-    alignItems: "center",
-    backgroundColor: "#FFFDFC",
-  },
-  secondaryBtnText: {
-    color: "#3A2E2A",
-    fontWeight: "900",
-    fontSize: 14,
-  },
-  primaryBtn: {
-    flex: 1,
-    borderRadius: 18,
-    backgroundColor: "#F35B04",
-    paddingVertical: 13,
-    alignItems: "center",
-  },
-  primaryBtnText: {
-    color: "white",
-    fontWeight: "900",
-    fontSize: 14,
-  },
-  emptyBox: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 60,
-  },
-  emptyEmoji: {
-    fontSize: 42,
-    marginBottom: 10,
-  },
-  emptyTitle: {
-    fontSize: 18,
-    fontWeight: "900",
-    color: "#1C1412",
-    marginBottom: 6,
-  },
-  emptyText: {
-    textAlign: "center",
-    fontSize: 14,
-    color: "#8F837D",
-    lineHeight: 20,
-    maxWidth: 280,
+    color: LiquidColors.muted,
+    fontSize: Typography.size.xs,
+    fontFamily: FontFamilies.bodyMedium,
   },
 });

@@ -12,8 +12,10 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import ErrorState from "../../src/components/ErrorState";
 import { supabase } from "../../src/lib/supabase";
-import { Colors, Radius, Shadow, Spacing, Typography } from "../../src/design/tokens";
-import { Avatar, StatCard, Badge, StatusIndicator, EmptyState } from "../../src/components/ui";
+import { LiquidColors, LiquidShadows, Radius, Spacing, Typography } from "../../src/design/tokens";
+import { FontFamilies, useLiquidFonts } from "../../src/design/fonts";
+import { EmptyState } from "../../src/components/ui";
+import { LiquidAvatar, LiquidBadge, GlassCard } from "../../src/design/components";
 
 type ArtisanProfile = {
   id: string;
@@ -60,25 +62,42 @@ function formatDate(value?: string | null) {
   return d.toLocaleString("fr-FR");
 }
 
+function getMissionStatusVariant(status: string | null): "gold" | "green" | "muted" | "error" | "success" {
+  switch (status) {
+    case "pending": return "gold";
+    case "accepted": return "green";
+    case "completed": return "success";
+    case "cancelled": return "error";
+    default: return "muted";
+  }
+}
+
+function getMissionStatusLabel(status: string | null) {
+  switch (status) {
+    case "pending": return "En attente";
+    case "accepted": return "Acceptée";
+    case "completed": return "Terminée";
+    case "cancelled": return "Annulée";
+    default: return status ?? "Inconnu";
+  }
+}
+
 export default function ArtisanDashboard() {
   const router = useRouter();
+  useLiquidFonts();
+
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-
   const [artisan, setArtisan] = useState<ArtisanProfile | null>(null);
   const [missions, setMissions] = useState<Mission[]>([]);
   const [newMissionAlert, setNewMissionAlert] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const lastInsertedMissionIdRef = useRef<string | null>(null);
-
-  const channelRef = useRef<any>(null);
+  const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
 
   const loadData = async () => {
     try {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
+      const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
       const { data: artisanData, error: artisanError } = await supabase
@@ -97,14 +116,13 @@ export default function ArtisanDashboard() {
           .eq("artisan_id", artisanData.id)
           .order("created_at", { ascending: false })
           .limit(50);
-
         if (missionsError) throw missionsError;
         setMissions((missionsData as Mission[]) || []);
       } else {
         setMissions([]);
       }
-    } catch (error) {
-      console.error("Erreur dashboard artisan:", error);
+    } catch (err) {
+      console.error("Erreur dashboard artisan:", err);
       setError("Impossible de charger le tableau de bord. Réessaie.");
     } finally {
       setLoading(false);
@@ -117,47 +135,29 @@ export default function ArtisanDashboard() {
 
     const setupRealtime = async () => {
       await loadData();
-
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
+      const { data: { user } } = await supabase.auth.getUser();
       if (!user || !mounted) return;
 
       const { data: artisanData } = await supabase
-        .from("artisans")
-        .select("id")
-        .eq("user_id", user.id)
-        .maybeSingle();
+        .from("artisans").select("id").eq("user_id", user.id).maybeSingle();
 
       if (!artisanData?.id || !mounted) return;
 
       const channel = supabase
         .channel(`artisan-dashboard-${artisanData.id}`)
-        .on(
-          "postgres_changes",
-          {
-            event: "*",
-            schema: "public",
-            table: "bookings",
-            filter: `artisan_id=eq.${artisanData.id}`,
-          },
-          async (payload: any) => {
-            if (payload.eventType === "INSERT") {
-              const newRow = payload.new;
-              if (
-                newRow?.id &&
-                newRow?.status === "pending" &&
-                newRow.id !== lastInsertedMissionIdRef.current
-              ) {
-                lastInsertedMissionIdRef.current = newRow.id;
-                setNewMissionAlert(true);
-              }
+        .on("postgres_changes", {
+          event: "*", schema: "public", table: "bookings",
+          filter: `artisan_id=eq.${artisanData.id}`,
+        }, async (payload: { eventType: string; new: { id?: string; status?: string } }) => {
+          if (payload.eventType === "INSERT") {
+            const newRow = payload.new;
+            if (newRow?.id && newRow?.status === "pending" && newRow.id !== lastInsertedMissionIdRef.current) {
+              lastInsertedMissionIdRef.current = newRow.id;
+              setNewMissionAlert(true);
             }
-
-            await loadData();
           }
-        )
+          await loadData();
+        })
         .subscribe();
 
       channelRef.current = channel;
@@ -167,56 +167,24 @@ export default function ArtisanDashboard() {
 
     return () => {
       mounted = false;
-      if (channelRef.current) {
-        supabase.removeChannel(channelRef.current);
-      }
+      if (channelRef.current) supabase.removeChannel(channelRef.current);
     };
   }, []);
 
-  const onRefresh = async () => {
-    setRefreshing(true);
-    setError(null);
-    await loadData();
-  };
+  const onRefresh = async () => { setRefreshing(true); setError(null); await loadData(); };
+  const reload = async () => { setLoading(true); setError(null); await loadData(); };
 
-  const reload = async () => {
-    setLoading(true);
-    setError(null);
-    await loadData();
-  };
-
-  const pendingMissions = useMemo(
-    () => missions.filter((m) => m.status === "pending").length,
-    [missions]
-  );
-
-  const acceptedMissions = useMemo(
-    () => missions.filter((m) => m.status === "accepted").length,
-    [missions]
-  );
-
-  const completedMissions = useMemo(
-    () => missions.filter((m) => m.status === "completed").length,
-    [missions]
-  );
-
-  const cancelledMissions = useMemo(
-    () => missions.filter((m) => m.status === "cancelled").length,
-    [missions]
-  );
-
-  const verificationLabel =
-    artisan?.verification_status === "verified"
-      ? "✅ Vérifié"
-      : artisan?.verification_status === "pending"
-      ? "⏳ Vérification en attente"
-      : "📄 Vérification en attente";
-
-  const availabilityLabel = artisan?.is_available
-    ? "🟢 Disponible"
-    : "⚪ Indisponible";
-
+  const pendingMissions = useMemo(() => missions.filter((m) => m.status === "pending").length, [missions]);
+  const acceptedMissions = useMemo(() => missions.filter((m) => m.status === "accepted").length, [missions]);
+  const completedMissions = useMemo(() => missions.filter((m) => m.status === "completed").length, [missions]);
+  const cancelledMissions = useMemo(() => missions.filter((m) => m.status === "cancelled").length, [missions]);
   const latestMissions = useMemo(() => missions.slice(0, 3), [missions]);
+
+  const verificationBadge = artisan?.verification_status === "verified" || artisan?.is_verified
+    ? "Vérifié ✓"
+    : artisan?.verification_status === "pending"
+    ? "En attente"
+    : "Non vérifié";
 
   if (loading) {
     return (
@@ -239,131 +207,164 @@ export default function ArtisanDashboard() {
       <ScrollView
         contentContainerStyle={styles.container}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={LiquidColors.gold}
+            colors={[LiquidColors.gold]}
+          />
         }
       >
-        {newMissionAlert && (
+        {/* ── Live mission alert */}
+        {newMissionAlert ? (
           <View style={styles.liveAlert}>
+            <View style={styles.liveAlertDot} />
             <View style={{ flex: 1 }}>
-              <Text style={styles.liveAlertTitle}>🔔 Nouvelle mission reçue</Text>
-              <Text style={styles.liveAlertText}>
-                Un client vient de t’envoyer une nouvelle demande.
-              </Text>
+              <Text style={styles.liveAlertTitle}>Nouvelle mission reçue</Text>
+              <Text style={styles.liveAlertText}>Un client vient de t'envoyer une demande.</Text>
             </View>
-
             <View style={styles.liveAlertActions}>
               <TouchableOpacity
                 style={styles.liveAlertBtn}
-                onPress={() => {
-                  setNewMissionAlert(false);
-                  router.push("/(artisan)/missions");
-                }}
+                onPress={() => { setNewMissionAlert(false); router.push("/(artisan)/missions"); }}
               >
                 <Text style={styles.liveAlertBtnText}>Voir</Text>
               </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.liveAlertClose}
-                onPress={() => setNewMissionAlert(false)}
-              >
+              <TouchableOpacity style={styles.liveAlertClose} onPress={() => setNewMissionAlert(false)}>
                 <Text style={styles.liveAlertCloseText}>✕</Text>
               </TouchableOpacity>
             </View>
           </View>
-        )}
+        ) : null}
 
-        <View style={styles.hero}>
+        {/* ── Hero card */}
+        <GlassCard style={styles.heroCard}>
           <View style={styles.heroTop}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.hello}>{getGreeting()} 👋</Text>
-              <Text style={styles.name}>{artisan?.full_name || "Artisan"}</Text>
-              <Text style={styles.subtitle}>
-                Gère tes missions et développe ton activité.
-              </Text>
+              <Text style={styles.heroGreeting}>{getGreeting()}</Text>
+              <Text style={styles.heroName}>{artisan?.full_name || "Artisan"}</Text>
+              <Text style={styles.heroSubtitle}>Gère tes missions et développe ton activité.</Text>
             </View>
-
-            {artisan?.avatar_url ? (
-              <Image source={{ uri: artisan.avatar_url }} style={styles.avatar} />
-            ) : (
-              <View style={styles.avatarPlaceholder}>
-                <Text style={styles.avatarPlaceholderText}>👤</Text>
-              </View>
-            )}
+            <LiquidAvatar name={artisan?.full_name} uri={artisan?.avatar_url} size="lg" dark />
           </View>
 
-          <View style={styles.rowWrap}>
+          {/* Location + status pills */}
+          <View style={styles.pillsRow}>
             <View style={styles.locationPill}>
-              <Text style={styles.locationText}>
-                📍 {artisan?.quartier || "Zone"}, {artisan?.city || "Ville"}
-              </Text>
+              <Text style={styles.pillText}>📍 {artisan?.quartier || "Zone"}, {artisan?.city || "Ville"}</Text>
             </View>
-
-            <View
-              style={[
-                styles.statusPill,
-                artisan?.is_available
-                  ? styles.availablePill
-                  : styles.unavailablePill,
-              ]}
-            >
-              <Text style={styles.statusPillText}>{availabilityLabel}</Text>
+            <View style={[styles.statusPill, artisan?.is_available ? styles.pillAvailable : styles.pillUnavailable]}>
+              <Text style={styles.pillText}>
+                {artisan?.is_available ? "🟢 Disponible" : "⚪ Indisponible"}
+              </Text>
             </View>
           </View>
 
-          <View style={styles.priceBox}>
-            <Text style={styles.priceLabel}>Tarif de base</Text>
-            <Text style={styles.priceValue}>
-              {artisan?.base_price ? `${artisan.base_price} FCFA` : "Non défini"}
+          {/* Rating + badge */}
+          <View style={styles.ratingRow}>
+            <View style={styles.ratingBox}>
+              <Text style={styles.ratingStars}>★★★★★</Text>
+              <Text style={styles.ratingValue}>
+                {artisan?.rating_avg ? Number(artisan.rating_avg).toFixed(1) : "—"}
+              </Text>
+            </View>
+            <LiquidBadge
+              label={verificationBadge}
+              variant={artisan?.is_verified || artisan?.verification_status === "verified" ? "success" : "muted"}
+            />
+            {artisan?.badge ? (
+              <LiquidBadge label={artisan.badge} variant="gold" />
+            ) : null}
+          </View>
+
+          {/* Tarif de base */}
+          <View style={styles.tarifBox}>
+            <Text style={styles.tarifLabel}>Tarif de base</Text>
+            <Text style={styles.tarifValue}>
+              {artisan?.base_price ? `${artisan.base_price.toLocaleString()} FCFA` : "Non défini"}
             </Text>
           </View>
+        </GlassCard>
+
+        {/* ── Stats grid */}
+        <View style={styles.statsRow}>
+          <View style={styles.statCard}>
+            <Text style={styles.statValue}>{pendingMissions}</Text>
+            <Text style={styles.statLabel}>En attente</Text>
+            <View style={[styles.statAccent, { backgroundColor: LiquidColors.gold }]} />
+          </View>
+          <View style={styles.statCard}>
+            <Text style={styles.statValue}>{acceptedMissions}</Text>
+            <Text style={styles.statLabel}>Acceptées</Text>
+            <View style={[styles.statAccent, { backgroundColor: LiquidColors.primaryLight }]} />
+          </View>
+          <View style={styles.statCard}>
+            <Text style={styles.statValue}>{completedMissions}</Text>
+            <Text style={styles.statLabel}>Terminées</Text>
+            <View style={[styles.statAccent, { backgroundColor: LiquidColors.success }]} />
+          </View>
+        </View>
+        <View style={styles.statsRow}>
+          <View style={styles.statCard}>
+            <Text style={styles.statValue}>{cancelledMissions}</Text>
+            <Text style={styles.statLabel}>Annulées</Text>
+            <View style={[styles.statAccent, { backgroundColor: LiquidColors.error }]} />
+          </View>
+          <View style={styles.statCard}>
+            <Text style={styles.statValue}>
+              {artisan?.rating_avg ? Number(artisan.rating_avg).toFixed(1) : "—"}
+            </Text>
+            <Text style={styles.statLabel}>Note</Text>
+            <View style={[styles.statAccent, { backgroundColor: LiquidColors.goldLight }]} />
+          </View>
+          <View style={styles.statCard}>
+            <Text style={styles.statValue}>{artisan?.jobs_count || 0}</Text>
+            <Text style={styles.statLabel}>Total jobs</Text>
+            <View style={[styles.statAccent, { backgroundColor: LiquidColors.primary }]} />
+          </View>
         </View>
 
-        <View style={styles.statsGrid}>
-          <StatCard label="En attente" value={pendingMissions} accent={Colors.warning} style={{ flex: 1 }} />
-          <StatCard label="Acceptées" value={acceptedMissions} accent={Colors.info} style={{ flex: 1 }} />
-          <StatCard label="Terminées" value={completedMissions} accent={Colors.secondary} style={{ flex: 1 }} />
-        </View>
-        <View style={styles.statsGrid}>
-          <StatCard label="Refusées" value={cancelledMissions} accent={Colors.error} style={{ flex: 1 }} />
-          <StatCard
-            label="Note"
-            value={artisan?.rating_avg ? Number(artisan.rating_avg).toFixed(1) : "-"}
-            accent={Colors.accent}
-            style={{ flex: 1 }}
-          />
-          <StatCard label="Total jobs" value={artisan?.jobs_count || 0} accent={Colors.primary} style={{ flex: 1 }} />
-        </View>
+        {/* ── Profil alert */}
+        {!artisan?.is_verified ? (
+          <View style={styles.profileAlert}>
+            <Text style={styles.alertIcon}>⚠️</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.alertTitle}>Statut du profil</Text>
+              <Text style={styles.alertText}>
+                {verificationBadge}. Complète ton profil pour être plus visible.
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={styles.alertBtn}
+              onPress={() => router.push("/(artisan)/profile")}
+            >
+              <Text style={styles.alertBtnText}>Compléter</Text>
+            </TouchableOpacity>
+          </View>
+        ) : null}
 
-        <View style={styles.alertCard}>
-          <Text style={styles.alertTitle}>⚠️ Statut du profil</Text>
-          <Text style={styles.alertText}>
-            {verificationLabel}. Complète ton profil pour être plus visible.
-          </Text>
-          <TouchableOpacity
-            style={styles.alertBtn}
-            onPress={() => router.push("/(artisan)/profile")}
-          >
-            <Text style={styles.alertBtnText}>Compléter →</Text>
-          </TouchableOpacity>
-        </View>
-
+        {/* ── Abonnement */}
         <View style={styles.planCard}>
           <View>
-            <Text style={styles.planTitle}>Mon abonnement</Text>
-            <Text style={styles.planValue}>
-              {artisan?.plan || "starter"} • {artisan?.badge || "Nouveau"}
-            </Text>
+            <Text style={styles.planOverline}>ABONNEMENT</Text>
+            <Text style={styles.planName}>{artisan?.plan || "starter"}</Text>
+            <Text style={styles.planBadge}>{artisan?.badge || "Nouveau"}</Text>
           </View>
           <TouchableOpacity
             style={styles.planBtn}
             onPress={() => router.push("/(artisan)/profile")}
           >
-            <Text style={styles.planBtnText}>Voir profil</Text>
+            <Text style={styles.planBtnText}>Voir profil →</Text>
           </TouchableOpacity>
         </View>
 
+        {/* ── Dernières missions */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Dernières missions</Text>
+          <View>
+            <Text style={styles.sectionOverline}>ACTIVITÉ</Text>
+            <Text style={styles.sectionTitle}>Dernières missions</Text>
+            <View style={styles.sectionRule} />
+          </View>
           <TouchableOpacity onPress={() => router.push("/(artisan)/missions")}>
             <Text style={styles.sectionLink}>Voir tout →</Text>
           </TouchableOpacity>
@@ -381,341 +382,332 @@ export default function ArtisanDashboard() {
             <View key={m.id} style={styles.missionCard}>
               <View style={styles.missionTop}>
                 <Text style={styles.missionTitle}>Mission</Text>
-                <Text style={styles.missionStatus}>{m.status || "pending"}</Text>
+                <LiquidBadge
+                  label={getMissionStatusLabel(m.status)}
+                  variant={getMissionStatusVariant(m.status)}
+                />
               </View>
 
-              <Text style={styles.missionDesc}>
-                {m.description || "Aucune description"}
-              </Text>
+              <Text style={styles.missionDesc}>{m.description || "Aucune description"}</Text>
 
-              <Text style={styles.missionMeta}>
-                📍 {m.address || "Adresse non précisée"}
-              </Text>
-
-              <Text style={styles.missionMeta}>
-                🕒 {formatDate(m.scheduled_at)}
-              </Text>
+              <Text style={styles.missionMeta}>📍 {m.address || "Adresse non précisée"}</Text>
+              <Text style={styles.missionMeta}>🕒 {formatDate(m.scheduled_at)}</Text>
 
               {m.is_express ? (
-                <Text style={styles.express}>⚡ Intervention express</Text>
+                <Text style={styles.expressTag}>⚡ Intervention express</Text>
               ) : null}
 
               <TouchableOpacity
-                style={styles.primaryBtn}
+                style={styles.missionBtn}
                 onPress={() => router.push("/(artisan)/missions")}
               >
-                <Text style={styles.primaryBtnText}>Gérer cette mission</Text>
+                <Text style={styles.missionBtnText}>Gérer cette mission →</Text>
               </TouchableOpacity>
             </View>
           ))
         )}
+
+        <View style={{ height: Spacing[6] }} />
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: "#F6F1EA" },
-  container: { padding: 18, paddingBottom: 40 },
-  loaderWrap: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  loaderText: {
-    marginTop: 12,
-    color: "#7B6F6A",
-    fontWeight: "600",
-  },
+  safe: { flex: 1, backgroundColor: LiquidColors.creamDark },
+  container: { padding: Spacing[4], paddingBottom: Spacing[10] },
+
+  /* ── Live alert */
   liveAlert: {
-    backgroundColor: "#FFF4ED",
-    borderWidth: 1.5,
-    borderColor: "#F1C8B5",
-    borderRadius: 20,
-    padding: 16,
-    marginBottom: 16,
+    backgroundColor: "rgba(196,152,42,0.1)",
+    borderWidth: 1,
+    borderColor: LiquidColors.goldBorder,
+    borderRadius: Radius.xl,
+    padding: Spacing[4],
+    marginBottom: Spacing[4],
     flexDirection: "row",
-    gap: 12,
+    gap: Spacing[3],
     alignItems: "center",
+  },
+  liveAlertDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: LiquidColors.gold,
   },
   liveAlertTitle: {
-    fontSize: 16,
-    fontWeight: "900",
-    color: "#1C1412",
-    marginBottom: 4,
+    fontSize: Typography.size.md,
+    fontFamily: FontFamilies.bodyBold,
+    color: LiquidColors.ink,
+    marginBottom: 2,
   },
   liveAlertText: {
-    fontSize: 13,
-    color: "#7B6F6A",
-    lineHeight: 18,
+    fontSize: Typography.size.sm,
+    fontFamily: FontFamilies.bodyRegular,
+    color: LiquidColors.muted,
   },
-  liveAlertActions: {
-    alignItems: "center",
-    gap: 8,
-  },
+  liveAlertActions: { alignItems: "center", gap: Spacing[2] },
   liveAlertBtn: {
-    backgroundColor: "#E85D1F",
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    backgroundColor: LiquidColors.gold,
+    borderRadius: Radius.md,
+    paddingHorizontal: Spacing[3],
+    paddingVertical: Spacing[2],
+    ...LiquidShadows.goldGlow,
   },
-  liveAlertBtnText: {
-    color: "white",
-    fontWeight: "800",
-  },
+  liveAlertBtnText: { color: LiquidColors.forest, fontFamily: FontFamilies.bodyBold, fontSize: Typography.size.sm },
   liveAlertClose: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    backgroundColor: "white",
+    width: 32,
+    height: 32,
+    borderRadius: Radius.md,
+    backgroundColor: LiquidColors.creamDark,
     borderWidth: 1,
-    borderColor: "#E7D8CF",
+    borderColor: LiquidColors.goldBorder,
     alignItems: "center",
     justifyContent: "center",
   },
-  liveAlertCloseText: {
-    color: "#1C1412",
-    fontWeight: "900",
+  liveAlertCloseText: { color: LiquidColors.muted, fontFamily: FontFamilies.bodyBold, fontSize: Typography.size.sm },
+
+  /* ── Hero */
+  heroCard: { marginBottom: Spacing[4] },
+  heroTop: { flexDirection: "row", alignItems: "flex-start", marginBottom: Spacing[4] },
+  heroGreeting: {
+    color: LiquidColors.goldLight,
+    fontSize: Typography.size.sm,
+    fontFamily: FontFamilies.bodyMedium,
+    marginBottom: 2,
   },
-  hero: {
-    backgroundColor: "#1C0A00",
-    borderRadius: 26,
-    padding: 22,
-    marginBottom: 16,
+  heroName: {
+    color: LiquidColors.cream,
+    fontSize: Typography.size['6xl'],
+    fontFamily: FontFamilies.displayBold,
+    letterSpacing: -0.5,
+    marginBottom: Spacing[2],
   },
-  heroTop: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    marginBottom: 12,
+  heroSubtitle: {
+    color: LiquidColors.muted,
+    fontSize: Typography.size.sm,
+    fontFamily: FontFamilies.bodyRegular,
+    lineHeight: Typography.size.sm * 1.6,
+    maxWidth: 200,
   },
-  hello: {
-    color: "#F6C8B0",
-    fontSize: 14,
-    fontWeight: "700",
-    marginBottom: 4,
-  },
-  name: {
-    color: "white",
-    fontSize: 30,
-    fontWeight: "900",
-    marginBottom: 8,
-  },
-  subtitle: {
-    color: "#E8D7CF",
-    fontSize: 14,
-    lineHeight: 20,
-  },
-  avatar: {
-    width: 72,
-    height: 72,
-    borderRadius: 22,
-    marginLeft: 14,
-  },
-  avatarPlaceholder: {
-    width: 72,
-    height: 72,
-    borderRadius: 22,
-    backgroundColor: "#2A130B",
-    alignItems: "center",
-    justifyContent: "center",
-    marginLeft: 14,
-  },
-  avatarPlaceholderText: {
-    fontSize: 28,
-  },
-  rowWrap: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 10,
-    marginBottom: 14,
-  },
+
+  pillsRow: { flexDirection: "row", flexWrap: "wrap", gap: Spacing[2], marginBottom: Spacing[3] },
   locationPill: {
-    backgroundColor: "#2A130B",
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    backgroundColor: LiquidColors.glass,
+    borderRadius: Radius.full,
+    paddingHorizontal: Spacing[3],
+    paddingVertical: Spacing[1] + 2,
+    borderWidth: 1,
+    borderColor: LiquidColors.glassBorder,
   },
-  locationText: { color: "white", fontSize: 12, fontWeight: "700" },
   statusPill: {
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    borderRadius: Radius.full,
+    paddingHorizontal: Spacing[3],
+    paddingVertical: Spacing[1] + 2,
+    borderWidth: 1,
+    borderColor: LiquidColors.glassBorder,
   },
-  availablePill: {
-    backgroundColor: "#153E2B",
+  pillAvailable: { backgroundColor: "rgba(39,174,96,0.2)" },
+  pillUnavailable: { backgroundColor: LiquidColors.glass },
+  pillText: { color: LiquidColors.cream, fontSize: Typography.size.xs, fontFamily: FontFamilies.bodyBold },
+
+  ratingRow: { flexDirection: "row", alignItems: "center", gap: Spacing[2], marginBottom: Spacing[3] },
+  ratingBox: { flexDirection: "row", alignItems: "center", gap: Spacing[1] },
+  ratingStars: { color: LiquidColors.gold, fontSize: Typography.size.sm },
+  ratingValue: { color: LiquidColors.goldLight, fontSize: Typography.size.sm, fontFamily: FontFamilies.bodyBold },
+
+  tarifBox: {
+    backgroundColor: "rgba(10,61,46,0.4)",
+    borderRadius: Radius.lg,
+    padding: Spacing[3],
+    borderWidth: 1,
+    borderColor: LiquidColors.glassBorder,
   },
-  unavailablePill: {
-    backgroundColor: "#3A2A2A",
-  },
-  statusPillText: {
-    color: "white",
-    fontSize: 12,
-    fontWeight: "800",
-  },
-  priceBox: {
-    backgroundColor: "#2A130B",
-    borderRadius: 18,
-    padding: 14,
-  },
-  priceLabel: {
-    color: "#C9B7AE",
-    fontSize: 12,
-    fontWeight: "700",
-    marginBottom: 4,
-  },
-  priceValue: {
-    color: "white",
-    fontSize: 20,
-    fontWeight: "900",
-  },
-  statsGrid: {
+  tarifLabel: { color: LiquidColors.muted, fontSize: Typography.size.xs, fontFamily: FontFamilies.bodySemiBold, marginBottom: 2 },
+  tarifValue: { color: LiquidColors.cream, fontSize: Typography.size['3xl'], fontFamily: FontFamilies.displayBold },
+
+  /* ── Stats */
+  statsRow: {
     flexDirection: "row",
     gap: Spacing[3],
     marginBottom: Spacing[3],
   },
-  alertCard: {
-    backgroundColor: "#FFF2EB",
-    borderRadius: 22,
-    borderWidth: 1.5,
-    borderColor: "#F1C8B5",
-    padding: 18,
-    marginBottom: 16,
+  statCard: {
+    flex: 1,
+    backgroundColor: LiquidColors.cream,
+    borderRadius: Radius.xl,
+    padding: Spacing[4],
+    borderWidth: 1,
+    borderColor: LiquidColors.goldBorder,
+    overflow: "hidden",
+    ...LiquidShadows.card,
   },
-  alertTitle: {
-    fontSize: 18,
-    fontWeight: "900",
-    color: "#1C1412",
-    marginBottom: 8,
+  statValue: {
+    fontSize: Typography.size['6xl'],
+    fontFamily: FontFamilies.displayBold,
+    color: LiquidColors.ink,
+    letterSpacing: -0.5,
+    marginBottom: 2,
   },
-  alertText: {
-    fontSize: 14,
-    color: "#7B6F6A",
-    lineHeight: 20,
-    marginBottom: 12,
+  statLabel: {
+    fontSize: Typography.size.xs,
+    fontFamily: FontFamilies.bodyExtraBold,
+    color: LiquidColors.muted,
+    letterSpacing: 0.5,
   },
+  statAccent: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 3,
+  },
+
+  /* ── Profile alert */
+  profileAlert: {
+    backgroundColor: "rgba(196,152,42,0.08)",
+    borderRadius: Radius.xl,
+    borderWidth: 1,
+    borderColor: LiquidColors.goldBorder,
+    padding: Spacing[4],
+    marginBottom: Spacing[3],
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing[3],
+  },
+  alertIcon: { fontSize: 24 },
+  alertTitle: { fontSize: Typography.size.md, fontFamily: FontFamilies.bodyBold, color: LiquidColors.ink, marginBottom: 2 },
+  alertText: { fontSize: Typography.size.sm, fontFamily: FontFamilies.bodyRegular, color: LiquidColors.muted, lineHeight: Typography.size.sm * 1.5 },
   alertBtn: {
-    alignSelf: "flex-start",
-    backgroundColor: "#E85D1F",
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    backgroundColor: LiquidColors.gold,
+    borderRadius: Radius.lg,
+    paddingHorizontal: Spacing[3],
+    paddingVertical: Spacing[2],
   },
-  alertBtnText: { color: "white", fontWeight: "800" },
+  alertBtnText: { color: LiquidColors.forest, fontFamily: FontFamilies.bodyBold, fontSize: Typography.size.sm },
+
+  /* ── Plan card */
   planCard: {
-    backgroundColor: "white",
-    borderRadius: 22,
-    borderWidth: 1.5,
-    borderColor: "#E7D8CF",
-    padding: 18,
-    marginBottom: 18,
+    backgroundColor: LiquidColors.cream,
+    borderRadius: Radius['2xl'],
+    borderWidth: 1,
+    borderColor: LiquidColors.goldBorder,
+    padding: Spacing[5],
+    marginBottom: Spacing[5],
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    ...LiquidShadows.card,
   },
-  planTitle: {
-    fontSize: 16,
-    fontWeight: "900",
-    color: "#1C1412",
-    marginBottom: 4,
+  planOverline: {
+    fontSize: Typography.size.xs,
+    fontFamily: FontFamilies.bodyExtraBold,
+    color: LiquidColors.gold,
+    letterSpacing: 2,
+    marginBottom: 2,
   },
-  planValue: {
-    fontSize: 14,
-    color: "#8F837D",
-    fontWeight: "700",
+  planName: {
+    fontSize: Typography.size['3xl'],
+    fontFamily: FontFamilies.displayBold,
+    color: LiquidColors.ink,
+    letterSpacing: -0.3,
+    textTransform: "capitalize",
+  },
+  planBadge: {
+    fontSize: Typography.size.sm,
+    fontFamily: FontFamilies.bodyMedium,
+    color: LiquidColors.muted,
+    marginTop: 2,
   },
   planBtn: {
-    backgroundColor: "#1C0A00",
-    borderRadius: 14,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    backgroundColor: LiquidColors.forest,
+    borderRadius: Radius.lg,
+    paddingHorizontal: Spacing[4],
+    paddingVertical: Spacing[3],
+    borderWidth: 1,
+    borderColor: LiquidColors.glassBorder,
   },
-  planBtnText: { color: "white", fontWeight: "900" },
+  planBtnText: { color: LiquidColors.cream, fontFamily: FontFamilies.bodyBold, fontSize: Typography.size.sm },
+
+  /* ── Section headers */
   sectionHeader: {
-    marginBottom: 12,
+    marginBottom: Spacing[4],
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
+    alignItems: "flex-end",
+  },
+  sectionOverline: {
+    fontSize: Typography.size.xs,
+    fontFamily: FontFamilies.bodyExtraBold,
+    color: LiquidColors.gold,
+    letterSpacing: 2,
+    marginBottom: 2,
   },
   sectionTitle: {
-    fontSize: 22,
-    fontWeight: "900",
-    color: "#1C1412",
+    fontSize: Typography.size['5xl'],
+    fontFamily: FontFamilies.displayBold,
+    color: LiquidColors.ink,
+    letterSpacing: -0.3,
   },
+  sectionRule: { width: 24, height: 2, backgroundColor: LiquidColors.gold, borderRadius: 1, marginTop: 4 },
   sectionLink: {
-    color: "#E85D1F",
-    fontWeight: "900",
-    fontSize: 14,
+    color: LiquidColors.primary,
+    fontFamily: FontFamilies.bodyBold,
+    fontSize: Typography.size.sm,
+    marginBottom: 4,
   },
-  emptyCard: {
-    backgroundColor: "white",
-    borderRadius: 22,
-    borderWidth: 1.5,
-    borderColor: "#E7D8CF",
-    padding: 24,
-    alignItems: "center",
-  },
-  emptyEmoji: { fontSize: 40, marginBottom: 8 },
-  emptyTitle: {
-    fontSize: 20,
-    fontWeight: "900",
-    color: "#1C1412",
-    marginBottom: 6,
-  },
-  emptyText: {
-    textAlign: "center",
-    color: "#8F837D",
-    fontSize: 14,
-    lineHeight: 20,
-  },
+
+  /* ── Mission cards */
   missionCard: {
-    backgroundColor: "white",
-    borderRadius: 22,
-    borderWidth: 1.5,
-    borderColor: "#E7D8CF",
-    padding: 18,
-    marginBottom: 14,
+    backgroundColor: LiquidColors.cream,
+    borderRadius: Radius['2xl'],
+    borderWidth: 1,
+    borderColor: LiquidColors.goldBorder,
+    padding: Spacing[5],
+    marginBottom: Spacing[3],
+    ...LiquidShadows.card,
   },
   missionTop: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginBottom: 8,
+    alignItems: "center",
+    marginBottom: Spacing[3],
   },
   missionTitle: {
-    fontSize: 16,
-    fontWeight: "900",
-    color: "#1C1412",
-  },
-  missionStatus: {
-    color: "#E85D1F",
-    fontWeight: "800",
-    fontSize: 12,
+    fontSize: Typography.size.xl,
+    fontFamily: FontFamilies.displayBold,
+    color: LiquidColors.ink,
   },
   missionDesc: {
-    fontSize: 14,
-    color: "#3A2E2A",
-    lineHeight: 20,
-    marginBottom: 8,
+    fontSize: Typography.size.sm,
+    fontFamily: FontFamilies.bodyRegular,
+    color: LiquidColors.ink,
+    lineHeight: Typography.size.sm * 1.6,
+    marginBottom: Spacing[2],
   },
   missionMeta: {
-    fontSize: 13,
-    color: "#8F837D",
-    marginBottom: 4,
+    fontSize: Typography.size.sm,
+    fontFamily: FontFamilies.bodyMedium,
+    color: LiquidColors.muted,
+    marginBottom: Spacing[1],
   },
-  express: {
-    marginTop: 4,
-    color: "#E85D1F",
-    fontWeight: "800",
-    marginBottom: 12,
+  expressTag: {
+    marginTop: Spacing[2],
+    color: LiquidColors.gold,
+    fontFamily: FontFamilies.bodyBold,
+    fontSize: Typography.size.sm,
+    marginBottom: Spacing[3],
   },
-  primaryBtn: {
-    marginTop: 12,
-    borderRadius: 14,
-    backgroundColor: "#E85D1F",
-    paddingVertical: 12,
+  missionBtn: {
+    marginTop: Spacing[3],
+    borderRadius: Radius.lg,
+    backgroundColor: LiquidColors.primary,
+    paddingVertical: Spacing[3],
     alignItems: "center",
   },
-  primaryBtnText: {
-    color: "white",
-    fontWeight: "800",
+  missionBtnText: {
+    color: LiquidColors.cream,
+    fontFamily: FontFamilies.bodyBold,
+    fontSize: Typography.size.sm,
   },
 });
