@@ -1,4 +1,4 @@
-// MEETISAN Design Tokens — Mission 013
+// MEETISAN Design Tokens — Mission 013 + Liquid Glass Cinema Grade (016)
 // Direction artistique : moderne, africaine contemporaine, premium, chaleureuse
 
 export const Colors = {
@@ -231,6 +231,77 @@ export const Breakpoint = {
   md: 414,
   lg: 768,
   xl: 1024,
+} as const;
+
+// ── Liquid Glass Cinema Grade — palette inspirée du site vitrine MEETISAN
+export const LiquidColors = {
+  forest: '#061a10',
+  primary: '#0a3d2e',
+  primaryLight: '#14573f',
+  gold: '#c4982a',
+  goldLight: '#e8c97a',
+  goldDim: 'rgba(196,152,42,0.3)',
+  goldBorder: 'rgba(196,152,42,0.22)',
+  cream: '#f5f0e8',
+  creamDark: '#ede5d4',
+  ink: '#1a2e1a',
+  inkLight: '#2d4a2d',
+  muted: '#6b7c6b',
+  mutedLight: '#8fa08f',
+  separator: 'rgba(10,61,46,0.12)',
+  error: '#c0392b',
+  success: '#27ae60',
+  glass: 'rgba(10,61,46,0.55)',
+  glassLight: 'rgba(10,61,46,0.35)',
+  glassBorder: 'rgba(196,152,42,0.22)',
+  glassHighlight: 'rgba(245,240,232,0.06)',
+  creamOverlay: 'rgba(245,240,232,0.95)',
+  white: '#ffffff',
+} as const;
+
+export const LiquidShadows = {
+  card: {
+    shadowColor: '#0a3d2e',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.12,
+    shadowRadius: 16,
+    elevation: 6,
+  },
+  gold: {
+    shadowColor: '#c4982a',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 20,
+    elevation: 10,
+  },
+  elevated: {
+    shadowColor: '#061a10',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.25,
+    shadowRadius: 24,
+    elevation: 12,
+  },
+  goldGlow: {
+    shadowColor: '#c4982a',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.5,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+} as const;
+
+export const LiquidTypography = {
+  display: 'serif',
+  body: 'System',
+  displayFamily: 'CormorantGaramond-Regular',
+  displayMediumFamily: 'CormorantGaramond-Medium',
+  displayBoldFamily: 'CormorantGaramond-Bold',
+  displayItalicFamily: 'CormorantGaramond-Italic',
+  bodyFamily: 'Inter_400Regular',
+  bodyMediumFamily: 'Inter_500Medium',
+  bodySemiBoldFamily: 'Inter_600SemiBold',
+  bodyBoldFamily: 'Inter_700Bold',
+  bodyExtraBoldFamily: 'Inter_800ExtraBold',
 } as const;
 
 // Helpers de style typographiques courants
