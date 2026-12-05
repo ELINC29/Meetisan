@@ -1,0 +1,261 @@
+/* ============================================================
+   MEETISAN — Design System · Liquid Glass Edition
+   MEEKY'S TECH · 2026
+   ============================================================ */
+
+/* ── Colour Tokens ─────────────────────────────────────────── */
+:root {
+  --color-primary:        #064E3B;
+  --color-primary-dark:   #073D38;
+  --color-accent:         #10B981;
+  --color-accent-light:   #D1FAE5;
+  --color-sage:           #A8C9BA;
+  --color-bg:             #F7FAF8;
+  --color-white:          #FFFFFF;
+  --color-gold:           #E89B36;
+  --color-text:           #102420;
+  --color-text-muted:     #64748B;
+
+  /* Semantic */
+  --color-surface:        rgba(255,255,255,0.62);
+  --color-surface-dark:   rgba(6,78,59,0.72);
+  --color-border:         rgba(255,255,255,0.78);
+  --color-border-dark:    rgba(255,255,255,0.18);
+  --color-shadow:         rgba(6,78,59,0.07);
+  --color-shadow-hover:   rgba(6,78,59,0.12);
+
+  /* ── Typography ─────────────────────────────────────────── */
+  --font-display:  'Manrope', system-ui, sans-serif;
+  --font-body:     'Inter', system-ui, sans-serif;
+
+  --text-xs:   clamp(0.75rem,  1.5vw, 0.8125rem);
+  --text-sm:   clamp(0.875rem, 1.8vw, 0.9375rem);
+  --text-base: clamp(1rem,     2vw,   1.0625rem);
+  --text-lg:   clamp(1.125rem, 2.2vw, 1.25rem);
+  --text-xl:   clamp(1.25rem,  2.5vw, 1.5rem);
+  --text-2xl:  clamp(1.5rem,   3vw,   2rem);
+  --text-3xl:  clamp(1.75rem,  3.5vw, 2.5rem);
+  --text-4xl:  clamp(2rem,     4.5vw, 3.5rem);
+  --text-5xl:  clamp(2.5rem,   5.5vw, 4.5rem);
+
+  /* ── Spacing ─────────────────────────────────────────────── */
+  --space-1:   0.25rem;
+  --space-2:   0.5rem;
+  --space-3:   0.75rem;
+  --space-4:   1rem;
+  --space-5:   1.25rem;
+  --space-6:   1.5rem;
+  --space-8:   2rem;
+  --space-10:  2.5rem;
+  --space-12:  3rem;
+  --space-16:  4rem;
+  --space-20:  5rem;
+  --space-24:  6rem;
+
+  /* ── Radii ───────────────────────────────────────────────── */
+  --radius-sm:   8px;
+  --radius-md:   12px;
+  --radius-lg:   16px;
+  --radius-xl:   24px;
+  --radius-2xl:  32px;
+  --radius-full: 9999px;
+
+  /* ── Transitions ─────────────────────────────────────────── */
+  --transition-fast:   150ms ease;
+  --transition-base:   240ms ease;
+  --transition-slow:   400ms ease;
+
+  /* ── Z-Index ─────────────────────────────────────────────── */
+  --z-base:   0;
+  --z-raised: 10;
+  --z-nav:    100;
+  --z-modal:  200;
+}
+
+/* ── Liquid Glass Surfaces ──────────────────────────────────── */
+.glass-surface {
+  background: rgba(255,255,255,0.62);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid rgba(255,255,255,0.78);
+  border-radius: var(--radius-xl);
+  box-shadow:
+    0 8px 32px rgba(6,78,59,0.07),
+    inset 0 1px 0 rgba(255,255,255,0.85);
+}
+
+/* Fallback for browsers without backdrop-filter */
+@supports not (backdrop-filter: blur(1px)) {
+  .glass-surface {
+    background: rgba(255,255,255,0.92);
+  }
+}
+
+.glass-surface-dark {
+  background: rgba(6,78,59,0.72);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: var(--radius-xl);
+  box-shadow:
+    0 8px 32px rgba(0,0,0,0.18),
+    inset 0 1px 0 rgba(255,255,255,0.12);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .glass-surface-dark {
+    background: rgba(6,78,59,0.95);
+  }
+}
+
+/* ── Interactive Glass ───────────────────────────────────────── */
+.glass-interactive {
+  transition:
+    transform var(--transition-base),
+    box-shadow var(--transition-base);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .glass-interactive:hover {
+    transform: translateY(-3px);
+    box-shadow:
+      0 12px 36px rgba(6,78,59,0.12),
+      inset 0 1px 0 rgba(255,255,255,0.85);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-interactive {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* ── Buttons ─────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-6);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  border-radius: var(--radius-full);
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    transform var(--transition-base),
+    box-shadow var(--transition-base),
+    background var(--transition-base);
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: var(--color-accent);
+  color: var(--color-white);
+  box-shadow: 0 4px 16px rgba(16,185,129,0.35);
+}
+
+@media (hover: hover) {
+  .btn-primary:hover {
+    background: #0ea472;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(16,185,129,0.4);
+  }
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--color-primary);
+  border: 1.5px solid var(--color-primary);
+}
+
+@media (hover: hover) {
+  .btn-outline:hover {
+    background: var(--color-accent-light);
+    transform: translateY(-2px);
+  }
+}
+
+.btn-outline-light {
+  background: transparent;
+  color: var(--color-white);
+  border: 1.5px solid rgba(255,255,255,0.65);
+}
+
+@media (hover: hover) {
+  .btn-outline-light:hover {
+    background: rgba(255,255,255,0.12);
+    transform: translateY(-2px);
+  }
+}
+
+.btn-lg {
+  padding: var(--space-4) var(--space-8);
+  font-size: var(--text-base);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn { transition: none; }
+  .btn:hover { transform: none; }
+}
+
+/* ── Typography Utilities ───────────────────────────────────── */
+.text-gradient {
+  background: linear-gradient(135deg, var(--color-accent), var(--color-gold));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-primary  { color: var(--color-primary); }
+.text-accent   { color: var(--color-accent); }
+.text-muted    { color: var(--color-text-muted); }
+.text-white    { color: var(--color-white); }
+
+/* ── Layout Utilities ───────────────────────────────────────── */
+.container {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: var(--space-6);
+}
+
+@media (max-width: 768px) {
+  .container { padding-inline: var(--space-4); }
+}
+
+.section {
+  padding-block: var(--space-20);
+}
+
+@media (max-width: 768px) {
+  .section { padding-block: var(--space-12); }
+}
+
+/* ── Scroll-reveal helper ────────────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 600ms ease,
+    transform 600ms ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ── Stagger children ────────────────────────────────────────── */
+.stagger > * { transition-delay: calc(var(--i, 0) * 80ms); }

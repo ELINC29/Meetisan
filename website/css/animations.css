@@ -1,0 +1,143 @@
+/* ============================================================
+   MEETISAN — Animations & Keyframes
+   ============================================================ */
+
+/* ── Float (mockup levitation) ───────────────────────────────── */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-12px); }
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%       { transform: translateY(-8px) rotate(2deg); }
+}
+
+@keyframes float-reverse {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(10px); }
+}
+
+/* ── Fade-in ─────────────────────────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInRight {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ── Shimmer (trust badges) ──────────────────────────────────── */
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+
+/* ── Pulse (green dot online indicator) ─────────────────────── */
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.4); }
+  50%       { box-shadow: 0 0 0 6px rgba(16,185,129,0); }
+}
+
+/* ── Progress line (how-it-works) ───────────────────────────── */
+@keyframes growLine {
+  from { height: 0; }
+  to   { height: 100%; }
+}
+
+/* ── Navbar transition class ─────────────────────────────────── */
+.navbar {
+  transition:
+    background var(--transition-slow),
+    backdrop-filter var(--transition-slow),
+    box-shadow var(--transition-slow);
+}
+
+/* ── Hero animations ─────────────────────────────────────────── */
+.hero-content > * {
+  animation: fadeInUp 700ms ease both;
+}
+.hero-content > *:nth-child(1) { animation-delay:  80ms; }
+.hero-content > *:nth-child(2) { animation-delay: 180ms; }
+.hero-content > *:nth-child(3) { animation-delay: 280ms; }
+.hero-content > *:nth-child(4) { animation-delay: 380ms; }
+.hero-content > *:nth-child(5) { animation-delay: 480ms; }
+
+.hero-visual {
+  animation: fadeInRight 800ms ease 200ms both;
+}
+
+/* ── Mockup float ────────────────────────────────────────────── */
+.mockup-phone {
+  animation: float 5s ease-in-out infinite;
+}
+
+.mockup-badge-1 {
+  animation: float-slow 4s ease-in-out 0.5s infinite;
+}
+
+.mockup-badge-2 {
+  animation: float-reverse 4.5s ease-in-out 1s infinite;
+}
+
+/* ── App section mockups ─────────────────────────────────────── */
+.app-mockup-1 { animation: float 6s ease-in-out infinite; }
+.app-mockup-2 { animation: float 5s ease-in-out 1s infinite; }
+.app-mockup-3 { animation: float-reverse 5.5s ease-in-out 0.5s infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *[class*="mockup"],
+  *[class*="app-mockup"],
+  .hero-content > *,
+  .hero-visual {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ── Menu slide ──────────────────────────────────────────────── */
+@keyframes menuSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+    max-height: 0;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 480px;
+  }
+}
+
+@keyframes menuSlideUp {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 480px;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+    max-height: 0;
+  }
+}
