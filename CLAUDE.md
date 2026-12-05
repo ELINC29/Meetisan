@@ -99,9 +99,9 @@ Les tests couvrent :
 | 011 — Fidélisation, rétention, maintenance, récompenses | `master` | Terminée |
 | 012 — Abonnements, monétisation, publicité, infrastructure financière | `master` | Terminée |
 | 013 — Design System, identité visuelle et UX premium | `master` | Terminée |
-| 014 — Audit qualité, sécurité et préparation production | `feat/mission-015-storage-integrity` | PR #14 ouverte |
-| 015 — Correctif Storage, intégrité relationnelle, messagerie | `feat/mission-015-storage-integrity` | PR #15 ouverte |
-| 015-B — Final Release (Git, Legal, EAS, Admin, Commercial, Validation) | `feat/mission-015-storage-integrity` | En cours |
+| 014 — Audit qualité, sécurité et préparation production | `master` | Terminée |
+| 015 — Correctif Storage, intégrité relationnelle, messagerie | `master` | Terminée |
+| 015-B — Final Release (Git, Legal, EAS, Admin, Commercial, Validation) | `master` | Terminée (PR #18 mergée) |
 
 ---
 
@@ -115,8 +115,12 @@ Voir `docs/security.md` section "Actions manuelles" pour la configuration du buc
 - ✅ Bucket `message-media` vérifié privé
 - ✅ Migration 022 appliquée (02/12/2026)
 
-### Actions en attente (015-B)
+### Actions migration 023 + 024 (à appliquer en production)
+- ⚠️ Appliquer `supabase/migrations/20261204000023_fix_handle_new_user.sql` (correctif trigger profiles)
+- ⚠️ Appliquer `supabase/migrations/20261204000024_fix_admin_roles_rls_recursion.sql` (correctif RLS admin)
+
+### Actions en attente (pré-launch)
 - ⚠️ Créer compte SuperAdmin (voir `docs/setup/admin-deployment.md`)
-- ⚠️ Configurer EAS (voir `docs/setup/eas-setup.md`) — `eas init` requis
+- ✅ Configurer EAS — projectId `61ec3151-a123-4e5f-ba16-1f6500e5b91a`, compte `meekys-empire`
 - ⚠️ Valider documents juridiques (voir `docs/legal/`) — conseil juridique requis
 - ⚠️ Choisir et activer prestataire de paiement — autorisation MEEKY'S TECH requise
