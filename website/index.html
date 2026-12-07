@@ -5,10 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="MEETISAN — Trouvez les meilleurs artisans en Côte d'Ivoire. Plombiers, électriciens, maçons, coiffeurs et bien plus. Rapide, sécurisé, certifié.">
   <meta name="theme-color" content="#061a10">
-  <meta property="og:title" content="MEETISAN — L'artisan qu'il vous faut, au bout des doigts">
-  <meta property="og:description" content="Mettez-vous en relation avec des artisans certifiés en Côte d'Ivoire. Gratuit, rapide, fiable.">
-  <meta property="og:type" content="website">
-  <title>MEETISAN — L'artisan qu'il vous faut, au bout des doigts</title>
+  <title>MEETISAN — La plateforme des artisans de confiance</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,65 +19,36 @@
 
 <!-- ══ Page Loader ════════════════════════════════════════════ -->
 <div id="page-loader" aria-hidden="true">
-  <svg class="loader-emblem" viewBox="0 0 80 90" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <!-- M letterform -->
-    <path class="draw-path" style="--draw-delay:100ms"
-      d="M10 70 L10 20 L40 55 L70 20 L70 70"
-      stroke="#c4982a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"
-      fill="none"/>
-    <!-- Roof/arch -->
-    <path class="draw-path" style="--draw-delay:400ms"
-      d="M2 32 Q40 4 78 32"
-      stroke="#e8c97a" stroke-width="2.5" stroke-linecap="round"
-      fill="none" opacity="0.7"/>
-    <!-- Handshake base line -->
-    <path class="draw-path" style="--draw-delay:700ms"
-      d="M20 80 Q40 74 60 80"
-      stroke="#c4982a" stroke-width="2" stroke-linecap="round"
-      fill="none" opacity="0.5"/>
-  </svg>
+  <img src="assets/images/logo-icon.webp" alt="" class="loader-logo-img">
   <span class="loader-brand">MEETISAN</span>
-  <div class="loader-bar-track">
-    <div class="loader-bar-fill"></div>
-  </div>
+  <div class="loader-bar-track"><div class="loader-bar-fill"></div></div>
 </div>
 
 <!-- ══ Cursor ════════════════════════════════════════════════ -->
 <div id="cursor-dot"  aria-hidden="true"></div>
 <div id="cursor-ring" aria-hidden="true"></div>
-
-<!-- ══ Scroll Progress ══════════════════════════════════════ -->
 <div id="scroll-progress" aria-hidden="true"></div>
-
-<!-- ══ Mobile Menu Overlay ══════════════════════════════════ -->
 <div class="mobile-menu-overlay" aria-hidden="true"></div>
 
-<!-- ══ Mobile Menu ══════════════════════════════════════════ -->
+<!-- ══ Mobile Menu ════════════════════════════════════════════ -->
 <nav id="mobile-menu" aria-label="Menu mobile">
-  <a href="#accueil"   class="mob-link">Accueil</a>
-  <a href="#services"  class="mob-link">Services</a>
-  <a href="#pourquoi"  class="mob-link">Pourquoi MEETISAN</a>
-  <a href="#comment"   class="mob-link">Comment ça marche</a>
-  <a href="#artisans"  class="mob-link">Pour les artisans</a>
-  <a href="#app"       class="mob-link">Application</a>
-  <a href="#faq"       class="mob-link">FAQ</a>
-  <a href="#app" class="btn btn-gold btn-lg" data-magnetic>Télécharger l'app</a>
+  <a href="#accueil"  class="mob-link">Accueil</a>
+  <a href="#services" class="mob-link">Services</a>
+  <a href="#pourquoi" class="mob-link">Pourquoi MEETISAN</a>
+  <a href="#comment"  class="mob-link">Comment ça marche</a>
+  <a href="#artisans" class="mob-link">Pour les artisans</a>
+  <a href="#app"      class="mob-link">Application</a>
+  <a href="#faq"      class="mob-link">FAQ</a>
+  <a href="#app" class="btn btn-gold btn-lg">Télécharger l'app</a>
 </nav>
 
-<!-- ══════════════════════════════════════════════════════════
-     NAVBAR
-══════════════════════════════════════════════════════════ -->
+<!-- ══ NAVBAR ════════════════════════════════════════════════ -->
 <header id="navbar" role="banner">
   <div class="container nav-inner">
-
     <a href="#accueil" class="nav-logo" aria-label="MEETISAN — Accueil">
-      <svg class="nav-emblem" viewBox="0 0 36 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path class="emblem-m" d="M4 34 L4 10 L18 26 L32 10 L32 34" stroke="#c4982a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-        <path d="M0 15 Q18 2 36 15" stroke="#e8c97a" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.7"/>
-      </svg>
+      <img src="assets/images/logo-icon.webp" alt="MEETISAN logo" class="nav-logo-img">
       <span class="nav-logo-text">MEETISAN</span>
     </a>
-
     <nav class="nav-links" aria-label="Navigation principale">
       <a href="#services"  class="nav-link">Services</a>
       <a href="#pourquoi"  class="nav-link">Pourquoi nous</a>
@@ -89,101 +57,99 @@
       <a href="#app"       class="nav-link">Application</a>
       <a href="#faq"       class="nav-link">FAQ</a>
     </nav>
-
     <div class="nav-cta">
       <a href="#app" class="btn btn-gold" data-magnetic>Télécharger l'app</a>
     </div>
-
     <button id="hamburger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobile-menu">
       <span></span><span></span><span></span>
     </button>
-
   </div>
 </header>
 
 <main>
 
 <!-- ══════════════════════════════════════════════════════════
-     HERO
+     HERO — Photo de fond + contenu
 ══════════════════════════════════════════════════════════ -->
 <section id="accueil" aria-label="Introduction MEETISAN">
-  <div class="hero-glow hero-glow-1" aria-hidden="true"></div>
-  <div class="hero-glow hero-glow-2" aria-hidden="true"></div>
-  <div class="hero-particles" aria-hidden="true"></div>
-
-  <div class="hero-emblem-wrap" aria-hidden="true">
-    <svg id="hero-emblem-svg" viewBox="0 0 160 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <!-- Outer arch / roof -->
-      <path class="draw-path" style="--draw-delay:0ms"
-        d="M10 72 Q80 10 150 72"
-        stroke="#c4982a" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.5"/>
-      <!-- Inner arch -->
-      <path class="draw-path" style="--draw-delay:200ms"
-        d="M24 82 Q80 28 136 82"
-        stroke="#e8c97a" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.4"/>
-      <!-- M letterform — grand -->
-      <path class="draw-path" style="--draw-delay:400ms"
-        d="M20 148 L20 68 L80 118 L140 68 L140 148"
-        stroke="#c4982a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-      <!-- Left leg detail -->
-      <path class="draw-path" style="--draw-delay:900ms"
-        d="M20 148 L20 162"
-        stroke="#c4982a" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.4"/>
-      <!-- Right leg detail -->
-      <path class="draw-path" style="--draw-delay:1000ms"
-        d="M140 148 L140 162"
-        stroke="#c4982a" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.4"/>
-      <!-- Handshake arc -->
-      <path class="draw-path" style="--draw-delay:1100ms"
-        d="M32 170 Q80 158 128 170"
-        stroke="#c4982a" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.35"/>
-    </svg>
+  <!-- Photo de fond -->
+  <div class="hero-photo-bg" aria-hidden="true">
+    <img src="assets/images/hero-photo.webp" alt="" class="hero-bg-img">
+    <div class="hero-photo-overlay"></div>
   </div>
 
-  <p class="hero-pretitle">MEEKY'S TECH · Côte d'Ivoire</p>
-
-  <h1 class="hero-title-split" data-split aria-label="L'artisan qu'il vous faut au bout des doigts">
-    L'artisan qu'il vous faut,<br><span class="hero-title-gold">au bout des doigts.</span>
-  </h1>
-
-  <span class="hero-gold-rule" aria-hidden="true"></span>
-
-  <p class="hero-tagline">Trouvez · Réservez · Faites confiance</p>
-
-  <div class="hero-cta-group">
-    <a href="#app"      class="btn btn-gold btn-lg" data-magnetic>Télécharger l'app</a>
-    <a href="#comment"  class="btn btn-outline-cream btn-lg" data-magnetic>Comment ça marche</a>
+  <!-- Mini outils qui défilent -->
+  <div class="tools-bg" aria-hidden="true">
+    <!-- Clé anglaise -->
+    <svg class="tool-float" data-tool="1" viewBox="0 0 48 48"><path d="M36 8a8 8 0 00-7.6 10.4L6 40.8 7.2 42 29.6 19.6A8 8 0 1036 8zm0 12a4 4 0 110-8 4 4 0 010 8z" fill="currentColor"/></svg>
+    <!-- Marteau -->
+    <svg class="tool-float" data-tool="2" viewBox="0 0 48 48"><path d="M34 6l-4 4-2-2-6 6 2 2-18 18 2 2 18-18 2 2 6-6-2-2 4-4-2-2z" fill="currentColor"/><rect x="6" y="34" width="12" height="6" rx="2" transform="rotate(-45 12 37)" fill="currentColor"/></svg>
+    <!-- Pinceau -->
+    <svg class="tool-float" data-tool="3" viewBox="0 0 48 48"><path d="M38 6L18 26l-2 8 8-2 20-20-6-6z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 36c0 2.2 1.8 4 4 4s4-1.8 4-4-4-6-4-6-4 3.8-4 6z" fill="currentColor"/></svg>
+    <!-- Tournevis -->
+    <svg class="tool-float" data-tool="4" viewBox="0 0 48 48"><path d="M32 8l4 4-20 20-4-4 20-20z" fill="currentColor"/><path d="M12 28L8 42l14-4-2-6-10 2z" fill="currentColor" opacity=".7"/></svg>
+    <!-- Règle -->
+    <svg class="tool-float" data-tool="5" viewBox="0 0 48 48"><rect x="6" y="18" width="36" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><line x1="12" y1="18" x2="12" y2="22" stroke="currentColor" stroke-width="2"/><line x1="18" y1="18" x2="18" y2="24" stroke="currentColor" stroke-width="2"/><line x1="24" y1="18" x2="24" y2="22" stroke="currentColor" stroke-width="2"/><line x1="30" y1="18" x2="30" y2="24" stroke="currentColor" stroke-width="2"/><line x1="36" y1="18" x2="36" y2="22" stroke="currentColor" stroke-width="2"/></svg>
+    <!-- Clé plate -->
+    <svg class="tool-float" data-tool="6" viewBox="0 0 48 48"><path d="M14 10a6 6 0 000 12h2l18 18 4-4-18-18V16l2-2h2a6 6 0 000-12 6 6 0 00-5.5 3.6L14 10z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <!-- Perceuse -->
+    <svg class="tool-float" data-tool="7" viewBox="0 0 48 48"><rect x="8" y="20" width="22" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M30 24h8l2 5-2 5h-8" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M16 20v-8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><rect x="12" y="34" width="12" height="6" rx="1.5" fill="currentColor" opacity=".5"/></svg>
+    <!-- Niveau à bulle -->
+    <svg class="tool-float" data-tool="8" viewBox="0 0 48 48"><rect x="4" y="18" width="40" height="12" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="24" cy="24" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="24" cy="24" r="1.5" fill="currentColor"/></svg>
+    <!-- Scie -->
+    <svg class="tool-float" data-tool="9" viewBox="0 0 48 48"><path d="M6 30L40 10l2 4L8 34z" fill="currentColor"/><path d="M38 14l2-6 4 2-6 4z" fill="currentColor"/></svg>
   </div>
 
+  <div class="container hero-content">
+    <div class="hero-emblem-wrap" aria-hidden="true">
+      <img src="assets/images/logo-icon.webp" alt="" class="hero-logo-img">
+    </div>
+    <p class="hero-pretitle">MEEKY'S TECH · Côte d'Ivoire</p>
+    <h1 class="hero-title-split" data-split aria-label="L'artisan qu'il vous faut au bout des doigts">
+      L'artisan qu'il vous faut,<br><span class="hero-title-gold">au bout des doigts.</span>
+    </h1>
+    <span class="hero-gold-rule" aria-hidden="true"></span>
+    <p class="hero-tagline">Trouvez · Réservez · Faites confiance</p>
+    <div class="hero-cta-group">
+      <a href="#app"     class="btn btn-gold btn-lg" data-magnetic>Télécharger l'app</a>
+      <a href="#comment" class="btn btn-outline-cream btn-lg" data-magnetic>Comment ça marche</a>
+    </div>
+  </div>
   <div class="hero-scroll-indicator" aria-hidden="true">
     <span class="scroll-label">Découvrir</span>
     <span class="scroll-line"></span>
   </div>
 </section>
 
-<!-- ══════════════════════════════════════════════════════════
-     STATS STRIP
-══════════════════════════════════════════════════════════ -->
-<div class="stats-strip" aria-label="Chiffres clés MEETISAN">
+<!-- ══ STATS ════════════════════════════════════════════════ -->
+<div class="stats-strip">
   <div class="container">
     <ul class="stats-grid" data-stagger>
       <li class="stat-item">
-        <span class="stat-icon" aria-hidden="true">👷</span>
+        <span class="stat-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        </span>
         <span class="stat-num" data-count data-target="1200" data-suffix="+">1200+</span>
         <span class="stat-label">Artisans certifiés</span>
       </li>
       <li class="stat-item">
-        <span class="stat-icon" aria-hidden="true">🏙️</span>
+        <span class="stat-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </span>
         <span class="stat-num" data-count data-target="14" data-suffix="">14</span>
         <span class="stat-label">Villes couvertes</span>
       </li>
       <li class="stat-item">
-        <span class="stat-icon" aria-hidden="true">⭐</span>
+        <span class="stat-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </span>
         <span class="stat-num" data-count data-target="4.8" data-suffix="/5">4.8/5</span>
         <span class="stat-label">Note moyenne</span>
       </li>
       <li class="stat-item">
-        <span class="stat-icon" aria-hidden="true">🤝</span>
+        <span class="stat-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+        </span>
         <span class="stat-num" data-count data-target="8500" data-suffix="+">8500+</span>
         <span class="stat-label">Missions réalisées</span>
       </li>
@@ -191,143 +157,243 @@
   </div>
 </div>
 
-<!-- ══════════════════════════════════════════════════════════
-     SERVICES
-══════════════════════════════════════════════════════════ -->
+<!-- ══ SERVICES ══════════════════════════════════════════════ -->
 <section id="services" class="section">
   <div class="container">
     <div data-reveal>
       <span class="section-label">Nos métiers</span>
-      <h2>16 corps de métier<br><span class="text-gold">à votre service</span></h2>
+      <h2>17 corps de métier<br><span class="text-gold">à votre service</span></h2>
       <span class="gold-rule"></span>
     </div>
-
     <div class="section-bg-num" aria-hidden="true">02</div>
-
     <ul class="services-grid" data-stagger>
-      <li class="service-card" data-tilt="8">
-        <div class="service-emoji" aria-hidden="true">🧱</div>
+      <li class="service-card">
+        <div class="service-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/><path d="M8 14h.01M12 14h.01M16 14h.01"/><path d="M8 11h8"/></svg>
+        </div>
         <span class="service-name">Maçon</span>
+        <div class="service-hover" aria-hidden="true">
+          <p class="service-desc">Construction, rénovation, enduit et dallage.</p>
+          <p class="service-tagline">Votre maison mérite les meilleures mains.</p>
+        </div>
       </li>
-      <li class="service-card" data-tilt="8">
-        <div class="service-emoji" aria-hidden="true">🔧</div>
+      <li class="service-card">
+        <div class="service-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
+        </div>
         <span class="service-name">Plombier</span>
+        <div class="service-hover" aria-hidden="true">
+          <p class="service-desc">Fuites, installations, tuyauterie et sanitaires.</p>
+          <p class="service-tagline">Plus une goutte ne coulera sans votre accord.</p>
+        </div>
       </li>
-      <li class="service-card" data-tilt="8">
-        <div class="service-emoji" aria-hidden="true">⚡</div>
+      <li class="service-card">
+        <div class="service-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
         <span class="service-name">Électricien</span>
+        <div class="service-hover" aria-hidden="true">
+          <p class="service-desc">Câblage, tableau électrique, dépannage et éclairage.</p>
+          <p class="service-tagline">L'énergie qui illumine votre quotidien.</p>
+        </div>
       </li>
-      <li class="service-card" data-tilt="8">
-        <div class="service-emoji" aria-hidden="true">🪟</div>
+      <li class="service-card">
+        <div class="service-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M9 10l2 2 4-4"/></svg>
+        </div>
         <span class="service-name">Vitrier</span>
+        <div class="service-hover" aria-hidden="true">
+          <p class="service-desc">Pose, remplacement, miroir et double vitrage.</p>
+          <p class="service-tagline">La clarté à portée de vue.</p>
+        </div>
       </li>
-      <li class="service-card" data-tilt="8">
-        <div class="service-emoji" aria-hidden="true">🖌️</div>
+      <li class="service-card">
+        <div class="service-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/><path d="M4 4l16 16"/></svg>
+        </div>
         <span class="service-name">Peintre</span>
+        <div class="service-hover" aria-hidden="true">
+          <p class="service-desc">Peinture intérieure, extérieure et décoration.</p>
+          <p class="service-tagline">Chaque mur raconte votre histoire.</p>
+        </div>
       </li>
-      <li class="service-card" data-tilt="8">
-        <div class="service-emoji" aria-hidden="true">🔑</div>
+      <li class="service-card">
+        <div class="service-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+        </div>
         <span class="service-name">Serrurier</span>
+        <div class="service-hover" aria-hidden="true">
+          <p class="service-desc">Ouverture urgence, remplacement et sécurisation.</p>
+          <p class="service-tagline">Votre sécurité ne souffre d'aucun délai.</p>
+        </div>
       </li>
-      <li class="service-card" data-tilt="8">
-        <div class="service-emoji" aria-hidden="true">🚗</div>
+      <li class="service-card">
+        <div class="service-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        </div>
         <span class="service-name">Mécanicien auto</span>
+        <div class="service-hover" aria-hidden="true">
+          <p class="service-desc">Révision, freins, diagnostic et carrosserie.</p>
+          <p class="service-tagline">Votre voiture repart, toujours.</p>
+        </div>
       </li>
-      <li class="service-card" data-tilt="8">
-        <div class="service-emoji" aria-hidden="true">🏍️</div>
+      <li class="service-card">
+        <div class="service-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18.5" cy="17.5" r="2.5"/><circle cx="5.5" cy="17.5" r="2.5"/><path d="M15 6H8c-1.1 0-2 .9-2 2v9h12v-9l-3-2z"/><path d="M15 6l2 3"/></svg>
+        </div>
         <span class="service-name">Mécanicien moto</span>
+        <div class="service-hover" aria-hidden="true">
+          <p class="service-desc">Réparation, vidange, pneus et embrayage.</p>
+          <p class="service-tagline">La route vous appartient à nouveau.</p>
+        </div>
       </li>
-      <li class="service-card" data-tilt="8">
-        <div class="service-emoji" aria-hidden="true">❄️</div>
+      <li class="service-card">
+        <div class="service-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/><path d="M12 2v20M2 12l4-4 4 4"/></svg>
+        </div>
         <span class="service-name">Frigoriste</span>
+        <div class="service-hover" aria-hidden="true">
+          <p class="service-desc">Climatisation, froid industriel et entretien.</p>
+          <p class="service-tagline">La fraîcheur quand la chaleur frappe fort.</p>
+        </div>
       </li>
-      <li class="service-card" data-tilt="8">
-        <div class="service-emoji" aria-hidden="true">📱</div>
+      <li class="service-card">
+        <div class="service-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/><path d="M9 7h6M9 11h4"/></svg>
+        </div>
         <span class="service-name">Technicien téléphone</span>
+        <div class="service-hover" aria-hidden="true">
+          <p class="service-desc">Écran, batterie, carte mère et récupération.</p>
+          <p class="service-tagline">Votre téléphone retrouve une seconde vie.</p>
+        </div>
       </li>
-      <li class="service-card" data-tilt="8">
-        <div class="service-emoji" aria-hidden="true">💇</div>
+      <li class="service-card">
+        <div class="service-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+        </div>
         <span class="service-name">Coiffeuse</span>
+        <div class="service-hover" aria-hidden="true">
+          <p class="service-desc">Coupe, couleur, lissage et tresses africaines.</p>
+          <p class="service-tagline">Votre style, votre identité, votre fierté.</p>
+        </div>
       </li>
-      <li class="service-card" data-tilt="8">
-        <div class="service-emoji" aria-hidden="true">💅</div>
+      <li class="service-card">
+        <div class="service-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
         <span class="service-name">Esthéticienne</span>
+        <div class="service-hover" aria-hidden="true">
+          <p class="service-desc">Soin visage, manucure, épilation et beauté.</p>
+          <p class="service-tagline">La beauté qui sublime votre confiance.</p>
+        </div>
       </li>
-      <li class="service-card" data-tilt="8">
-        <div class="service-emoji" aria-hidden="true">💄</div>
+      <li class="service-card">
+        <div class="service-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        </div>
         <span class="service-name">Maquilleuse</span>
+        <div class="service-hover" aria-hidden="true">
+          <p class="service-desc">Mariage, shooting, événement et soirée.</p>
+          <p class="service-tagline">Sublimée pour chaque moment qui compte.</p>
+        </div>
       </li>
-      <li class="service-card" data-tilt="8">
-        <div class="service-emoji" aria-hidden="true">👨‍🍳</div>
+      <li class="service-card">
+        <div class="service-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2h1l1 7H3M3 9l1 11h16l1-11H3zM8 9V4a4 4 0 018 0v5"/></svg>
+        </div>
         <span class="service-name">Cuisinier</span>
+        <div class="service-hover" aria-hidden="true">
+          <p class="service-desc">Cuisine à domicile, traiteur et recettes locales.</p>
+          <p class="service-tagline">Le goût de chez vous, revisité avec talent.</p>
+        </div>
       </li>
-      <li class="service-card" data-tilt="8">
-        <div class="service-emoji" aria-hidden="true">🎂</div>
+      <li class="service-card">
+        <div class="service-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H4a2 2 0 00-2 2v6a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M12 7V4a2 2 0 00-2-2H8a2 2 0 00-2 2v3M12 12h.01"/></svg>
+        </div>
         <span class="service-name">Pâtissier</span>
+        <div class="service-hover" aria-hidden="true">
+          <p class="service-desc">Gâteaux, pains, viennoiseries et pièces montées.</p>
+          <p class="service-tagline">Chaque événement mérite sa douceur.</p>
+        </div>
       </li>
-      <li class="service-card" data-tilt="8">
-        <div class="service-emoji" aria-hidden="true">🍽️</div>
+      <li class="service-card">
+        <div class="service-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        </div>
         <span class="service-name">Traiteur</span>
+        <div class="service-hover" aria-hidden="true">
+          <p class="service-desc">Buffet, mariage, baptême et repas d'entreprise.</p>
+          <p class="service-tagline">Des tables dressées, des invités enchantés.</p>
+        </div>
+      </li>
+      <li class="service-card">
+        <div class="service-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+        </div>
+        <span class="service-name">Couturière</span>
+        <div class="service-hover" aria-hidden="true">
+          <p class="service-desc">Création, retouche, broderie et confection sur mesure.</p>
+          <p class="service-tagline">Vos tenues taillées à la perfection.</p>
+        </div>
       </li>
     </ul>
   </div>
 </section>
 
-<!-- ══════════════════════════════════════════════════════════
-     WHY MEETISAN
-══════════════════════════════════════════════════════════ -->
+<!-- ══ POURQUOI ═══════════════════════════════════════════════ -->
 <section id="pourquoi" class="section">
   <div class="container">
     <div class="why-layout">
-
       <div class="why-left" data-reveal="left">
         <span class="section-label">Pourquoi nous</span>
         <h2 class="why-title">Artisans vérifiés,<br><span class="text-gold">résultats garantis</span></h2>
-        <p class="why-subtitle">
-          Nous ne laissons pas le hasard décider de la qualité des intervenants chez vous.
-          Chaque artisan MEETISAN est sélectionné, testé et évalué par notre communauté.
-        </p>
+        <p class="why-subtitle">Nous ne laissons pas le hasard décider de la qualité des intervenants chez vous. Chaque artisan MEETISAN est sélectionné, testé et évalué par notre communauté.</p>
         <a href="#app" class="btn btn-outline-green" data-magnetic>Découvrir la plateforme</a>
       </div>
-
       <ul class="why-features" data-stagger>
         <li class="why-feature" data-reveal>
-          <div class="feature-icon-wrap" aria-hidden="true">🛡️</div>
+          <div class="feature-icon-wrap" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          </div>
           <div>
             <h3 class="feature-title">Artisans certifiés</h3>
             <p class="feature-desc">Chaque artisan est vérifié par notre équipe : pièce d'identité, compétences, assurance. Zéro surprise.</p>
           </div>
         </li>
         <li class="why-feature" data-reveal>
-          <div class="feature-icon-wrap" aria-hidden="true">⚡</div>
+          <div class="feature-icon-wrap" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
           <div>
             <h3 class="feature-title">Réponse en moins de 2h</h3>
             <p class="feature-desc">Notre réseau couvre Abidjan et 13 autres villes. Un artisan disponible près de chez vous, rapidement.</p>
           </div>
         </li>
         <li class="why-feature" data-reveal>
-          <div class="feature-icon-wrap" aria-hidden="true">💬</div>
+          <div class="feature-icon-wrap" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          </div>
           <div>
             <h3 class="feature-title">Communication directe</h3>
             <p class="feature-desc">Échangez par message, appel ou vocal avec l'artisan avant et pendant la mission. Aucun intermédiaire.</p>
           </div>
         </li>
         <li class="why-feature" data-reveal>
-          <div class="feature-icon-wrap" aria-hidden="true">⭐</div>
+          <div class="feature-icon-wrap" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
           <div>
             <h3 class="feature-title">Avis authentiques</h3>
             <p class="feature-desc">Seuls les clients ayant utilisé le service peuvent laisser un avis. Notes Bayésiennes vérifiées.</p>
           </div>
         </li>
       </ul>
-
     </div>
   </div>
 </section>
 
-<!-- ══════════════════════════════════════════════════════════
-     HOW IT WORKS
-══════════════════════════════════════════════════════════ -->
+<!-- ══ COMMENT ═══════════════════════════════════════════════ -->
 <section id="comment" class="section">
   <div class="container">
     <div data-reveal style="text-align:center;margin-bottom:var(--sp-16)">
@@ -335,31 +401,38 @@
       <h2>Simple comme<br><span class="text-gold">3 étapes</span></h2>
       <span class="gold-rule" style="margin-inline:auto"></span>
     </div>
-
     <ol class="process-track" data-stagger>
       <li class="process-step" data-reveal>
-        <div class="process-num" data-n="1" aria-hidden="true">🔍</div>
+        <div class="process-num" data-n="1" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
         <div>
           <h3 class="process-title">Cherchez</h3>
           <p class="process-desc">Décrivez votre besoin ou choisissez un corps de métier. Filtrez par zone, disponibilité et note.</p>
         </div>
       </li>
       <li class="process-step" data-reveal>
-        <div class="process-num" data-n="2" aria-hidden="true">📅</div>
+        <div class="process-num" data-n="2" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
         <div>
           <h3 class="process-title">Réservez</h3>
           <p class="process-desc">Choisissez votre artisan, obtenez un devis instantané et confirmez le créneau qui vous convient.</p>
         </div>
       </li>
       <li class="process-step" data-reveal>
-        <div class="process-num" data-n="3" aria-hidden="true">🏠</div>
+        <div class="process-num" data-n="3" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
         <div>
           <h3 class="process-title">Recevez</h3>
           <p class="process-desc">L'artisan intervient chez vous à l'heure. Suivez la mission en temps réel depuis l'application.</p>
         </div>
       </li>
       <li class="process-step" data-reveal>
-        <div class="process-num" data-n="4" aria-hidden="true">✅</div>
+        <div class="process-num" data-n="4" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
         <div>
           <h3 class="process-title">Évaluez</h3>
           <p class="process-desc">Une fois la mission terminée, partagez votre avis. Votre retour aide toute la communauté.</p>
@@ -369,284 +442,228 @@
   </div>
 </section>
 
-<!-- ══════════════════════════════════════════════════════════
-     FOR ARTISANS
-══════════════════════════════════════════════════════════ -->
+<!-- ══ ARTISANS ═══════════════════════════════════════════════ -->
 <section id="artisans" class="section">
   <div class="container">
     <div class="artisan-grid">
-
       <div data-reveal="left">
         <span class="section-label">Pour les artisans</span>
         <h2 class="artisan-title">Développez votre<br><span class="text-gold">activité librement</span></h2>
-        <p class="artisan-sub">
-          MEETISAN vous met en relation avec des clients sérieux dans votre zone.
-          Gérez votre agenda, vos devis et votre réputation depuis l'application.
-        </p>
-
+        <p class="artisan-sub">MEETISAN vous met en relation avec des clients sérieux dans votre zone. Gérez votre agenda, vos devis et votre réputation depuis l'application.</p>
         <ul class="artisan-features" data-stagger>
           <li class="artisan-feature">
-            <div class="artisan-feat-icon" aria-hidden="true">📢</div>
+            <div class="artisan-feat-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+            </div>
             <div>
               <p class="artisan-feat-title">Visibilité immédiate</p>
-              <p class="artisan-feat-desc">Votre profil est visible par des milliers de clients dès votre inscription.</p>
+              <p class="artisan-feat-desc">Votre profil visible par des milliers de clients dès votre inscription.</p>
             </div>
           </li>
           <li class="artisan-feature">
-            <div class="artisan-feat-icon" aria-hidden="true">📋</div>
+            <div class="artisan-feat-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            </div>
             <div>
               <p class="artisan-feat-title">Devis en un clic</p>
               <p class="artisan-feat-desc">Créez et envoyez des devis professionnels directement depuis l'app.</p>
             </div>
           </li>
           <li class="artisan-feature">
-            <div class="artisan-feat-icon" aria-hidden="true">🏆</div>
+            <div class="artisan-feat-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+            </div>
             <div>
               <p class="artisan-feat-title">Badge de certification</p>
               <p class="artisan-feat-desc">Faites valoir votre expertise avec notre badge de confiance MEETISAN.</p>
             </div>
           </li>
           <li class="artisan-feature">
-            <div class="artisan-feat-icon" aria-hidden="true">💰</div>
+            <div class="artisan-feat-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+            </div>
             <div>
               <p class="artisan-feat-title">Gains directs</p>
               <p class="artisan-feat-desc">Recevez vos paiements rapidement. Zéro délai, zéro frais cachés.</p>
             </div>
           </li>
         </ul>
-
-        <a href="#app" class="btn btn-gold btn-lg" data-magnetic style="margin-top:var(--sp-8)">
-          Rejoindre en tant qu'artisan
-        </a>
+        <a href="#app" class="btn btn-gold btn-lg" data-magnetic style="margin-top:var(--sp-8)">Rejoindre en tant qu'artisan</a>
       </div>
 
+      <!-- Phone mockup réaliste côté artisan -->
       <div class="artisan-visual-wrap" data-reveal="right" aria-hidden="true">
-        <svg viewBox="0 0 320 380" fill="none" xmlns="http://www.w3.org/2000/svg" width="280" style="opacity:0.85">
-          <!-- Phone mockup -->
-          <rect x="60" y="20" width="200" height="340" rx="28" fill="rgba(255,255,255,0.05)" stroke="rgba(196,152,42,0.3)" stroke-width="1.5"/>
-          <rect x="70" y="32" width="180" height="316" rx="20" fill="rgba(10,61,46,0.6)"/>
-          <!-- Status bar -->
-          <rect x="80" y="44" width="160" height="2" rx="1" fill="rgba(255,255,255,0.1)"/>
-          <!-- App content lines -->
-          <rect x="80" y="62" width="80" height="8" rx="4" fill="rgba(196,152,42,0.5)"/>
-          <rect x="80" y="78" width="140" height="6" rx="3" fill="rgba(255,255,255,0.15)"/>
-          <!-- Card -->
-          <rect x="80" y="100" width="160" height="80" rx="12" fill="rgba(255,255,255,0.08)" stroke="rgba(196,152,42,0.2)" stroke-width="1"/>
-          <circle cx="105" cy="130" r="18" fill="rgba(196,152,42,0.2)" stroke="rgba(196,152,42,0.4)" stroke-width="1"/>
-          <text x="96" y="135" font-size="14" fill="#c4982a">👷</text>
-          <rect x="130" y="118" width="90" height="6" rx="3" fill="rgba(255,255,255,0.3)"/>
-          <rect x="130" y="130" width="70" height="5" rx="2.5" fill="rgba(255,255,255,0.15)"/>
-          <rect x="130" y="142" width="50" height="5" rx="2.5" fill="rgba(196,152,42,0.4)"/>
-          <rect x="130" y="158" width="88" height="12" rx="6" fill="rgba(196,152,42,0.3)" stroke="rgba(196,152,42,0.5)" stroke-width="1"/>
-          <!-- Second card -->
-          <rect x="80" y="196" width="160" height="80" rx="12" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
-          <circle cx="105" cy="226" r="18" fill="rgba(10,185,129,0.15)" stroke="rgba(10,185,129,0.3)" stroke-width="1"/>
-          <text x="96" y="231" font-size="14" fill="#10B981">⚡</text>
-          <rect x="130" y="214" width="90" height="6" rx="3" fill="rgba(255,255,255,0.2)"/>
-          <rect x="130" y="226" width="70" height="5" rx="2.5" fill="rgba(255,255,255,0.1)"/>
-          <rect x="130" y="238" width="50" height="5" rx="2.5" fill="rgba(10,185,129,0.4)"/>
-          <rect x="130" y="254" width="88" height="12" rx="6" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
-          <!-- Bottom nav -->
-          <rect x="80" y="310" width="160" height="30" rx="10" fill="rgba(255,255,255,0.05)"/>
-          <text x="96"  y="330" font-size="12" fill="rgba(255,255,255,0.4)">🏠</text>
-          <text x="124" y="330" font-size="12" fill="rgba(196,152,42,0.9)">🔍</text>
-          <text x="152" y="330" font-size="12" fill="rgba(255,255,255,0.4)">💬</text>
-          <text x="180" y="330" font-size="12" fill="rgba(255,255,255,0.4)">👤</text>
-          <!-- Home indicator -->
-          <rect x="130" y="348" width="60" height="3" rx="1.5" fill="rgba(255,255,255,0.15)"/>
-          <!-- Gold glow -->
-          <ellipse cx="160" cy="360" rx="80" ry="20" fill="rgba(196,152,42,0.08)"/>
-        </svg>
+        <div class="phone-realistic-wrap">
+          <div class="phone-realistic">
+            <div class="phone-frame">
+              <div class="phone-dynamic-island"></div>
+              <div class="phone-screen">
+                <!-- App UI artisan -->
+                <div class="pscreen-header">
+                  <span class="pscreen-greeting">Bonjour, Kouamé</span>
+                  <div class="pscreen-avatar">K</div>
+                </div>
+                <div class="pscreen-card pscreen-card--earnings">
+                  <span class="pcard-label">Gains ce mois</span>
+                  <span class="pcard-amount">185 000 <small>FCFA</small></span>
+                  <div class="pcard-bar"><div class="pcard-bar-fill" style="width:72%"></div></div>
+                  <span class="pcard-sub">+24% vs mois dernier</span>
+                </div>
+                <div class="pscreen-section-title">Missions en cours</div>
+                <div class="pscreen-mission">
+                  <div class="pmission-dot pmission-dot--green"></div>
+                  <div>
+                    <div class="pmission-title">Installation électrique</div>
+                    <div class="pmission-sub">Cocody · 14h00</div>
+                  </div>
+                  <div class="pmission-status">En cours</div>
+                </div>
+                <div class="pscreen-mission">
+                  <div class="pmission-dot pmission-dot--gold"></div>
+                  <div>
+                    <div class="pmission-title">Réparation plomberie</div>
+                    <div class="pmission-sub">Yopougon · 16h30</div>
+                  </div>
+                  <div class="pmission-status pmission-status--pending">Confirmé</div>
+                </div>
+                <div class="pscreen-stars">
+                  <span>★★★★★</span><span class="pscreen-rating">4.9</span>
+                </div>
+              </div>
+              <div class="phone-home-bar"></div>
+            </div>
+            <div class="phone-glow"></div>
+          </div>
+        </div>
       </div>
-
     </div>
   </div>
 </section>
 
-<!-- ══════════════════════════════════════════════════════════
-     APP SECTION
-══════════════════════════════════════════════════════════ -->
+<!-- ══ APP ════════════════════════════════════════════════════ -->
 <section id="app" class="section">
   <div class="container">
     <div class="app-inner">
-
       <div data-reveal="left">
         <span class="section-label">Application mobile</span>
         <h2 class="app-title">Votre artisan,<br><span class="text-gold">dans votre poche</span></h2>
-        <p class="app-desc">
-          Disponible sur iOS et Android. Interface élégante, prise en main instantanée.
-          Réservez, suivez et évaluez vos interventions depuis une seule application.
-        </p>
-
+        <p class="app-desc">Disponible sur iOS et Android. Interface élégante, prise en main instantanée. Réservez, suivez et évaluez vos interventions depuis une seule application.</p>
         <div class="store-buttons">
-          <div class="store-btn" role="button" aria-label="Disponible sur l'App Store — Bientôt">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
-            </svg>
-            <div>
-              <span class="store-btn-label">Disponible sur</span>
-              <span class="store-btn-name">App Store</span>
-            </div>
+          <div class="store-btn" role="button" aria-label="App Store — Bientôt">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+            <div><span class="store-btn-label">Disponible sur</span><span class="store-btn-name">App Store</span></div>
           </div>
-          <div class="store-btn" role="button" aria-label="Disponible sur Google Play — Bientôt">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M3.18 23.9c.37.2.8.2 1.14.02l11.76-6.76-2.56-2.56-10.34 9.3zm-1.14-20.8C1.76 3.47 1.5 3.9 1.5 4.47v15.07c0 .57.26 1 .54 1.37l.07.07 8.44-8.44v-.19L2.11 3.1l-.07.07zm18.76 7.1-2.46-1.4-2.74 2.74 2.74 2.74 2.47-1.42c.7-.4.7-1.05 0-1.66zm-9.6 1.44-10.1-10.1a1.1 1.1 0 00-1.17.07l10.9 10.9L14.5 9.68z"/>
-            </svg>
-            <div>
-              <span class="store-btn-label">Disponible sur</span>
-              <span class="store-btn-name">Google Play</span>
-            </div>
+          <div class="store-btn" role="button" aria-label="Google Play — Bientôt">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.18 23.9c.37.2.8.2 1.14.02l11.76-6.76-2.56-2.56-10.34 9.3zm-1.14-20.8C1.76 3.47 1.5 3.9 1.5 4.47v15.07c0 .57.26 1 .54 1.37l.07.07 8.44-8.44v-.19L2.11 3.1l-.07.07zm18.76 7.1-2.46-1.4-2.74 2.74 2.74 2.74 2.47-1.42c.7-.4.7-1.05 0-1.66zm-9.6 1.44-10.1-10.1a1.1 1.1 0 00-1.17.07l10.9 10.9L14.5 9.68z"/></svg>
+            <div><span class="store-btn-label">Disponible sur</span><span class="store-btn-name">Google Play</span></div>
           </div>
         </div>
-
         <span class="soon-pill">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
           Lancement prévu — 2026
         </span>
       </div>
 
-      <div class="app-mockups" data-reveal="right" aria-hidden="true">
-        <!-- Back phone -->
-        <svg class="float-phone-2" viewBox="0 0 140 280" fill="none" xmlns="http://www.w3.org/2000/svg" width="110" style="margin-bottom:20px;opacity:0.5;transform:rotate(-8deg)">
-          <rect x="4" y="4" width="132" height="272" rx="22" fill="rgba(255,255,255,0.03)" stroke="rgba(196,152,42,0.15)" stroke-width="1"/>
-          <rect x="12" y="14" width="116" height="252" rx="16" fill="rgba(10,61,46,0.4)"/>
-        </svg>
-        <!-- Main phone -->
-        <svg class="float-phone" viewBox="0 0 160 320" fill="none" xmlns="http://www.w3.org/2000/svg" width="140" style="z-index:1">
-          <rect x="4" y="4" width="152" height="312" rx="28" fill="rgba(255,255,255,0.06)" stroke="rgba(196,152,42,0.4)" stroke-width="1.5"/>
-          <rect x="14" y="16" width="132" height="288" rx="20" fill="#0a3d2e"/>
-          <!-- Notch -->
-          <rect x="54" y="20" width="52" height="8" rx="4" fill="rgba(0,0,0,0.5)"/>
-          <!-- Screen content -->
-          <rect x="22" y="40" width="116" height="20" rx="6" fill="rgba(196,152,42,0.15)"/>
-          <rect x="22" y="40" width="60" height="20" rx="6" fill="rgba(196,152,42,0.3)"/>
-          <text x="30" y="54" font-size="9" fill="#c4982a" font-weight="600">MEETISAN</text>
-          <!-- Map placeholder -->
-          <rect x="22" y="68" width="116" height="90" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
-          <circle cx="80" cy="110" r="8" fill="rgba(196,152,42,0.3)" stroke="rgba(196,152,42,0.6)" stroke-width="1"/>
-          <circle cx="80" cy="110" r="3" fill="#c4982a"/>
-          <!-- Cards -->
-          <rect x="22" y="168" width="116" height="52" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
-          <circle cx="44" cy="190" r="12" fill="rgba(16,185,129,0.2)"/>
-          <text x="38" y="195" font-size="10" fill="#10B981">⚡</text>
-          <rect x="62" y="181" width="62" height="5" rx="2.5" fill="rgba(255,255,255,0.3)"/>
-          <rect x="62" y="192" width="46" height="4" rx="2" fill="rgba(255,255,255,0.15)"/>
-          <rect x="62" y="202" width="36" height="10" rx="5" fill="rgba(196,152,42,0.3)"/>
-          <!-- Bottom area -->
-          <rect x="22" y="230" width="116" height="52" rx="10" fill="rgba(255,255,255,0.03)"/>
-          <rect x="22" y="292" width="116" height="2" rx="1" fill="rgba(255,255,255,0.08)"/>
-          <!-- Home indicator -->
-          <rect x="54" y="298" width="52" height="3" rx="1.5" fill="rgba(255,255,255,0.15)"/>
-        </svg>
-        <!-- Right phone -->
-        <svg class="float-phone-3" viewBox="0 0 140 280" fill="none" xmlns="http://www.w3.org/2000/svg" width="110" style="margin-bottom:20px;opacity:0.5;transform:rotate(8deg)">
-          <rect x="4" y="4" width="132" height="272" rx="22" fill="rgba(255,255,255,0.03)" stroke="rgba(16,185,129,0.15)" stroke-width="1"/>
-          <rect x="12" y="14" width="116" height="252" rx="16" fill="rgba(10,61,46,0.4)"/>
-        </svg>
-      </div>
+      <!-- 3 téléphones réalistes flottants -->
+      <div class="app-mockups-realistic" data-reveal="right" aria-hidden="true">
+        <!-- Phone gauche — vue client -->
+        <div class="phone-sm float-phone-2">
+          <div class="phone-frame phone-frame--sm">
+            <div class="phone-dynamic-island phone-dynamic-island--sm"></div>
+            <div class="phone-screen phone-screen--sm">
+              <div class="ps-search-bar">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                Plombier · Cocody
+              </div>
+              <div class="ps-artisan-card">
+                <div class="ps-avatar">A</div>
+                <div>
+                  <div class="ps-name">Amara D.</div>
+                  <div class="ps-stars">★★★★★ 4.9</div>
+                </div>
+                <div class="ps-btn">Réserver</div>
+              </div>
+            </div>
+            <div class="phone-home-bar phone-home-bar--sm"></div>
+          </div>
+        </div>
 
+        <!-- Phone central — principal -->
+        <div class="phone-main float-phone">
+          <div class="phone-frame phone-frame--main">
+            <div class="phone-dynamic-island"></div>
+            <div class="phone-screen">
+              <div class="pscreen-header">
+                <span class="pscreen-greeting" style="font-size:0.65rem">Bonjour 👋</span>
+                <div class="pscreen-avatar" style="width:28px;height:28px;font-size:0.7rem">M</div>
+              </div>
+              <div style="font-size:0.55rem;color:rgba(255,255,255,0.4);margin-bottom:8px">Que cherchez-vous ?</div>
+              <div class="pscreen-search">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                Plombier, électricien…
+              </div>
+              <div style="font-size:0.55rem;color:rgba(255,255,255,0.4);margin:8px 0 6px">Services populaires</div>
+              <div class="pscreen-chips">
+                <span class="pscreen-chip">⚡ Électricien</span>
+                <span class="pscreen-chip">🔧 Plombier</span>
+                <span class="pscreen-chip">🧱 Maçon</span>
+              </div>
+              <div class="pscreen-artisan-row">
+                <div class="psa-avatar">K</div>
+                <div><div class="psa-name">Kouamé D.</div><div class="psa-role">Électricien · ★ 4.9</div></div>
+                <div class="psa-dist">1.2 km</div>
+              </div>
+              <div class="pscreen-artisan-row">
+                <div class="psa-avatar" style="background:rgba(16,185,129,0.2)">A</div>
+                <div><div class="psa-name">Amara S.</div><div class="psa-role">Plombier · ★ 4.8</div></div>
+                <div class="psa-dist">2.4 km</div>
+              </div>
+              <div class="pscreen-map-preview"></div>
+            </div>
+            <div class="phone-home-bar"></div>
+          </div>
+          <div class="phone-glow"></div>
+        </div>
+
+        <!-- Phone droit — confirmation -->
+        <div class="phone-sm float-phone-3">
+          <div class="phone-frame phone-frame--sm">
+            <div class="phone-dynamic-island phone-dynamic-island--sm"></div>
+            <div class="phone-screen phone-screen--sm">
+              <div class="ps-confirm">
+                <div class="ps-confirm-icon">✓</div>
+                <div class="ps-confirm-text">Mission confirmée !</div>
+                <div class="ps-confirm-sub">Kouamé arrive à 14h00</div>
+              </div>
+            </div>
+            <div class="phone-home-bar phone-home-bar--sm"></div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- ══════════════════════════════════════════════════════════
-     TESTIMONIALS
-══════════════════════════════════════════════════════════ -->
+<!-- ══ TÉMOIGNAGES ════════════════════════════════════════════ -->
 <section id="temoignages" class="section">
   <div class="container testimonials-header" data-reveal>
     <span class="section-label">Témoignages</span>
     <h2>Ils nous font<br><span class="text-gold">confiance</span></h2>
     <span class="gold-rule"></span>
   </div>
-
   <div class="marquee-wrapper">
-    <div class="marquee-track" aria-label="Témoignages clients">
-
-      <article class="testimonial-card">
-        <div class="t-stars" aria-label="5 étoiles">★★★★★</div>
-        <p class="t-quote-mark" aria-hidden="true">&ldquo;</p>
-        <p class="t-text">J'avais besoin d'un plombier en urgence un dimanche. En 45 minutes, l'artisan était chez moi. Professionnel, rapide et prix correct.</p>
-        <div class="t-author">
-          <div class="t-avatar" aria-hidden="true">👩</div>
-          <div>
-            <p class="t-name">Adjoua K.</p>
-            <p class="t-role">Cliente · Cocody, Abidjan</p>
-          </div>
-        </div>
-      </article>
-
-      <article class="testimonial-card">
-        <div class="t-stars" aria-label="5 étoiles">★★★★★</div>
-        <p class="t-quote-mark" aria-hidden="true">&ldquo;</p>
-        <p class="t-text">Depuis que j'utilise MEETISAN, mon carnet de commandes est plein. L'appli est simple et les clients sont sérieux.</p>
-        <div class="t-author">
-          <div class="t-avatar" aria-hidden="true">👨</div>
-          <div>
-            <p class="t-name">Kouamé D.</p>
-            <p class="t-role">Électricien certifié · Yopougon</p>
-          </div>
-        </div>
-      </article>
-
-      <article class="testimonial-card">
-        <div class="t-stars" aria-label="4 étoiles">★★★★☆</div>
-        <p class="t-quote-mark" aria-hidden="true">&ldquo;</p>
-        <p class="t-text">Rénovation de mon salon par un maçon MEETISAN. Le devis était clair, le travail impeccable. Je recommande à tous mes proches.</p>
-        <div class="t-author">
-          <div class="t-avatar" aria-hidden="true">👩🏿</div>
-          <div>
-            <p class="t-name">Mariam S.</p>
-            <p class="t-role">Cliente · Bouaké</p>
-          </div>
-        </div>
-      </article>
-
-      <article class="testimonial-card">
-        <div class="t-stars" aria-label="5 étoiles">★★★★★</div>
-        <p class="t-quote-mark" aria-hidden="true">&ldquo;</p>
-        <p class="t-text">En tant que traiteur, j'ai trouvé de nouveaux clients chaque semaine. Le badge certification m'a vraiment démarqué de la concurrence.</p>
-        <div class="t-author">
-          <div class="t-avatar" aria-hidden="true">👨🏿</div>
-          <div>
-            <p class="t-name">Ibrahim T.</p>
-            <p class="t-role">Traiteur certifié · Abidjan-Plateau</p>
-          </div>
-        </div>
-      </article>
-
-      <article class="testimonial-card">
-        <div class="t-stars" aria-label="5 étoiles">★★★★★</div>
-        <p class="t-quote-mark" aria-hidden="true">&ldquo;</p>
-        <p class="t-text">Service impeccable. J'ai eu une panne de climatisation à 22h. Un frigoriste était là en moins d'une heure. Incroyable.</p>
-        <div class="t-author">
-          <div class="t-avatar" aria-hidden="true">👩🏽</div>
-          <div>
-            <p class="t-name">Fatou B.</p>
-            <p class="t-role">Cliente · Marcory, Abidjan</p>
-          </div>
-        </div>
-      </article>
-
-      <article class="testimonial-card">
-        <div class="t-stars" aria-label="5 étoiles">★★★★★</div>
-        <p class="t-quote-mark" aria-hidden="true">&ldquo;</p>
-        <p class="t-text">Peinture complète de mon appartement. Artisan ponctuel, travail soigné, nettoyage après intervention. Que demander de plus ?</p>
-        <div class="t-author">
-          <div class="t-avatar" aria-hidden="true">👨🏾</div>
-          <div>
-            <p class="t-name">Yao A.</p>
-            <p class="t-role">Client · Treichville</p>
-          </div>
-        </div>
-      </article>
-
+    <div class="marquee-track">
+      <article class="testimonial-card"><div class="t-stars">★★★★★</div><p class="t-quote-mark">&ldquo;</p><p class="t-text">J'avais besoin d'un plombier en urgence un dimanche. En 45 minutes, l'artisan était chez moi. Professionnel, rapide et prix correct.</p><div class="t-author"><div class="t-avatar-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div><p class="t-name">Adjoua K.</p><p class="t-role">Cliente · Cocody, Abidjan</p></div></div></article>
+      <article class="testimonial-card"><div class="t-stars">★★★★★</div><p class="t-quote-mark">&ldquo;</p><p class="t-text">Depuis que j'utilise MEETISAN, mon carnet de commandes est plein. L'appli est simple et les clients sont sérieux.</p><div class="t-author"><div class="t-avatar-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div><p class="t-name">Kouamé D.</p><p class="t-role">Électricien certifié · Yopougon</p></div></div></article>
+      <article class="testimonial-card"><div class="t-stars">★★★★★</div><p class="t-quote-mark">&ldquo;</p><p class="t-text">Rénovation de mon salon par un maçon MEETISAN. Le devis était clair, le travail impeccable. Je recommande à tous mes proches.</p><div class="t-author"><div class="t-avatar-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div><p class="t-name">Mariam S.</p><p class="t-role">Cliente · Bouaké</p></div></div></article>
+      <article class="testimonial-card"><div class="t-stars">★★★★★</div><p class="t-quote-mark">&ldquo;</p><p class="t-text">En tant que traiteur, j'ai trouvé de nouveaux clients chaque semaine. Le badge certification m'a vraiment démarqué.</p><div class="t-author"><div class="t-avatar-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div><p class="t-name">Ibrahim T.</p><p class="t-role">Traiteur certifié · Abidjan-Plateau</p></div></div></article>
+      <article class="testimonial-card"><div class="t-stars">★★★★★</div><p class="t-quote-mark">&ldquo;</p><p class="t-text">Panne de climatisation à 22h. Un frigoriste était là en moins d'une heure. Incroyable réactivité !</p><div class="t-author"><div class="t-avatar-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div><p class="t-name">Fatou B.</p><p class="t-role">Cliente · Marcory, Abidjan</p></div></div></article>
+      <article class="testimonial-card"><div class="t-stars">★★★★★</div><p class="t-quote-mark">&ldquo;</p><p class="t-text">Peinture complète de mon appartement. Artisan ponctuel, travail soigné, nettoyage après intervention. Que demander de plus ?</p><div class="t-author"><div class="t-avatar-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div><p class="t-name">Yao A.</p><p class="t-role">Client · Treichville</p></div></div></article>
     </div>
   </div>
 </section>
 
-<!-- ══════════════════════════════════════════════════════════
-     FAQ
-══════════════════════════════════════════════════════════ -->
+<!-- ══ FAQ ════════════════════════════════════════════════════ -->
 <section id="faq" class="section">
   <div class="container">
     <div data-reveal style="text-align:center;margin-bottom:var(--sp-16)">
@@ -654,145 +671,147 @@
       <h2>Tout ce que vous<br><span class="text-gold">souhaitez savoir</span></h2>
       <span class="gold-rule" style="margin-inline:auto"></span>
     </div>
-
     <ul class="faq-list" data-stagger>
-
-      <li class="faq-item">
-        <button class="faq-question" aria-expanded="false">
-          Comment sont sélectionnés les artisans ?
-          <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-        <div class="faq-answer" role="region">
-          <p class="faq-answer-inner">Chaque artisan passe par un processus de vérification rigoureux : vérification de l'identité, test des compétences métier et entretien avec notre équipe. Seuls les artisans qui répondent à nos critères obtiennent le badge de certification MEETISAN.</p>
-        </div>
-      </li>
-
-      <li class="faq-item">
-        <button class="faq-question" aria-expanded="false">
-          Le service est-il gratuit pour les clients ?
-          <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-        <div class="faq-answer" role="region">
-          <p class="faq-answer-inner">Oui, l'inscription et l'utilisation de MEETISAN sont entièrement gratuites pour les clients. Vous ne payez que la prestation de l'artisan, au tarif convenu dans le devis. Aucune commission cachée côté client.</p>
-        </div>
-      </li>
-
-      <li class="faq-item">
-        <button class="faq-question" aria-expanded="false">
-          Quelles sont les villes couvertes ?
-          <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-        <div class="faq-answer" role="region">
-          <p class="faq-answer-inner">MEETISAN est actuellement disponible à Abidjan (toutes communes), Bouaké, San-Pédro, Yamoussoukro, Korhogo, Daloa, Man, Gagnoa, Divo, Abengourou, Bondoukou, Ferkessédougou, Odienné et Soubré. D'autres villes sont en cours d'intégration.</p>
-        </div>
-      </li>
-
-      <li class="faq-item">
-        <button class="faq-question" aria-expanded="false">
-          Comment puis-je rejoindre MEETISAN en tant qu'artisan ?
-          <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-        <div class="faq-answer" role="region">
-          <p class="faq-answer-inner">Téléchargez l'application MEETISAN, sélectionnez « Rejoindre en tant qu'artisan » et complétez votre profil. Notre équipe vous contactera dans les 48h pour finaliser la certification. C'est simple et rapide.</p>
-        </div>
-      </li>
-
-      <li class="faq-item">
-        <button class="faq-question" aria-expanded="false">
-          Que faire si je ne suis pas satisfait de la prestation ?
-          <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-        <div class="faq-answer" role="region">
-          <p class="faq-answer-inner">Notre équipe support est disponible 7j/7. En cas de litige, nous intervenons comme médiateur. L'artisan dispose d'un délai pour corriger le problème. Si la situation n'est pas résolue, nous vous accompagnons pour trouver une solution équitable.</p>
-        </div>
-      </li>
-
-      <li class="faq-item">
-        <button class="faq-question" aria-expanded="false">
-          L'application est-elle disponible sur iOS et Android ?
-          <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-        <div class="faq-answer" role="region">
-          <p class="faq-answer-inner">Oui, MEETISAN sera disponible sur App Store (iOS) et Google Play (Android) lors de son lancement en 2026. Inscrivez-vous dès maintenant pour être notifié en avant-première et bénéficier de nos offres de lancement.</p>
-        </div>
-      </li>
-
+      <li class="faq-item"><button class="faq-question" aria-expanded="false">Comment sont sélectionnés les artisans ?<svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="faq-answer" role="region"><p class="faq-answer-inner">Chaque artisan passe par un processus de vérification rigoureux : vérification de l'identité, test des compétences métier et entretien avec notre équipe. Seuls les artisans qui répondent à nos critères obtiennent le badge de certification MEETISAN.</p></div></li>
+      <li class="faq-item"><button class="faq-question" aria-expanded="false">Le service est-il gratuit pour les clients ?<svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="faq-answer" role="region"><p class="faq-answer-inner">Oui, l'inscription et l'utilisation de MEETISAN sont entièrement gratuites pour les clients. Vous ne payez que la prestation de l'artisan, au tarif convenu dans le devis. Aucune commission cachée côté client.</p></div></li>
+      <li class="faq-item"><button class="faq-question" aria-expanded="false">Quelles sont les villes couvertes ?<svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="faq-answer" role="region"><p class="faq-answer-inner">MEETISAN est disponible à Abidjan, Bouaké, San-Pédro, Yamoussoukro, Korhogo, Daloa, Man, Gagnoa, Divo, Abengourou, Bondoukou, Ferkessédougou, Odienné et Soubré. D'autres villes sont en cours d'intégration.</p></div></li>
+      <li class="faq-item"><button class="faq-question" aria-expanded="false">Comment rejoindre MEETISAN en tant qu'artisan ?<svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="faq-answer" role="region"><p class="faq-answer-inner">Téléchargez l'application MEETISAN, sélectionnez « Rejoindre en tant qu'artisan » et complétez votre profil. Notre équipe vous contactera dans les 48h pour finaliser la certification.</p></div></li>
+      <li class="faq-item"><button class="faq-question" aria-expanded="false">Que faire si je ne suis pas satisfait de la prestation ?<svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="faq-answer" role="region"><p class="faq-answer-inner">Notre équipe support est disponible 7j/7. En cas de litige, nous intervenons comme médiateur. L'artisan dispose d'un délai pour corriger le problème. Si la situation n'est pas résolue, nous vous accompagnons pour trouver une solution équitable.</p></div></li>
     </ul>
   </div>
 </section>
 
 </main>
 
-<!-- ══════════════════════════════════════════════════════════
-     FOOTER
-══════════════════════════════════════════════════════════ -->
+<!-- ══ FOOTER WAOU ══════════════════════════════════════════ -->
 <footer id="footer" role="contentinfo">
-  <div class="container">
 
-    <div class="footer-top">
+  <!-- Fond watermark MEETISAN -->
+  <div class="footer-watermark" aria-hidden="true">MEETISAN</div>
 
-      <div>
-        <div class="footer-brand-logo">
-          <svg class="footer-emblem" viewBox="0 0 36 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M4 34 L4 10 L18 26 L32 10 L32 34" stroke="#c4982a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <path d="M0 15 Q18 2 36 15" stroke="#e8c97a" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.7"/>
-          </svg>
-          <span class="footer-brand-name">MEETISAN</span>
-        </div>
-        <p class="footer-desc">
-          La plateforme qui connecte les Ivoiriens avec des artisans certifiés, fiables et proches de chez eux. Une solution MEEKY'S TECH.
-        </p>
-        <div class="social-links" aria-label="Réseaux sociaux MEETISAN">
-          <a href="#" class="social-link" aria-label="Facebook MEETISAN">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
-          </a>
-          <a href="#" class="social-link" aria-label="Instagram MEETISAN">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-          </a>
-          <a href="#" class="social-link" aria-label="WhatsApp MEETISAN">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-          </a>
-        </div>
+  <!-- CTA bande supérieure -->
+  <div class="footer-cta-band">
+    <div class="container footer-cta-inner">
+      <div data-reveal="left">
+        <h2 class="footer-cta-title">Prêt à trouver<br><span class="text-gold">votre artisan ?</span></h2>
+        <p class="footer-cta-sub">Rejoignez des milliers de clients satisfaits en Côte d'Ivoire.</p>
       </div>
-
-      <div>
-        <p class="footer-col-title">Services</p>
-        <ul class="footer-links">
-          <li><a href="#services">Tous les métiers</a></li>
-          <li><a href="#pourquoi">Pourquoi MEETISAN</a></li>
-          <li><a href="#comment">Comment ça marche</a></li>
-          <li><a href="#temoignages">Témoignages</a></li>
-        </ul>
+      <div class="footer-cta-actions" data-reveal="right">
+        <a href="#app" class="btn btn-gold btn-lg" data-magnetic>Télécharger l'app</a>
+        <a href="#artisans" class="btn btn-outline-cream btn-lg" data-magnetic>Devenir artisan</a>
       </div>
-
-      <div>
-        <p class="footer-col-title">Artisans</p>
-        <ul class="footer-links">
-          <li><a href="#artisans">Rejoindre MEETISAN</a></li>
-          <li><a href="#artisans">Certification</a></li>
-          <li><a href="#artisans">Avantages</a></li>
-          <li><a href="#faq">Questions fréquentes</a></li>
-        </ul>
-      </div>
-
-      <div>
-        <p class="footer-col-title">Société</p>
-        <ul class="footer-links">
-          <li><a href="#">À propos de MEEKY'S TECH</a></li>
-          <li><a href="#">Conditions d'utilisation</a></li>
-          <li><a href="#">Politique de confidentialité</a></li>
-          <li><a href="#">Contact</a></li>
-        </ul>
-      </div>
-
     </div>
-
-    <div class="footer-bottom">
-      <p class="footer-copy">&copy; 2026 MEETISAN · MEEKY'S TECH · Tous droits réservés</p>
-      <p class="footer-made">Conçu avec <span>❤</span> en Côte d'Ivoire</p>
-    </div>
-
   </div>
+
+  <!-- Diviseur doré ondulé -->
+  <div class="footer-gold-divider" aria-hidden="true">
+    <svg viewBox="0 0 1440 40" preserveAspectRatio="none"><path d="M0 20 Q180 0 360 20 Q540 40 720 20 Q900 0 1080 20 Q1260 40 1440 20 L1440 40 L0 40Z" fill="rgba(196,152,42,0.15)"/></svg>
+  </div>
+
+  <!-- Corps principal du footer -->
+  <div class="footer-body">
+    <div class="container">
+      <div class="footer-top">
+
+        <!-- Colonne marque -->
+        <div class="footer-brand-col">
+          <div class="footer-brand-logo-wrap">
+            <img src="assets/images/logo-full.webp" alt="MEETISAN — La plateforme des artisans de confiance" class="footer-logo-full">
+          </div>
+          <p class="footer-desc">La plateforme qui connecte les Ivoiriens avec des artisans certifiés, fiables et proches de chez eux.</p>
+          <div class="footer-badges">
+            <div class="footer-badge">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+              Certifié MEEKY'S TECH
+            </div>
+            <div class="footer-badge">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Côte d'Ivoire
+            </div>
+          </div>
+          <div class="social-links">
+            <a href="#" class="social-link" aria-label="Facebook">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+            </a>
+            <a href="#" class="social-link" aria-label="Instagram">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            </a>
+            <a href="#" class="social-link" aria-label="WhatsApp">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            </a>
+            <a href="#" class="social-link" aria-label="LinkedIn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Colonne Services -->
+        <div class="footer-col">
+          <p class="footer-col-title">Services</p>
+          <ul class="footer-links">
+            <li><a href="#services">Tous les métiers</a></li>
+            <li><a href="#pourquoi">Pourquoi MEETISAN</a></li>
+            <li><a href="#comment">Comment ça marche</a></li>
+            <li><a href="#temoignages">Témoignages</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+
+        <!-- Colonne Artisans -->
+        <div class="footer-col">
+          <p class="footer-col-title">Artisans</p>
+          <ul class="footer-links">
+            <li><a href="#artisans">Rejoindre MEETISAN</a></li>
+            <li><a href="#artisans">Certification</a></li>
+            <li><a href="#artisans">Avantages</a></li>
+            <li><a href="#artisans">Tarification</a></li>
+          </ul>
+        </div>
+
+        <!-- Colonne Société -->
+        <div class="footer-col">
+          <p class="footer-col-title">Société</p>
+          <ul class="footer-links">
+            <li><a href="#">À propos de MEEKY'S TECH</a></li>
+            <li><a href="#">Conditions d'utilisation</a></li>
+            <li><a href="#">Politique de confidentialité</a></li>
+            <li><a href="#">Contact</a></li>
+          </ul>
+        </div>
+
+        <!-- Colonne Notification lancement -->
+        <div class="footer-col footer-notify-col">
+          <p class="footer-col-title">Lancement 2026</p>
+          <p class="footer-notify-desc">Soyez notifié en avant-première lors du lancement de l'application.</p>
+          <div class="footer-notify-form">
+            <div class="footer-notify-input-wrap">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              <input type="email" placeholder="Votre email" class="footer-email-input" aria-label="Votre email pour être notifié">
+            </div>
+            <button class="btn btn-gold footer-notify-btn" type="button">M'alerter</button>
+          </div>
+          <span class="footer-notify-privacy">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Vos données sont protégées. Zéro spam.
+          </span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Bas du footer -->
+  <div class="footer-bottom-strip">
+    <div class="container footer-bottom">
+      <div class="footer-bottom-left">
+        <p class="footer-copy">&copy; 2026 MEETISAN · MEEKY'S TECH</p>
+        <span class="footer-dot" aria-hidden="true">·</span>
+        <p class="footer-copy">Tous droits réservés</p>
+      </div>
+      <p class="footer-made">&copy; MEEKY'S TECH — Côte d'Ivoire</p>
+    </div>
+  </div>
+
 </footer>
 
 <script src="js/main.js"></script>
